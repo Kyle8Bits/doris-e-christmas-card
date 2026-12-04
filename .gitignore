@@ -42,13 +42,14 @@ pnpm-debug.log*
 .vercel/
 .netlify/
 
-# the audio track is supplied separately and is not committed (see docs/SPECS.md section 11)
-public/audio/*
-!public/audio/.gitkeep
-!public/audio/README.md
-# the as-supplied master, kept so scripts/prepare-audio.mjs can be re-run
-# without compounding a re-encode. Outside public/ so it is never served.
-audio-src/
+# The soundtrack IS committed. It is CC0 / free-for-commercial-use, so there is
+# no redistribution problem, and Vercel builds from git: a gitignored track
+# would simply 404 in production, handled gracefully and silently. The master is
+# committed too, so scripts/prepare-audio.mjs can be re-run with different
+# settings without compounding a re-encode. See public/audio/README.md.
+
+# generated QR artwork; regenerate with: npm run qr <production url>
+dist-qr/
 
 # typescript incremental build info
 *.tsbuildinfo

@@ -4,10 +4,47 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#081525">
-    <title>A Little Journey to Happiness</title>
+
+    <title>Một chuyến đi nhỏ đến hạnh phúc</title>
+    <meta name="description" content="Một lá thiệp Giáng sinh nhỏ, dành cho bạn. Chạm để đi tiếp.">
+
+    <!--
+      The link will be forwarded in chat apps far more often than it will be
+      typed, so the preview is the first thing most people see of this.
+
+      og:title is "Chào bạn," — what the card actually says first. The closing
+      line is deliberately not used anywhere out here: it is the whole point of
+      the piece and it should not arrive in a message preview before the person
+      has walked there.
+    -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="vi_VN">
+    <meta property="og:site_name" content="Một chuyến đi nhỏ đến hạnh phúc">
+    <meta property="og:title" content="Chào bạn,">
+    <meta property="og:description" content="Một lá thiệp Giáng sinh nhỏ, dành cho bạn. Chạm để đi tiếp.">
+    <meta property="og:image" content="/og/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Rừng thông phủ tuyết trong đêm, phía xa là ánh đèn ấm của một ngôi làng.">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Chào bạn,">
+    <meta name="twitter:description" content="Một lá thiệp Giáng sinh nhỏ, dành cho bạn. Chạm để đi tiếp.">
+    <meta name="twitter:image" content="/og/og-image.jpg">
+
+    <link rel="icon" href="/og/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/og/apple-touch-icon.png">
+
     <!-- The one face Scene 00 needs. Preloaded here rather than left to the
          bundled CSS, so the request starts before the stylesheet is parsed. -->
     <link rel="preload" href="/fonts/lora-400.woff2" as="font" type="font/woff2" crossorigin>
+
+    <!--
+      The loading state is this gradient and nothing else: no spinner, no
+      percentage, no "tap to start". It is the same midnight blue as the sky it
+      dissolves into, so the canvas fading in over it reads as a dawn rather
+      than as a page finishing loading.
+    -->
     <style>
       html,body{margin:0;padding:0;height:100%;overflow:hidden;background:linear-gradient(180deg,#081525 0%,#12273E 55%,#243B54 100%)}
       #root{height:100%}

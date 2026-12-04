@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Ngôi sao trên đỉnh cây thông">
+  <!--
+    The star from the top of the Christmas tree, which is the only object in the
+    world that gets anamorphic streaks and therefore the only one that reads as
+    the hero light.
+
+    Drawn rather than rendered: at 16 px a screenshot of the real star is three
+    warm pixels. The four-point form with long horizontal and vertical rays is
+    what survives being scaled down, and it is still recognisably the same
+    object.
+  -->
+  <defs>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E8C580" stop-opacity="0.85"/>
+      <stop offset="45%" stop-color="#E8C580" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#E8C580" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="core" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#F4DFB1"/>
+      <stop offset="100%" stop-color="#E8C580"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="64" height="64" rx="14" fill="#081525"/>
+
+  <circle cx="32" cy="32" r="30" fill="url(#halo)"/>
+
+  <!-- The streaks: thin, and only on this object. -->
+  <g fill="#F4DFB1" opacity="0.55">
+    <rect x="2" y="31.1" width="60" height="1.8" rx="0.9"/>
+    <rect x="31.1" y="6" width="1.8" height="52" rx="0.9"/>
+  </g>
+
+  <!-- A four-point star: two long rays, two short, tapering to the centre. -->
+  <path d="M32 7 L36.2 27.8 L57 32 L36.2 36.2 L32 57 L27.8 36.2 L7 32 L27.8 27.8 Z"
+        fill="url(#core)"/>
+
+  <circle cx="32" cy="32" r="4.6" fill="#FFFFFF" opacity="0.92"/>
+</svg>
