@@ -34,7 +34,16 @@
 // Audio is fetched after first paint and never blocks Scene 00, so this budget
 // is about respecting a stranger's mobile data, not about load time.
 //
-// Usage:  node scripts/prepare-audio.mjs [crossfadeSeconds] [kbps]
+// THE LENGTH. The third lever, and usually the right one. A track longer than
+// the experience cannot be heard to its end, let alone heard to loop: the nine
+// scenes total ~31 s of camera movement plus ~30 s of authored dwell, so an
+// unhurried read of the nine messages lands somewhere around 100 s. Trimming a
+// 120 s source to 90 s therefore costs at most one wrap late in a long read -
+// and the wrap is the thing the crossfade above already made seamless. Taking
+// the same 25% out of the bitrate instead would degrade every second anyone
+// hears. Prefer the trim.
+//
+// Usage:  node scripts/prepare-audio.mjs [crossfadeSeconds] [kbps] [maxSeconds]
 // Reads   audio-src/ambient.source.m4a      (the file as supplied)
 // Writes  public/audio/ambient.m4a          (what the app loads)
 //
@@ -53,6 +62,11 @@ const OUTPUT = 'public/audio/ambient.m4a';
 
 const CROSSFADE = Number(process.argv[2] ?? 3);
 const KBPS = Number(process.argv[3] ?? 80);
+// No default truncation: silently shortening someone's music would be the wrong
+// kind of helpful. Omitted means "use all of it", and the budget check below
+// says what would fit if that turns out to be too much.
+const MAX_SECONDS = process.argv[4] === undefined ? Infinity : Number(process.argv[4]);
+const BUDGET_KB = 900;
 
 /** ffmpeg and ffprobe, from PATH or from the local SDK checkout. */
 function tool(name) {
@@ -92,9 +106,17 @@ const probe = (path, entries) =>
     .trim()
     .split('\n');
 
-const duration = Number(probe(SOURCE, 'format=duration')[0]);
-if (!Number.isFinite(duration) || duration <= CROSSFADE * 2) {
-  console.error(`Source is ${duration}s, too short for a ${CROSSFADE}s crossfade.`);
+const sourceDuration = Number(probe(SOURCE, 'format=duration')[0]);
+if (!Number.isFinite(sourceDuration)) {
+  console.error(`Could not read a duration from ${SOURCE}.`);
+  process.exit(2);
+}
+
+// The trim happens first and the fold is computed from the trimmed length, so
+// the loop still closes on itself rather than on a point 30 s past the cut.
+const duration = Math.min(sourceDuration, MAX_SECONDS);
+if (duration <= CROSSFADE * 2) {
+  console.error(`Working length is ${duration}s, too short for a ${CROSSFADE}s crossfade.`);
   process.exit(2);
 }
 
@@ -107,7 +129,10 @@ const midEnd = tailStart;
 const filter = [
   '[0:a]asplit=3[a][b][c]',
   `[a]atrim=0:${CROSSFADE},asetpts=N/SR/TB,afade=t=in:st=0:d=${CROSSFADE}:curve=qsin[head]`,
-  `[b]atrim=${tailStart},asetpts=N/SR/TB,afade=t=out:st=0:d=${CROSSFADE}:curve=qsin[tail]`,
+  // Bounded at `duration`, not left open: with a trim in play an open-ended
+  // atrim would hand amix the real tail of the file and the loop would close on
+  // audio the output never contains.
+  `[b]atrim=${tailStart}:${duration},asetpts=N/SR/TB,afade=t=out:st=0:d=${CROSSFADE}:curve=qsin[tail]`,
   `[c]atrim=${CROSSFADE}:${midEnd},asetpts=N/SR/TB[mid]`,
   // normalize=0 or amix halves the level of both inputs and the crossfade
   // comes out 6 dB quieter than the rest of the track.
@@ -115,7 +140,9 @@ const filter = [
   '[joined][mid]concat=n=2:v=0:a=1[out]',
 ].join(';');
 
-console.log(`source   ${duration.toFixed(2)}s, ${(statSync(SOURCE).size / 1024).toFixed(0)} KB`);
+const trimmed = duration < sourceDuration;
+console.log(`source   ${sourceDuration.toFixed(2)}s, ${(statSync(SOURCE).size / 1024).toFixed(0)} KB`);
+if (trimmed) console.log(`trim     to ${duration.toFixed(2)}s, then fold`);
 console.log(`crossfade ${CROSSFADE}s (equal-power), re-encoding at ${KBPS} kbps`);
 
 execFileSync(
@@ -166,8 +193,22 @@ console.log(`output   ${outDuration.toFixed(2)}s, ${(outSize / 1024).toFixed(0)}
 console.log(`seam     head ${head.toFixed(1)} dB, tail ${tail.toFixed(1)} dB, mismatch ${seam.toFixed(1)} dB`);
 
 const problems = [];
-if (outSize > 900 * 1024) {
-  problems.push(`${(outSize / 1024).toFixed(0)} KB exceeds the 900 KB budget`);
+if (outSize > BUDGET_KB * 1024) {
+  problems.push(`${(outSize / 1024).toFixed(0)} KB exceeds the ${BUDGET_KB} KB budget`);
+
+  // Knowing the overage is not the same as knowing what to do about it, so work
+  // both levers out from the rate this encode actually achieved rather than
+  // from the nominal bitrate, which AAC does not hit exactly.
+  const kbPerSec = outSize / 1024 / outDuration;
+  const fitsSeconds = Math.floor((BUDGET_KB / kbPerSec) * 0.98);
+  const fitsKbps = Math.floor(((BUDGET_KB * 1024 * 8) / outDuration / 1000) * 0.98);
+  problems.push(
+    `either trim to ~${fitsSeconds}s at ${KBPS} kbps:  npm run audio -- ${CROSSFADE} ${KBPS} ${fitsSeconds + CROSSFADE}`,
+  );
+  problems.push(
+    `or drop to ~${fitsKbps} kbps at this length:  npm run audio -- ${CROSSFADE} ${fitsKbps}`,
+  );
+  problems.push('the trim is usually right: it costs one wrap, not every second');
 }
 // The point of the crossfade. Above a few dB the restart is audible as a step
 // change in level, which is exactly the defect this script exists to remove.
