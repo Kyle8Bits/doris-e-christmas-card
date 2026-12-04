@@ -169,7 +169,12 @@ describe('FALLBACK is terminal except for settings', () => {
     expect(reduce(fallback, { type: 'ADVANCE' })).toBe(fallback);
     expect(reduce(fallback, { type: 'FATAL', error: { code: 'RENDER_ERROR', message: 'x' } })).toBe(fallback);
 
-    expect(reduce(fallback, { type: 'TOGGLE_MUTE' }).isMuted).toBe(false);
+    // Asserts the flip, not a particular value. This read .toBe(false)
+    // and broke when the default changed from muted to unmuted, which
+    // told us nothing about the reducer itself.
+    const toggled = reduce(fallback, { type: 'TOGGLE_MUTE' });
+    expect(toggled.isMuted).toBe(!fallback.isMuted);
+    expect(reduce(toggled, { type: 'TOGGLE_MUTE' }).isMuted).toBe(fallback.isMuted);
     expect(reduce(fallback, { type: 'SET_TIER', tier: 'low' }).tier).toBe('low');
   });
 });

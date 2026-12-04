@@ -87,9 +87,8 @@ export default function Fallback2D(): ReactElement {
   /* Same contract as the 3D path: fetch once the opening is up, pause while
    * hidden, and start from the top on replay. */
   useEffect(() => {
-    if (status === 'LOADING') return undefined;
-    const timer = window.setTimeout(() => audio.prefetch(), 1200);
-    return () => window.clearTimeout(timer);
+    if (status === 'LOADING') return;
+    audio.prefetch();
   }, [audio, status]);
   const pageVisible = useVisibility();
   useEffect(() => {

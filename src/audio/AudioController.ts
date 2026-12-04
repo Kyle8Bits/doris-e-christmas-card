@@ -27,7 +27,17 @@ export class AudioController {
    *  the tab comes back. */
   private wantPlaying = false;
   private pageVisible = true;
-  private isAvailable = false;
+  /** Guards against re-entering prefetch, which would call load() again and
+   *  abort the transfer already in flight. */
+  private fetched = false;
+  /* Starts true. The track now ships with the app, so the honest default is
+   * "there is sound here" and the control disappears only if loading it
+   * actually fails. Gating this on `canplay` instead meant the speaker icon
+   * was missing for the first few seconds on every load, and missing entirely
+   * on iOS, which ignores preload hints until a gesture — so the one control
+   * that tells you the card has music was absent exactly when you would look
+   * for it. */
+  private isAvailable = true;
   private disposed = false;
   /** Observers of `available`. See `onAvailabilityChange`. */
   private watchers = new Set<(available: boolean) => void>();
@@ -36,7 +46,7 @@ export class AudioController {
     this.src = src;
   }
 
-  /** True only after `canplay` fires, and never after a failure. */
+  /** True unless loading the track has permanently failed. */
   get available(): boolean {
     return this.isAvailable;
   }
@@ -89,6 +99,8 @@ export class AudioController {
   prefetch(): void {
     try {
       if (this.disposed || this.failed) return;
+      if (this.fetched) return;
+      this.fetched = true;
       if (this.el === null) {
         if (typeof Audio === 'undefined') return;
         this.el = this.createElement();
@@ -243,7 +255,10 @@ export class AudioController {
     el.src = this.src;
 
     this.listen(el, 'canplay', () => {
-      this.setAvailable(!this.failed && !this.disposed);
+      // Readiness is not what the control is gated on any more; this listener
+      // only corrects the flag if an earlier error has since been recovered
+      // from, which in practice means a retried load.
+      if (!this.failed && !this.disposed) this.setAvailable(true);
     });
     this.listen(el, 'error', () => {
       // Missing file or decode failure. Permanent, and not a story event.

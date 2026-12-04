@@ -62,21 +62,22 @@ export function Experience(): ReactElement {
     audio.setMuted(state.isMuted);
   }, [audio, state.isMuted]);
 
-  /* Start fetching the track once the opening is on screen and the main thread
-   * has nothing better to do. Loading is not playback, so this needs no
-   * gesture; doing it here means the first tap starts the music instead of
-   * starting the download. */
+  /* Start fetching the track as soon as the opening is on screen.
+   *
+   * This was behind a requestIdleCallback, on the reasoning that it should not
+   * compete with the critical path. That reasoning was wrong twice over. The
+   * critical path is already finished by the time the status leaves LOADING,
+   * and more importantly a network fetch does not compete for the main thread
+   * at all — while an idle callback does, and a canvas rendering at 60 fps
+   * starves idle callbacks, so in practice it always waited out the full
+   * 2.5 s timeout before even asking for the file.
+   *
+   * The track is 867 KB with its moov atom at byte 32, so playback can begin
+   * after roughly 25 KB has arrived. Starting the request two and a half
+   * seconds late was the entire delay. */
   useEffect(() => {
-    if (state.status === 'LOADING') return undefined;
-    const idle = window.requestIdleCallback?.bind(window);
-    if (idle) {
-      const handle = idle(() => audio.prefetch(), { timeout: 2500 });
-      return () => window.cancelIdleCallback?.(handle);
-    }
-    // Safari has no requestIdleCallback. A timeout is a watchdog here, not
-    // choreography: nothing about the story depends on when this fires.
-    const timer = window.setTimeout(() => audio.prefetch(), 1200);
-    return () => window.clearTimeout(timer);
+    if (state.status === 'LOADING') return;
+    audio.prefetch();
   }, [audio, state.status]);
 
   /* Pause while the page is hidden. The render loop is already gated on this;

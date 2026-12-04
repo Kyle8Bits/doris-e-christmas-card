@@ -46,7 +46,15 @@ export const initialState: ExperienceState = {
   pendingTarget: null,
   motionProfile: 'full',
   tier: 'balanced',
-  isMuted: true,
+  /* Sound ON by default.
+   *
+   * The spec said muted, for a good reason that turned out not to apply here:
+   * mobile autoplay policy. But nothing plays before the first tap anyway, and
+   * a tap IS the gesture the policy asks for, so starting unmuted costs
+   * nothing in compliance and saves the recipient having to find a speaker
+   * icon to discover the card has music at all. The volume still ramps up from
+   * zero over the first two and a half seconds rather than arriving at full. */
+  isMuted: false,
   finaleStage: 0,
   error: null,
   readyThrough: 0,

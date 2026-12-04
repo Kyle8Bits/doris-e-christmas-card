@@ -4,11 +4,12 @@ import { controlBase, stopPointer, useControlFocus } from './controls';
 export interface MuteButtonProps {
   muted: boolean;
   onToggle: () => void;
-  /** The audio file ships absent, so the control is hidden rather than left dead. */
+  /** False only once loading the track has permanently failed, in which case
+   *  the control is hidden rather than left dead. */
   available: boolean;
 }
 
-/** Bottom-right speaker toggle. Renders nothing when audio is unavailable. */
+/** Bottom-right speaker toggle. Renders nothing once audio has failed to load. */
 export function MuteButton({ muted, onToggle, available }: MuteButtonProps): ReactElement | null {
   const { focusProps, focusStyle } = useControlFocus();
   if (!available) return null;
