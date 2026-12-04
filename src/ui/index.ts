@@ -2,6 +2,8 @@ export { MessageOverlay } from './MessageOverlay';
 export type { MessageOverlayProps } from './MessageOverlay';
 export { FinaleMessage } from './FinaleMessage';
 export type { FinaleMessageProps } from './FinaleMessage';
+export { AccessibleAdvanceButton } from './AccessibleAdvanceButton';
+export type { AccessibleAdvanceButtonProps } from './AccessibleAdvanceButton';
 export { TapLayer } from './TapLayer';
 export type { TapLayerProps } from './TapLayer';
 export { TapHint } from './TapHint';

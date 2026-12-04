@@ -10,6 +10,7 @@ import {
 } from '../config/world';
 import { QUALITY } from '../config/quality';
 import type { QualityTier, Vec3T } from '../config/types';
+import { COTTAGES } from './geometry/cottageSpec';
 
 export interface Placement {
   position: Vec3T;
@@ -177,8 +178,10 @@ function treeExcluded(x: number, z: number, dist: number): boolean {
   // Stay inside the world's flat core.
   if (Math.abs(x) > LANDMARKS.worldHalfX - 2) return true;
 
-  // River and bridge approaches: no trees standing in the ice.
-  if (Math.abs(x) < 12 && z < -58 && z > -84) return true;
+  // River and bridge approaches: no trees standing in the ice. The river spans
+  // the world in X, so this is a band in Z only; an X-bounded test here was
+  // what let trees grow out of the ice once the channel was widened.
+  if (z < -60 && z > -81) return true;
 
   // Clear ground around the village square.
   const dx = x - LANDMARKS.squareCentre[0];
@@ -301,5 +304,408 @@ export function lanternPlacements(): Placement[] {
   }
 
   lanternCache = out;
+  return out;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * Phase 3b — the village half of the world.
+ * ═══════════════════════════════════════════════════════════════════════════ */
+
+const HALF_PI = Math.PI / 2;
+
+const COTTAGE_SEED = 0x51d37b;
+const PROP_SEED = 0x9ab415;
+const RELIEF_SEED = 0x3f70c2;
+
+/** Decals beyond this distance from the path are in fog; drawing them is waste. */
+const DECAL_PATH_LIMIT = 30;
+
+export type CottageZone = 'street' | 'square' | 'background';
+
+export interface CottagePlacement extends Placement {
+  readonly zone: CottageZone;
+}
+
+/** One lit pane, already resolved to world space. */
+export interface WindowSlot {
+  readonly position: Vec3T;
+  /** Facing rotation about Y for a quad whose un-rotated normal is +Z. */
+  readonly yaw: number;
+  readonly zone: CottageZone;
+  readonly cottage: number;
+}
+
+/** One chimney mouth, world space. */
+export interface SmokeSlot {
+  readonly position: Vec3T;
+  readonly zone: CottageZone;
+}
+
+export interface ReliefPlacement {
+  readonly position: Vec3T;
+  readonly radius: number;
+  readonly height: number;
+  readonly rotationY: number;
+  readonly seed: number;
+}
+
+export interface ShadowDecal {
+  readonly position: Vec3T;
+  readonly radius: number;
+}
+
+/* ─────────── cottages ─────────── */
+
+/** Street rows: z and side, laid out from the gate down to the square. */
+const STREET_ROWS: readonly (readonly [number, number])[] = [
+  [-158, -1],
+  [-159.5, 1],
+  [-164, -1],
+  [-166, 1],
+  [-170.5, -1],
+  [-172, 1],
+  [-176.5, -1],
+  [-178, 1],
+  [-182.5, -1],
+  [-184, 1],
+  [-188, -1],
+];
+
+let cottageCache: CottagePlacement[] | null = null;
+
+/**
+ * 22 cottages: 11 lining the street, 7 ringing the square, 4 in the background.
+ *
+ * Street cottages face the street axis (x = 0), square cottages face the square
+ * centre, background cottages face roughly up the valley. Facing matters: the
+ * lit windows are on the front and two sides, so a cottage turned the wrong way
+ * shows the recipient its blank back wall at the warmest moment of the piece.
+ */
+export function cottagePlacements(): CottagePlacement[] {
+  if (cottageCache) return cottageCache;
+  const rng = mulberry32(COTTAGE_SEED);
+  const out: CottagePlacement[] = [];
+
+  // Street: front faces the x = 0 axis.
+  STREET_ROWS.forEach(([z, side], i) => {
+    const x = side * (7.5 + rng() * 5.5);
+    const jitterZ = z + (rng() - 0.5) * 1.4;
+    // Front is local +Z. Rotating by +90 deg sends it to +X, by -90 deg to -X.
+    const rotationY = (side < 0 ? HALF_PI : -HALF_PI) + (rng() - 0.5) * 0.18;
+    out.push({
+      position: [x, terrainHeight(x, jitterZ), jitterZ],
+      rotationY,
+      scale: 0.94 + rng() * 0.16,
+      variant: i % 3,
+      seed: Math.floor(rng() * 0x7fffffff),
+      zone: 'street',
+    });
+  });
+
+  // Square: a ring outside the Scene 06 orbit, each facing the centre.
+  const cx = LANDMARKS.squareCentre[0];
+  const cz = LANDMARKS.squareCentre[2];
+  const SQUARE_COUNT = 7;
+  for (let k = 0; k < SQUARE_COUNT; k++) {
+    // Spread over the far three-quarters so the street mouth stays open.
+    const deg = -60 + (k / (SQUARE_COUNT - 1)) * 250;
+    const rad = (deg * Math.PI) / 180;
+    const radius = 21 + rng() * 3.5;
+    const x = cx + radius * Math.cos(rad);
+    const z = cz + radius * Math.sin(rad);
+    out.push({
+      position: [x, terrainHeight(x, z), z],
+      // Front (+Z) points at the centre.
+      rotationY: Math.atan2(cx - x, cz - z),
+      scale: 0.9 + rng() * 0.2,
+      variant: k % 3,
+      seed: Math.floor(rng() * 0x7fffffff),
+      zone: 'square',
+    });
+  }
+
+  // Background: small, behind the square, silhouette only.
+  for (let k = 0; k < 4; k++) {
+    const x = -34 + k * 22 + (rng() - 0.5) * 6;
+    const z = -222 - rng() * 16;
+    out.push({
+      position: [x, terrainHeight(x, z), z],
+      rotationY: Math.PI * (0.85 + rng() * 0.3),
+      scale: 0.82 + rng() * 0.14,
+      variant: 2,
+      seed: Math.floor(rng() * 0x7fffffff),
+      zone: 'background',
+    });
+  }
+
+  cottageCache = out;
+  return out;
+}
+
+/* ─────────── windows and chimneys, derived from the cottages ─────────── */
+
+function rotateY(p: Vec3T, yaw: number, scale: number): Vec3T {
+  const s = Math.sin(yaw);
+  const c = Math.cos(yaw);
+  const x = p[0] * scale;
+  const z = p[2] * scale;
+  return [x * c + z * s, p[1] * scale, -x * s + z * c];
+}
+
+let windowCache: WindowSlot[] | null = null;
+
+/**
+ * Every lit pane in the world, ordered street -> square -> background.
+ *
+ * The environment layer illuminates them by index with a stagger, so index
+ * order IS the choreography: reordering this list changes how scene 05 reads.
+ */
+export function windowSlots(): WindowSlot[] {
+  if (windowCache) return windowCache;
+  const out: WindowSlot[] = [];
+  const cottages = cottagePlacements();
+  const ZONES: readonly CottageZone[] = ['street', 'square', 'background'];
+
+  for (const zone of ZONES) {
+    cottages.forEach((cot, ci) => {
+      if (cot.zone !== zone) return;
+      const spec = COTTAGES[cot.variant];
+      for (const anchor of spec.windows) {
+        const local = rotateY(anchor.pos, cot.rotationY, cot.scale);
+        out.push({
+          position: [
+            cot.position[0] + local[0],
+            cot.position[1] + local[1],
+            cot.position[2] + local[2],
+          ],
+          yaw: anchor.yaw + cot.rotationY,
+          zone,
+          cottage: ci,
+        });
+      }
+    });
+  }
+
+  windowCache = out;
+  return out;
+}
+
+let smokeCache: SmokeSlot[] | null = null;
+
+/** One emitter per cottage chimney, in cottage order. */
+export function smokeSlots(): SmokeSlot[] {
+  if (smokeCache) return smokeCache;
+  const out: SmokeSlot[] = [];
+  for (const cot of cottagePlacements()) {
+    const ch = COTTAGES[cot.variant].chimney;
+    const local = rotateY([ch.x, ch.top, ch.z], cot.rotationY, cot.scale);
+    out.push({
+      position: [
+        cot.position[0] + local[0],
+        cot.position[1] + local[1],
+        cot.position[2] + local[2],
+      ],
+      zone: cot.zone,
+    });
+  }
+  smokeCache = out;
+  return out;
+}
+
+/* ─────────── snowmen and presents ─────────── */
+
+let snowmanCache: Placement[] | null = null;
+
+/** Three, on the street, set back from the path so the camera passes them. */
+export function snowmanPlacements(): Placement[] {
+  if (snowmanCache) return snowmanCache;
+  const rng = mulberry32(PROP_SEED);
+  const spots: readonly (readonly [number, number])[] = [
+    [-5.2, -162],
+    [4.8, -174],
+    [-4.6, -186],
+  ];
+  snowmanCache = spots.map(([x, z], i) => ({
+    position: [x, terrainHeight(x, z), z] as Vec3T,
+    rotationY: rng() * Math.PI * 2,
+    scale: 0.92 + rng() * 0.18,
+    variant: i,
+    seed: Math.floor(rng() * 0x7fffffff),
+  }));
+  return snowmanCache;
+}
+
+let presentCache: Placement[] | null = null;
+
+/**
+ * 30 presents: 22 ringing the big tree just outside its base radius, 8 beside
+ * cottage doors along the street. The ring stays inside radius 6.5 so the
+ * Scene 06 orbit at 13.5 never grazes one.
+ */
+export function presentPlacements(): Placement[] {
+  if (presentCache) return presentCache;
+  const rng = mulberry32(PROP_SEED ^ 0x77);
+  const out: Placement[] = [];
+
+  const tx = LANDMARKS.bigTreeBase[0];
+  const tz = LANDMARKS.bigTreeBase[2];
+  for (let k = 0; k < 22; k++) {
+    const rad = (k / 22) * Math.PI * 2 + rng() * 0.2;
+    const radius = LANDMARKS.bigTreeBaseRadius + 0.4 + rng() * 1.6;
+    const x = tx + radius * Math.cos(rad);
+    const z = tz + radius * Math.sin(rad);
+    out.push({
+      position: [x, terrainHeight(x, z), z],
+      rotationY: rng() * Math.PI * 2,
+      scale: 0.7 + rng() * 0.7,
+      variant: Math.floor(rng() * 4),
+      seed: Math.floor(rng() * 0x7fffffff),
+    });
+  }
+
+  for (let k = 0; k < 8; k++) {
+    const side = k % 2 === 0 ? -1 : 1;
+    const x = side * (5.6 + rng() * 1.6);
+    const z = -159 - k * 3.6 - rng() * 1.2;
+    out.push({
+      position: [x, terrainHeight(x, z), z],
+      rotationY: rng() * Math.PI * 2,
+      scale: 0.6 + rng() * 0.5,
+      variant: Math.floor(rng() * 4),
+      seed: Math.floor(rng() * 0x7fffffff),
+    });
+  }
+
+  presentCache = out;
+  return out;
+}
+
+/* ─────────── hills and mountains ─────────── */
+
+let hillCache: ReliefPlacement[] | null = null;
+
+/**
+ * Six hills flanking the descent, |x| = 28..42, z = -128..-150, 6-14 m tall.
+ * They frame the village approach in scene 04 and must not intrude on the
+ * sightline, so none crosses |x| = 26.
+ */
+export function hillPlacements(): ReliefPlacement[] {
+  if (hillCache) return hillCache;
+  const rng = mulberry32(RELIEF_SEED);
+  const out: ReliefPlacement[] = [];
+  for (let k = 0; k < 6; k++) {
+    const side = k % 2 === 0 ? -1 : 1;
+    const x = side * (28 + rng() * 14);
+    const z = -128 - (k >> 1) * 8 - rng() * 6;
+    out.push({
+      position: [x, terrainHeight(x, z) - 1.5, z],
+      radius: 14 + rng() * 10,
+      height: 6 + rng() * 8,
+      rotationY: rng() * Math.PI * 2,
+      seed: Math.floor(rng() * 0x7fffffff),
+    });
+  }
+  hillCache = out;
+  return out;
+}
+
+let mountainCache: ReliefPlacement[] | null = null;
+
+/**
+ * Seven peaks on a ring about (0, -100), radius 300-430, 60-110 m tall,
+ * weighted toward -Z, which is the half the camera looks at for eight of the
+ * nine scenes. They close the horizon; `fog: false` on their material is what
+ * makes them read as haze rather than as geometry.
+ */
+export function mountainPlacements(): ReliefPlacement[] {
+  if (mountainCache) return mountainCache;
+  const rng = mulberry32(RELIEF_SEED ^ 0x1234);
+  // Degrees CCW from +X in the XZ plane. 180 is -X, 270 is -Z.
+  const bearings = [205, 238, 266, 292, 318, 160, 10];
+  mountainCache = bearings.map((deg, k) => {
+    const rad = (deg * Math.PI) / 180;
+    const radius =
+      LANDMARKS.mountainRingInner +
+      rng() * (LANDMARKS.mountainRingOuter - LANDMARKS.mountainRingInner);
+    const x = radius * Math.cos(rad);
+    const z = -100 + radius * Math.sin(rad);
+    return {
+      position: [x, -8, z] as Vec3T,
+      radius: 95 + rng() * 60,
+      height: 60 + rng() * 50,
+      rotationY: rng() * Math.PI * 2,
+      seed: k,
+    };
+  });
+  return mountainCache;
+}
+
+/* ─────────── contact shadows ─────────── */
+
+/** Decal radius for a pine, by variant: standard, hero, thin. */
+const PINE_DECAL = [2.3, 3.5, 1.6];
+
+const decalCache = new Map<QualityTier, ShadowDecal[]>();
+
+/**
+ * One flat multiply-blended quad per object, 0.02 m above the ground.
+ *
+ * With no shadow map this is the only thing stopping every object from looking
+ * like it is floating, which is the failure mode that kills unshadowed low-poly
+ * scenes. Pines further than 30 m from the path are skipped: their decals sit
+ * behind enough fog to be invisible.
+ */
+export function contactShadowPlacements(tier: QualityTier): ShadowDecal[] {
+  const hit = decalCache.get(tier);
+  if (hit) return hit;
+  const out: ShadowDecal[] = [];
+  const lift = 0.02;
+
+  for (const p of pinePlacements(PINE_COUNT, tier)) {
+    if (distanceToPath(p.position[0], p.position[2]) > DECAL_PATH_LIMIT) continue;
+    out.push({
+      position: [p.position[0], p.position[1] + lift, p.position[2]],
+      radius: PINE_DECAL[p.variant] * p.scale,
+    });
+  }
+
+  for (const p of lanternPlacements()) {
+    out.push({
+      position: [p.position[0], p.position[1] + lift, p.position[2]],
+      radius: 0.75,
+    });
+  }
+
+  for (const c of cottagePlacements()) {
+    const spec = COTTAGES[c.variant];
+    out.push({
+      position: [c.position[0], c.position[1] + lift, c.position[2]],
+      radius: Math.max(spec.width, spec.depth) * 0.68 * c.scale,
+    });
+  }
+
+  for (const s of snowmanPlacements()) {
+    out.push({
+      position: [s.position[0], s.position[1] + lift, s.position[2]],
+      radius: 1.15 * s.scale,
+    });
+  }
+
+  for (const g of presentPlacements()) {
+    out.push({
+      position: [g.position[0], g.position[1] + lift, g.position[2]],
+      radius: 0.7 * g.scale,
+    });
+  }
+
+  // The big tree gets one large decal of its own.
+  const tx = LANDMARKS.bigTreeBase[0];
+  const tz = LANDMARKS.bigTreeBase[2];
+  out.push({
+    position: [tx, terrainHeight(tx, tz) + lift, tz],
+    radius: LANDMARKS.bigTreeBaseRadius * 1.5,
+  });
+
+  decalCache.set(tier, out);
   return out;
 }

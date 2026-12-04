@@ -12,13 +12,17 @@
 // Nothing here imports three, @react-three/*, or anything under src/world.
 
 import { AnimatePresence } from 'motion/react';
-import { useCallback, useEffect, useReducer, useRef, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactElement } from 'react';
 import { C } from '../config/palette';
 import { SCENES } from '../config/scenes';
 import type { SceneConfig, SceneIndex, TextPart } from '../config/types';
 import { useReducedMotion } from '../lib/useReducedMotion';
+import { useKeyboardControls } from '../lib/useKeyboardControls';
+import { AudioController } from '../audio/AudioController';
 import { LAST_SCENE, initialState, reduce, type ExperienceState } from '../state/machine';
+import { AccessibleAdvanceButton } from '../ui/AccessibleAdvanceButton';
 import { FinaleMessage } from '../ui/FinaleMessage';
+import { MuteButton } from '../ui/MuteButton';
 import { MessageOverlay } from '../ui/MessageOverlay';
 import { ProgressDots } from '../ui/ProgressDots';
 import { ReplayButton } from '../ui/ReplayButton';
@@ -64,6 +68,20 @@ export default function Fallback2D(): ReactElement {
   const activeScene: SceneConfig = SCENES[activeIndex] ?? scene;
   const isFinale = activeIndex === LAST_SCENE;
 
+  /* ── audio ──
+   * The fallback gets the music too. This path is not a consolation prize: it
+   * is what runs inside messaging-app webviews, which is where a large share of
+   * QR scans actually land, so it carries the same soundtrack on the same
+   * terms. A missing or blocked track stays a fully handled state. */
+  const audio = useMemo(() => new AudioController('/audio/ambient.m4a'), []);
+  useEffect(() => () => audio.dispose(), [audio]);
+  useEffect(() => {
+    audio.setMuted(state.isMuted);
+  }, [audio, state.isMuted]);
+  useEffect(() => {
+    audio.rampTo(activeScene.audio.targetVolume, activeScene.audio.fade);
+  }, [audio, activeScene]);
+
   /* ── motion preference, live ── */
   const liveProfile = useReducedMotion();
   useEffect(() => {
@@ -103,7 +121,15 @@ export default function Fallback2D(): ReactElement {
    * The machine's own guards decide whether ADVANCE is accepted. A rejected
    * ADVANCE leaves pendingTarget null, so the timer's TIMELINE_DONE is ignored.
    * Only one timer is ever pending, because each tap clears the last. */
+  const unlockedRef = useRef(false);
   const onAdvance = useCallback((): void => {
+    // Must run inside the gesture task to satisfy mobile autoplay policy, so it
+    // cannot be deferred to an effect. It fires even on a rejected advance,
+    // which is harmless and keeps the unlock on the first real interaction.
+    if (!unlockedRef.current) {
+      unlockedRef.current = true;
+      audio.unlock();
+    }
     const { status: s, sceneIndex: i } = liveRef.current;
     if (s !== 'IDLE' || i >= LAST_SCENE) return;
     const target = (i + 1) as SceneIndex;
@@ -113,7 +139,7 @@ export default function Fallback2D(): ReactElement {
       timerRef.current = null;
       dispatch({ type: 'TIMELINE_DONE', sceneIndex: target });
     }, TRANSITION_MS);
-  }, [cancelPending]);
+  }, [audio, cancelPending]);
 
   /* ── opening settle: the scene-0 text has revealed ── */
   const onRevealed = useCallback((): void => {
@@ -156,6 +182,14 @@ export default function Fallback2D(): ReactElement {
     cancelPending();
     dispatch({ type: 'REPLAY' });
   }, [cancelPending]);
+
+  /* ── keyboard: the same contract as the 3D path ── */
+  useKeyboardControls({
+    onAdvance,
+    onReplay,
+    advanceEnabled: status === 'IDLE' && sceneIndex < LAST_SCENE,
+    replayEnabled: status === 'COMPLETED',
+  });
 
   /* ── the previous scene, so the plate can slide and cross-fade from it ──
    * Adjusting state during render is React's documented pattern for deriving
@@ -222,6 +256,12 @@ export default function Fallback2D(): ReactElement {
       <ProgressDots total={LAST_SCENE + 1} current={sceneIndex} />
       <TapHint visible={hintVisible} />
       <TapLayer enabled={tapEnabled} onAdvance={onAdvance} />
+      <AccessibleAdvanceButton enabled={tapEnabled} onAdvance={onAdvance} />
+      <MuteButton
+        muted={state.isMuted}
+        available={audio.available}
+        onToggle={() => dispatch({ type: 'TOGGLE_MUTE' })}
+      />
       {replayVisible ? <ReplayButton onReplay={onReplay} /> : null}
     </div>
   );

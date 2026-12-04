@@ -10,7 +10,9 @@ import { LAST_SCENE } from '../state/machine';
 import { SCENES } from '../config/scenes';
 import { useExperience } from '../state/useExperience';
 import { useVisibility } from '../lib/useVisibility';
+import { useKeyboardControls } from '../lib/useKeyboardControls';
 import {
+  AccessibleAdvanceButton,
   FinaleMessage,
   LoadingVeil,
   MessageOverlay,
@@ -82,6 +84,20 @@ export function Experience(): ReactElement {
   const showMessage = state.status !== 'LOADING';
   const tapEnabled = state.status === 'IDLE' && state.sceneIndex < LAST_SCENE;
 
+  const onReplay = useCallback(() => {
+    dispatch({ type: 'REPLAY' });
+  }, [dispatch]);
+
+  /* Space / Enter / ArrowRight advance, R replays. Routed through the same
+   * onAdvance as a tap, so the audio unlock still happens inside a genuine
+   * user gesture — a keydown is one. */
+  useKeyboardControls({
+    onAdvance,
+    onReplay,
+    advanceEnabled: tapEnabled,
+    replayEnabled: state.status === 'COMPLETED',
+  });
+
   const onRevealed = useCallback(() => {
     // Only the opening needs a nudge; every other scene is settled by the
     // camera director's own timeline completion.
@@ -150,13 +166,14 @@ export function Experience(): ReactElement {
       <ProgressDots total={LAST_SCENE + 1} current={state.sceneIndex} />
       <TapHint visible={tapEnabled} />
       <TapLayer onAdvance={onAdvance} enabled={tapEnabled} />
+      <AccessibleAdvanceButton enabled={tapEnabled} onAdvance={onAdvance} />
       <MuteButton
         muted={state.isMuted}
         available={audio.available}
         onToggle={() => dispatch({ type: 'TOGGLE_MUTE' })}
       />
       {state.status === 'COMPLETED' ? (
-        <ReplayButton onReplay={() => dispatch({ type: 'REPLAY' })} />
+        <ReplayButton onReplay={onReplay} />
       ) : null}
     </div>
   );

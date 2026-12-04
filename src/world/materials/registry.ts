@@ -13,8 +13,8 @@ import { haloTexture } from './halo';
 
 export type MaterialKey =
   | 'snow' | 'snowLit' | 'pine' | 'wood' | 'woodDark' | 'stone'
-  | 'emitterGold' | 'emitterCream' | 'emitterCold'
-  | 'haloAdditive' | 'contactShadow' | 'mountain';
+  | 'emitterGold' | 'emitterCream' | 'emitterCold' | 'emitterWhite'
+  | 'haloAdditive' | 'contactShadow' | 'mountain' | 'ice' | 'smoke';
 
 const cache = new Map<MaterialKey, THREE.Material>();
 
@@ -68,6 +68,36 @@ function create(key: MaterialKey): THREE.Material {
       return new THREE.MeshBasicMaterial({ color: C.cream, toneMapped: false, fog: true });
     case 'emitterCold':
       return new THREE.MeshBasicMaterial({ color: C.winterMuted, toneMapped: false, fog: true });
+
+    case 'emitterWhite':
+      // Neutral, so per-instance colour has full authority. Used by the cottage
+      // window panes and the tree lights, whose colour is animated from a cold
+      // unlit tone to gold: a tinted base material would multiply into that and
+      // make the unlit state impossible to reach.
+      return new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, fog: true });
+
+    case 'ice':
+      // The second and last Standard material in the project. Ice needs a
+      // specular lobe to read as ice; Lambert has none, so the frozen river
+      // would look like flat grey paint.
+      return new THREE.MeshStandardMaterial({
+        roughness: 0.12,
+        metalness: 0,
+        vertexColors: true,
+        flatShading: true,
+      });
+
+    case 'smoke':
+      // Faint, additive-free: chimney smoke must lighten the sky behind it
+      // without glowing. depthWrite off so the puffs do not sort against
+      // each other.
+      return new THREE.MeshBasicMaterial({
+        color: C.snow,
+        transparent: true,
+        opacity: 0.16,
+        depthWrite: false,
+        fog: true,
+      });
 
     case 'haloAdditive':
       // depthTest: true is essential. It lets opaque geometry reject glow

@@ -41,7 +41,7 @@ export function TapHint({ visible, label = DEFAULT_LABEL }: TapHintProps): React
             animate={{ opacity: 0.55 }}
             transition={{ duration: 2.6, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }}
             style={{
-              fontFamily: "'Be Vietnam Pro', system-ui, sans-serif",
+              fontFamily: 'var(--font-chrome)',
               fontSize: 'clamp(0.75rem, 3.2vw, 0.875rem)',
               letterSpacing: '0.08em',
               color: '#F6F1E7',

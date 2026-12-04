@@ -1,6 +1,7 @@
 import { Fragment, type CSSProperties, type ReactElement } from 'react';
 import { AnimatePresence, motion, type Variants } from 'motion/react';
 import type { MotionProfile, RevealStyle, TextPart } from '../config/types';
+import { useFontsReady } from '../lib/useFontsReady';
 
 export interface MessageOverlayProps {
   part: TextPart;
@@ -94,6 +95,13 @@ export function MessageOverlay({
   const finale = part.emphasis === 'finale';
   const last = part.phrases.length - 1;
 
+  /* The reveal is held until the story face has loaded, or until the 1.2 s cap
+   * elapses. In practice Lora 400 is preloaded and already resolved before the
+   * first message mounts, so this gate is open on arrival and costs nothing;
+   * it exists so a slow font cannot be watched changing typeface mid-sentence,
+   * and the cap exists so a font that never arrives cannot hold the story. */
+  const fontsReady = useFontsReady();
+
   const phrase = phraseVariants(part.reveal, reduced, reduced ? REDUCED_DURATION : part.duration);
   const container = containerVariants(part.delay, reduced ? 0 : part.stagger);
 
@@ -135,7 +143,7 @@ export function MessageOverlay({
     maxWidth: '22ch',
     textAlign: 'center',
     textWrap: 'balance',
-    fontFamily: "Lora, Georgia, 'Times New Roman', serif",
+    fontFamily: 'var(--font-story)',
     fontSize: `clamp(${(part.scaleRem * 0.62).toFixed(3)}rem, ${(part.scaleRem * 3.4).toFixed(3)}vw, ${part.scaleRem}rem)`,
     lineHeight: 1.5,
     fontWeight: finale ? 600 : 400,
@@ -166,7 +174,7 @@ export function MessageOverlay({
         data-identity={identity}
         variants={container}
         initial="hidden"
-        animate="visible"
+        animate={fontsReady ? 'visible' : 'hidden'}
         exit={exitTarget}
         // The container completes only after its phrase children have finished,
         // so this fires exactly when the last phrase has revealed.

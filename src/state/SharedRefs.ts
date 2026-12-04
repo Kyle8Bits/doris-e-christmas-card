@@ -35,8 +35,16 @@ export interface SharedRefs {
    *  scenes 03 and 05 never passes through React state. Null until the world
    *  mounts, and null in the 2D fallback. */
   lanternLit: { current: Float32Array } | null;
-  /** Per-window illumination, same contract. Phase 3b. */
+  /** Per-window illumination, same contract. */
   windowLit: { current: Float32Array } | null;
+  /** Big tree light-up progress, 0..1, base to crown. A light at height
+   *  fraction h is lit once this passes h, which is what makes scene 06's
+   *  illumination sweep up the tree instead of snapping on. */
+  treeLights: { current: number } | null;
+  /** Tree star ignition, 0..1. Scales the star, its halo and its streaks. */
+  starLit: { current: number } | null;
+  /** Chimney smoke rate, 0..1. At 0 the puffs are scaled away entirely. */
+  smokeRate: { current: number } | null;
 }
 
 /**
@@ -59,6 +67,9 @@ export function createSharedRefs(): SharedRefs {
     readyThrough: 0,
     lanternLit: null,
     windowLit: null,
+    treeLights: null,
+    starLit: null,
+    smokeRate: null,
   };
 }
 

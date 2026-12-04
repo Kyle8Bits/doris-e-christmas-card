@@ -113,6 +113,26 @@ function horizonRim(x: number, z: number): number {
   return rim;
 }
 
+const RIVER_FLOOR = -2.4;
+
+/** terrainHeight at z = -80, the foot of the ridge slope. The upstream bank
+ *  must start here or a cliff appears across the whole river. */
+const RIDGE_FOOT = 1.4;
+
+/** Channel depth along Z, for z in (-80, -62]. Independent of X: the river
+ *  spans the world and fades into fog at both ends. */
+function riverFloor(z: number): number {
+  if (z <= -77) {
+    // Upstream bank: ridge foot down to the ice.
+    return RIDGE_FOOT + (RIVER_FLOOR - RIDGE_FOOT) * smoothstep(-80, -77, z);
+  }
+  if (z <= -64) {
+    return RIVER_FLOOR;
+  }
+  // Downstream bank: ice back up to ground level.
+  return RIVER_FLOOR - RIVER_FLOOR * smoothstep(-64, -62, z);
+}
+
 /** The single source of truth for ground height. Used by BOTH the terrain mesh
  *  generator and the dev-time camera clearance assertion, so they can never
  *  disagree. Must stay cheap and allocation-free. */
@@ -141,15 +161,20 @@ export function terrainHeight(x: number, z: number): number {
     return 1.4 + 7.6 * (t * t);
   }
 
-  // 5. River channel and its bank blend.
+  // 5. River channel.
+  //
+  //    The river runs along X, perpendicular to the journey, and the bridge
+  //    crosses it. An earlier version bounded the channel in X instead
+  //    (|x| <= 7, blending out to 11) while letting it run 18 m in Z, which
+  //    carved a 22 x 18 m pit beside the path rather than a river: from the
+  //    bridge the ice visibly ended 11 m to either side, and there was a 3.8 m
+  //    vertical step at z = -80 where the pit met the ridge foot.
+  //
+  //    The bank profile below is continuous at both ends by construction: it
+  //    leaves the ridge foot height exactly at z = -80 and reaches 0 exactly at
+  //    z = -62, which is where branch 6 takes over.
   if (z <= -62) {
-    const ax = Math.abs(x);
-    if (ax <= 7) {
-      return -2.4;
-    }
-    if (ax < 11) {
-      return -2.4 + 2.4 * smoothstep(7, 11, ax);
-    }
+    return riverFloor(z) + horizonRim(x, z);
   }
 
   // 6. Flat ground with the horizon rim.
