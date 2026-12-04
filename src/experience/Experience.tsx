@@ -15,6 +15,7 @@ import { lanternPlacements, windowSlots } from '../world/placement';
 import { LAST_SCENE } from '../state/machine';
 import { SCENES } from '../config/scenes';
 import { useExperience } from '../state/useExperience';
+import { useAudioUnlock } from '../audio/useAudioUnlock';
 import { useVisibility } from '../lib/useVisibility';
 import { useKeyboardControls } from '../lib/useKeyboardControls';
 import {
@@ -32,6 +33,14 @@ import { AudioController } from '../audio/AudioController';
 import { useAudioAvailable } from '../audio/useAudioAvailable';
 import { AudioDebug } from '../audio/AudioDebug';
 import type { TextPart } from '../config/types';
+
+/** The earliest volume the track is authored to be heard at.
+ *
+ * Scene 00 is silent by design, so this is what the first gesture ramps to.
+ * Derived from the config rather than written as a literal: the cues are the
+ * user's to retune, and a hardcoded 0.45 here would silently outlive them. */
+const FIRST_AUDIBLE_CUE =
+  SCENES.find((candidate) => candidate.audio.targetVolume > 0)?.audio ?? null;
 
 export function Experience(): ReactElement {
   const { state, dispatch, settings, scene } = useExperience();
@@ -56,25 +65,38 @@ export function Experience(): ReactElement {
   }, [audio]);
 
   /* Audio must be unlocked inside the gesture task, so this cannot live in an
-   * effect. It is the one imperative call made straight from the tap handler. */
+   * effect. It is the one imperative call made straight from an event handler. */
   const unlockedRef = useRef(false);
-  const onAdvance = useCallback(() => {
-    if (!unlockedRef.current) {
-      unlockedRef.current = true;
-      audio.unlock();
-      /* Start the track on the tap, not when the camera arrives.
-       *
-       * The per-scene cue is applied by an effect keyed on sceneIndex, and
-       * sceneIndex does not change until the transition completes — so the
-       * music was waiting out the whole three-second camera move before its
-       * first cue with a non-zero volume even fired, and then fading in over
-       * another 2.5 s on top. Scene 01's config comment says "track starts
-       * here, post-gesture", and the gesture is this tap. */
-      const next = SCENES[1];
-      if (next) audio.rampTo(next.audio.targetVolume, next.audio.fade);
+  const unlockAudio = useCallback(() => {
+    if (unlockedRef.current) return;
+    unlockedRef.current = true;
+    audio.unlock();
+    /* Start the track on the gesture, not when the camera arrives.
+     *
+     * The per-scene cue is applied by an effect keyed on sceneIndex, and
+     * sceneIndex does not change until the transition completes — so the music
+     * used to wait out the whole three-second camera move before its first cue
+     * with a non-zero volume even fired, and then faded in over another 2.5 s
+     * on top.
+     *
+     * Scene 00's own cue is silence, so ramping to the *current* scene would
+     * unlock the element and then play nothing. The volume asked for here is
+     * the earliest audible one the config authors, found rather than hardcoded
+     * so that retuning the cues cannot leave this behind. */
+    if (FIRST_AUDIBLE_CUE) {
+      audio.rampTo(FIRST_AUDIBLE_CUE.targetVolume, FIRST_AUDIBLE_CUE.fade);
     }
+  }, [audio]);
+
+  /* Every gesture counts toward the unlock, not only an accepted tap: taps are
+   * ignored during scene 00's entrance, and the controls layer stops
+   * propagation, so both used to be wasted. */
+  useAudioUnlock(unlockAudio);
+
+  const onAdvance = useCallback(() => {
+    unlockAudio();
     dispatch({ type: 'ADVANCE' });
-  }, [audio, dispatch]);
+  }, [unlockAudio, dispatch]);
 
   /* Development-only window into the audio element. Every audio call here is
    * deliberately wrapped and every rejection swallowed, so a silent track

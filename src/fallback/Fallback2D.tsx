@@ -20,6 +20,7 @@ import { useReducedMotion } from '../lib/useReducedMotion';
 import { useVisibility } from '../lib/useVisibility';
 import { useKeyboardControls } from '../lib/useKeyboardControls';
 import { AudioController } from '../audio/AudioController';
+import { useAudioUnlock } from '../audio/useAudioUnlock';
 import { AudioDebug } from '../audio/AudioDebug';
 import { useAudioAvailable } from '../audio/useAudioAvailable';
 import { LAST_SCENE, initialState, reduce, type ExperienceState } from '../state/machine';
@@ -143,14 +144,19 @@ export default function Fallback2D(): ReactElement {
    * ADVANCE leaves pendingTarget null, so the timer's TIMELINE_DONE is ignored.
    * Only one timer is ever pending, because each tap clears the last. */
   const unlockedRef = useRef(false);
-  const onAdvance = useCallback((): void => {
+  const unlockAudio = useCallback((): void => {
     // Must run inside the gesture task to satisfy mobile autoplay policy, so it
-    // cannot be deferred to an effect. It fires even on a rejected advance,
-    // which is harmless and keeps the unlock on the first real interaction.
-    if (!unlockedRef.current) {
-      unlockedRef.current = true;
-      audio.unlock();
-    }
+    // cannot be deferred to an effect.
+    if (unlockedRef.current) return;
+    unlockedRef.current = true;
+    audio.unlock();
+  }, [audio]);
+
+  /* Every gesture counts, not only an accepted tap — see useAudioUnlock. */
+  useAudioUnlock(unlockAudio);
+
+  const onAdvance = useCallback((): void => {
+    unlockAudio();
     const { status: s, sceneIndex: i } = liveRef.current;
     if (s !== 'IDLE' || i >= LAST_SCENE) return;
     const target = (i + 1) as SceneIndex;
@@ -160,7 +166,7 @@ export default function Fallback2D(): ReactElement {
       timerRef.current = null;
       dispatch({ type: 'TIMELINE_DONE', sceneIndex: target });
     }, TRANSITION_MS);
-  }, [audio, cancelPending]);
+  }, [unlockAudio, cancelPending]);
 
   /* ── opening settle: the scene-0 text has revealed ── */
   const onRevealed = useCallback((): void => {
