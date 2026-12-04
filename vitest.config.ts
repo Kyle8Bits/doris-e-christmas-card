@@ -11,10 +11,15 @@ export default defineConfig({
     // "Cannot read properties of undefined (reading 'bind')" on Node 22.12.0,
     // which takes down the whole worker before a single test runs.
     //
-    // Component tests arriving in Phase 5 opt in per file with a
-    //   // @vitest-environment jsdom
-    // docblock at the top. If jsdom is still broken on the pinned Node at that
-    // point, the fix is to raise Node or pin jsdom down, not to abandon jsdom.
+    // Component tests opt in per file with a
+    //   // @vitest-environment happy-dom
+    // docblock at the top. jsdom was removed from the project entirely: jsdom 31
+    // pulls undici, whose decompress interceptor throws
+    // "Cannot read properties of undefined (reading 'bind')" on Node 22.12.0 and
+    // kills the worker before a single test runs. happy-dom has no undici
+    // dependency, is markedly faster, and covers everything these component
+    // tests need (they assert DOM text and fire pointer events; they do not
+    // exercise fetch, canvas or layout).
     environment: 'node',
     globals: false,
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],

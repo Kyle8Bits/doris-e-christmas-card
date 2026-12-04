@@ -918,7 +918,8 @@ export const SCENES: readonly SceneConfig[] = [
     points: [[0.0,1.70,-171],[-3.5,1.90,-180],[-9.0,2.40,-189],[-13.0,3.00,-195.5]],
     lookFrom: [0.0, 2.20, -186], lookTo: [0.0, 6.00, -200], lookEase: 'easeInOutSine',
     fovFrom: 68, fovTo: 62,
-    orbit: { centre: [0, 5.0, -200], radius: 13.5, entryAngleDeg: 172, heightFrom: 3.2, heightTo: 4.6 },
+    // derived from the approach curve's end point; see scenes.ts and the test
+    orbit: { centre: [0, 5.0, -200], radius: 13.5, entryAngleDeg: 160.9, heightFrom: 3.0, heightTo: 4.6 },
   },
   lighting: {
     fogColor: C.fogWarm, fogNear: 10, fogFar: 110,

@@ -314,3 +314,67 @@ describe('E. camera path safety', () => {
     });
   }
 });
+
+describe('F. scene 06 orbit hand-off', () => {
+  /* The approach curve ends somewhere, and the analytic orbit starts somewhere.
+   * If those two disagree the camera ticks at the hand-off — a one-frame jolt
+   * right as the Christmas tree is revealed. The orbit's entry angle and start
+   * height are therefore derived from the curve, and these assertions keep them
+   * derived. Two independent arithmetic errors (172 deg in the config, 170.4 deg
+   * in the specification) were found by cross-checking them. */
+  const scene06 = SCENES[6];
+
+  it('declares an orbit', () => {
+    expect(scene06?.camera.orbit).toBeDefined();
+  });
+
+  it('entry angle equals atan2 of the curve endpoint about the orbit centre', () => {
+    const orbit = scene06?.camera.orbit;
+    const points = scene06?.camera.points;
+    if (!orbit || !points) throw new Error('scene 06 must have both points and an orbit');
+    const end = points[points.length - 1];
+    if (!end) throw new Error('scene 06 points must be non-empty');
+
+    const dx = end[0] - orbit.centre[0];
+    const dz = end[2] - orbit.centre[2];
+    const expectedDeg = (Math.atan2(dz, dx) * 180) / Math.PI;
+
+    expect(orbit.entryAngleDeg).toBeCloseTo(expectedDeg, 1);
+  });
+
+  it('start height equals the curve endpoint height', () => {
+    const orbit = scene06?.camera.orbit;
+    const points = scene06?.camera.points;
+    if (!orbit || !points) throw new Error('scene 06 must have both points and an orbit');
+    const end = points[points.length - 1];
+    if (!end) throw new Error('scene 06 points must be non-empty');
+
+    expect(orbit.heightFrom).toBeCloseTo(end[1], 3);
+  });
+
+  it('authored radius is within blending distance of the curve endpoint', () => {
+    const orbit = scene06?.camera.orbit;
+    const points = scene06?.camera.points;
+    if (!orbit || !points) throw new Error('scene 06 must have both points and an orbit');
+    const end = points[points.length - 1];
+    if (!end) throw new Error('scene 06 points must be non-empty');
+
+    const actualRadius = Math.hypot(end[0] - orbit.centre[0], end[2] - orbit.centre[2]);
+    // The director crossfades the last 0.4 s of the approach into the orbit, so
+    // a small gap is absorbed. Half a metre is the limit of what reads as smooth.
+    expect(Math.abs(actualRadius - orbit.radius)).toBeLessThan(0.5);
+  });
+
+  it('rises over the orbit rather than dropping', () => {
+    const orbit = scene06?.camera.orbit;
+    if (!orbit) throw new Error('scene 06 must have an orbit');
+    expect(orbit.heightTo).toBeGreaterThan(orbit.heightFrom);
+  });
+
+  it('orbits about the tree mid-height, not its base', () => {
+    const orbit = scene06?.camera.orbit;
+    if (!orbit) throw new Error('scene 06 must have an orbit');
+    // Orbiting about the base makes a 14 m tree look like it is toppling.
+    expect(orbit.centre[1]).toBeGreaterThan(2);
+  });
+})

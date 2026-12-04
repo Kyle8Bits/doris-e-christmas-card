@@ -268,7 +268,13 @@ export const SCENES: readonly SceneConfig[] = [
     points: [[0.0,1.70,-171],[-3.5,1.90,-180],[-9.0,2.40,-189],[-13.0,3.00,-195.5]],
     lookFrom: [0.0, 2.20, -186], lookTo: [0.0, 6.00, -200], lookEase: 'easeInOutSine',
     fovFrom: 68, fovTo: 62,
-    orbit: { centre: [0, 5.0, -200], radius: 13.5, entryAngleDeg: 172, heightFrom: 3.2, heightTo: 4.6 },
+    // entryAngleDeg and heightFrom are DERIVED from the approach curve's final
+    // point (-13.0, 3.0, -195.5) relative to centre (0, 5.0, -200):
+    //   atan2(4.5, -13.0) = 160.9 deg, radius 13.76 m, y 3.0.
+    // They are not free parameters. scenes.test.ts asserts they still match, so
+    // reshaping the approach curve cannot silently desynchronise the orbit
+    // hand-off and produce a visible tick at the entry.
+    orbit: { centre: [0, 5.0, -200], radius: 13.5, entryAngleDeg: 160.9, heightFrom: 3.0, heightTo: 4.6 },
   },
   lighting: {
     fogColor: C.fogWarm, fogNear: 10, fogFar: 110,

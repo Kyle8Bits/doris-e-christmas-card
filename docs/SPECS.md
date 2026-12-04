@@ -670,13 +670,17 @@ S08: [(-14.0,7.0,-180),(-4.0,20.0,-170),( 6.0,34.0,-132),(22.0,56.0,-78),(38.0,7
 
 - Orbit centre **(0, 5.0, −200)** — mid-height of the tree, **not its base**. Orbiting about the base
   makes the tree look like it is falling over.
-- Radius **13.5 m**; height `y = 3.2 → 4.6` (slow rise over the orbit).
-- Angle CCW from +X in the XZ plane: entry at **θ = 172°**, idle sweeps at **2.2°/s** (164 s per
-  revolution).
+- Radius **13.5 m**; height `y = 3.0 → 4.6` (slow rise over the orbit). The start height is the
+  approach curve's final y, not an independent value.
+- Angle CCW from +X in the XZ plane: entry at **θ = 160.9°**, idle sweeps at **2.2°/s** (164 s per
+  revolution). The entry angle is **derived**, not chosen: it is `atan2(4.5, −13.0)` for the approach
+  curve's final point relative to the orbit centre. An earlier draft of this document asserted 170.4°
+  and the config carried 172°; both were arithmetic errors, and a wrong entry angle shows up as a
+  visible tick at the hand-off. A test now locks these numbers to the curve endpoint.
 - lookAt drifts **(0, 6.0, −200) → (0, 7.5, −200)** over the first 10 s of idle, then holds — the
   gaze climbs the tree toward the star.
-- Entry blend: the approach curve ends at (−13.0, 3.0, −195.5), which is 13.9 m from the centre at
-  θ = 170.4°. **Crossfade the last 0.4 s of the entry tween into the analytic orbit** with a cubic
+- Entry blend: the approach curve ends at (−13.0, 3.0, −195.5), which is **13.76 m** from the centre
+  at **θ = 160.9°** — so the authored orbit radius of 13.5 m leaves a 0.26 m gap at the hand-off. **Crossfade the last 0.4 s of the entry tween into the analytic orbit** with a cubic
   blend rather than hard-switching, or the tangent discontinuity shows as a visible tick.
 - If the user never taps, the orbit runs indefinitely. Keep the angle unwrapped as a float and only
   `mod 360` for display, so it wraps cleanly.
@@ -1196,6 +1200,15 @@ back harmlessly where unsupported.
 - Each phrase animates `opacity`, `translateY` (≤ 14 px), and `filter: blur()` (6 px → 0). **These
   are the only three properties** — all compositor-friendly except blur, which is the one deliberate
   exception and is capped at 6 px and only on ≤ 5 elements at a time **[D] [M]**.
+- **One documented exception: `maskWipe`** (used only by Scene 06, one short phrase) animates
+  `clip-path: inset(0 100% 0 0)` → `inset(0 0% 0 0)`. `clip-path` is not in the compositor-friendly
+  set above, so this is a deliberate carve-out, and the reason is Vietnamese rather than
+  performance. The transform-only alternative — an `overflow: hidden` wrapper with a translated
+  inner span — sizes its clip box to the line box, which **cuts the tops off tall stacked
+  diacritics** (ồ, ữ, ể) whenever the wrapper is tight. A horizontal `inset` clips only left-to-right
+  and never touches the vertical extent, so no diacritic can be truncated. The cost is one repaint
+  per frame on a single element roughly 300 px wide, on one scene. **[M — confirm on device; if it
+  costs measurable frame time, the fallback is `phraseRise`, not a vertical wrapper.]**
 - Total reveal for a long message ≤ 1.3 s; the user must never wait on typography.
 - Exit: single-block fade + 8 px downward drift, 320 ms, no blur, no stagger — exits should be quick.
 
