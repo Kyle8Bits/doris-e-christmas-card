@@ -134,21 +134,21 @@ const SYNTAX_RULES = [
     name: 'camera write',
     // `x.camera.fov = …`, `x.camera.position = …`
     re: /\.camera\.(position|quaternion|rotation|fov|up|zoom|near|far)\s*=[^=]/g,
-    where: (path) => !/^src\/(camera|prototype)\//.test(path),
+    where: (path) => !/^src\/camera\//.test(path),
     why:
       'Only CameraDirector writes the camera (criterion B2). Reading it to billboard toward the view is fine; writing it is what the runtime fingerprint tripwire exists to catch, and this is the cheaper half of the same check.',
   },
   {
     name: 'camera orient',
     re: /\.camera\.(lookAt|updateProjectionMatrix)\s*\(/g,
-    where: (path) => !/^src\/(camera|prototype)\//.test(path),
+    where: (path) => !/^src\/camera\//.test(path),
     why:
       'Only CameraDirector orients the camera. It re-sets `up` and calls lookAt every frame, so a second caller produces a fight that reads as a one-frame flick.',
   },
   {
     name: 'camera transform mutate',
     re: /\.camera\.(position|quaternion|up)\.(set|copy|add|addScaledVector|sub|lerp|lerpVectors|applyQuaternion|setFromEuler|setFromUnitVectors)\s*\(/g,
-    where: (path) => !/^src\/(camera|prototype)\//.test(path),
+    where: (path) => !/^src\/camera\//.test(path),
     why:
       'Mutating the camera transform in place is the same violation as assigning to it.',
   },
