@@ -6,433 +6,892 @@
 // section 19.3 rather than being retyped, so there is no transcription risk.
 // scenes.fixture.ts freezes the messages and a test asserts byte equality.
 
-import { C } from './palette';
-import type { SceneConfig } from './types';
+import { C } from "./palette";
+import type { SceneConfig } from "./types";
 
 export const SCENES: readonly SceneConfig[] = [
-
-/* ══════════════ 00 — The Beginning ══════════════ */ {
-  id: 0, name: 'The Beginning', trigger: 'auto',
-  message: 'Chào bạn,',
-  camera: {
-    from: [0, 4.2, 30], to: [0, 1.80, 15], ease: 'easeInOutSine', duration: 4.5,
-    lookFrom: [0, 2.4, 6], lookTo: [0, 1.55, 2], lookEase: 'easeInOutSine',
-    fovFrom: 58, fovTo: 62,
-  },
-  lighting: {
-    fogColor: C.fogCool, fogNear: 12, fogFar: 95,
-    sky: { top: C.midnight, mid: C.winterDeep, horizon: C.fogCool, starIntensity: 0.85 },
-    hemi: { sky: C.winterMuted, ground: C.winterDeep, intensity: 0.55 },
-    dir:  { color: C.snow, intensity: 0.50, position: [-28, 34, 18] },
-    villageLight: { intensity: 0 }, exposure: 1.05, emissiveGain: 0.9,
-  },
-  ambient: {
-    position: { y: { amplitude: 0.07, period: 7.5 }, x: { amplitude: 0.05, period: 11.0, phase: 1.1 } },
-    target:   { y: { amplitude: 0.04, period: 9.0 } },
-    fov: { amplitude: 0.3, period: 14.0 }, fadeIn: 0.8,
-  },
-  events: [
-    { type: 'snowfall', delay: 0, ramp: 3.0, density: 0.55, windX: -0.25 },
-    // 10 forest lanterns at 0.28 s apart is 2.52 s of sequencing. The stagger
-    // IS the beat ("lanterns ignite one after the other"), so it stays; the
-    // delay comes forward instead, so the whole opening settles at 5.0 s
-    // against a 4.5 s camera rather than holding the first tap to 5.6 s.
-    { type: 'lanterns', zone: 'forest', delay: 1.0, stagger: 0.28, ramp: 1.2, to: 1.0 },
-    // brief §8: "subtle atmospheric particles" — deliberately very sparse here
-    { type: 'motes', delay: 2.0, ramp: 3.0, density: 0.08, centre: [0, 2, 8], radius: 12 },
-  ],
-  text: {
-    parts: [{
-      phrases: ['Chào bạn,'],
-      reveal: 'phraseFade', delay: 1.5, stagger: 0, duration: 0.9, scaleRem: 2.0,
-    }],
-    exit: 'fadeOut', holdBeforeHint: 2.2, anchor: 'centre',
-  },
-  /* Silent until the first tap. The fade is 1.2 s rather than 0 because this
-   * cue is also what replay applies: at 0 the music would cut dead the instant
-   * the replay control was pressed, which reads as a fault rather than as the
-   * piece starting again. On a first load the volume is already 0, so the fade
-   * costs nothing. */
-  audio: { targetVolume: 0.0, fade: 1.2 },
-  completion: { kind: 'cameraTimelineAndEvents' }, advanceLockout: 3.0,
-  fallbackPlate: 'forest-entrance',
-},
-
-/* ══════════════ 01 — A Stranger's Journey ══════════════ */ {
-  id: 1, name: "A Stranger's Journey", trigger: 'tap',
-  message: 'tuy tôi không biết bạn là ai...',
-  camera: {
-    from: [0, 1.80, 15], to: [7.0, 1.55, -22], ease: 'easeInOutCubic', duration: 3.0,
-    points: [[0,1.80,15],[1.2,1.72,4],[4.5,1.60,-8],[7.2,1.55,-17],[7.0,1.55,-22]],
-    lookFrom: [0, 1.55, 2], lookTo: [4.0, 1.40, -33], lookEase: 'easeInOutSine',
-    fovFrom: 62, fovTo: 68,
-  },
-  lighting: {
-    fogColor: C.fogCool, fogNear: 6, fogFar: 70,
-    sky: { top: C.midnight, mid: C.winterDeep, horizon: C.fogCool, starIntensity: 0.70 },
-    hemi: { sky: C.winterMuted, ground: C.winterDeep, intensity: 0.60 },
-    dir:  { color: C.snow, intensity: 0.55, position: [-24, 30, 10] },
-    villageLight: { intensity: 0 }, exposure: 1.05, emissiveGain: 1.0,
-  },
-  ambient: {
-    position: { x: { amplitude: 0.09, period: 9.0 }, y: { amplitude: 0.06, period: 6.5, phase: 0.6 } },
-    target:   { x: { amplitude: 0.10, period: 12.0 } }, fadeIn: 0.8,
-  },
-  events: [
-    { type: 'snowfall', delay: 0, ramp: 1.5, density: 0.70, windX: -0.35 },
-    { type: 'lanterns', zone: 'forest', delay: 0.4, stagger: 0.22, ramp: 0.9, to: 1.0 },
-    { type: 'motes', delay: 1.2, ramp: 2.0, density: 0.15, centre: [5, 2, -25], radius: 14 },
-  ],
-  text: {
-    parts: [{
-      phrases: ['tuy tôi không biết bạn là ai...'],
-      reveal: 'phraseRise', delay: 0.95, stagger: 0, duration: 0.95, scaleRem: 1.7,
-    }],
-    exit: 'fadeOut', holdBeforeHint: 2.0, anchor: 'lower',
-  },
-  audio: { targetVolume: 0.45, fade: 2.5 },       // track starts here, post-gesture
-  completion: { kind: 'cameraTimeline' }, advanceLockout: 2.2,
-  fallbackPlate: 'forest-deep',
-},
-
-/* ══════════════ 02 — The Year Behind You ══════════════ */ {
-  id: 2, name: 'The Year Behind You', trigger: 'tap',
-  message: 'Cũng chẳng biết một năm vừa qua, cuộc sống đã dịu dàng với bạn hay chưa.',
-  camera: {
-    from: [7.0, 1.55, -22], to: [0.6, 2.10, -58], ease: 'easeOutCubic', duration: 3.0,
-    points: [[7.0,1.55,-22],[5.5,1.60,-32],[-2.5,1.58,-42],[-4.0,1.70,-50],[0.6,2.10,-58]],
-    lookFrom: [4.0, 1.40, -33], lookTo: [0.0, 1.00, -72],
-    lookDelay: 0.3, lookDuration: 2.7, lookEase: 'easeInOutSine',
-    fovFrom: 68, fovTo: 60,
-  },
-  lighting: {
-    fogColor: C.fogMid, fogNear: 10, fogFar: 110,
-    sky: { top: C.midnight, mid: C.winterDeep, horizon: C.fogMid, starIntensity: 0.75 },
-    hemi: { sky: C.winterMuted, ground: C.fogMid, intensity: 0.65 },
-    dir:  { color: C.snow, intensity: 0.62, position: [-18, 26, -4] },
-    villageLight: { intensity: 0 }, exposure: 1.06, emissiveGain: 1.0,
-  },
-  ambient: {
-    position: { y: { amplitude: 0.05, period: 10.0 } },
-    target:   { x: { amplitude: 0.12, period: 13.0 }, y: { amplitude: 0.05, period: 8.0, phase: 2.0 } },
-    fadeIn: 1.0,
-  },
-  events: [
-    { type: 'snowfall', delay: 0, ramp: 1.5, density: 0.50, windX: -0.15 },
-    { type: 'riverShimmer', delay: 1.0, ramp: 2.2, to: 1.0 },
-    { type: 'lanterns', zone: 'forest', delay: 0, stagger: 0, ramp: 0.5, to: 1.0 },
-  ],
-  text: {
-    parts: [{
-      phrases: [
-        'Cũng chẳng biết một năm vừa qua,',
-        'cuộc sống đã dịu dàng với bạn hay chưa.',
-      ],
-      reveal: 'phraseFade', delay: 1.15, stagger: 0.42, duration: 1.0, scaleRem: 1.45,
-    }],
-    exit: 'fadeOut', holdBeforeHint: 3.0, anchor: 'lower',
-  },
-  audio: { targetVolume: 0.42, fade: 1.5 },
-  completion: { kind: 'cameraTimeline' }, advanceLockout: 2.4,
-  fallbackPlate: 'bridge-river',
-},
-
-/* ══════════════ 03 — Look How Far You've Come ══════════════ */ {
-  id: 3, name: "Look How Far You've Come", trigger: 'tap',
-  message: 'Nhưng dù năm qua có thế nào, hy vọng bạn vẫn tự hào về bản thân vì đã đi được đến hôm nay.',
-  camera: {
-    from: [0.6, 2.10, -58], to: [-3.2, 11.40, -99], ease: 'easeInOutSine', duration: 3.2,
-    points: [[0.6,2.10,-58],[0.2,2.60,-68],[0.0,2.75,-78],[-1.4,5.20,-87],[-2.8,9.00,-95],[-3.2,11.40,-99]],
-    lookFrom: [0.0, 1.00, -72], lookTo: [3.2, 1.30, -68],   // three-quarter look BACK
-    lookDelay: 0.9, lookDuration: 2.3, lookEase: 'easeInOutQuad',
-    fovFrom: 60, fovTo: 56,
-  },
-  lighting: {
-    fogColor: C.fogMid, fogNear: 14, fogFar: 190,   // far, so the journey reads
-    sky: { top: C.winterDeep, mid: C.winterMuted, horizon: C.fogMid, starIntensity: 0.60 },
-    hemi: { sky: C.winterMuted, ground: C.fogMid, intensity: 0.70 },
-    dir:  { color: C.snow, intensity: 0.72, position: [-10, 28, -30] },
-    villageLight: { intensity: 0 }, exposure: 1.08, emissiveGain: 1.15,
-  },
-  ambient: {
-    position: { y: { amplitude: 0.08, period: 11.0 } },
-    target:   { x: { amplitude: 0.25, period: 14.0 } }, fadeIn: 1.0,
-  },
-  events: [
-    { type: 'snowfall', delay: 0, ramp: 2.0, density: 0.40, windX: -0.10 },
-    // the road behind you lights up, receding into the distance
-    { type: 'lanterns', zone: 'forest', delay: 1.1, stagger: 0.20, ramp: 0.8, to: 1.0 },
-  ],
-  text: {
-    parts: [{
-      phrases: [
-        'Nhưng dù năm qua có thế nào,',
-        'hy vọng bạn vẫn tự hào về bản thân',
-        'vì đã đi được đến hôm nay.',
-      ],
-      reveal: 'phraseRise', delay: 1.4, stagger: 0.34, duration: 0.95, scaleRem: 1.45,
-    }],
-    exit: 'riseOut', holdBeforeHint: 3.5, anchor: 'upper',
-  },
-  audio: { targetVolume: 0.55, fade: 2.0 },
-  /* Changed from 'cameraTimeline'. The lanterns lighting up back down the
-   * travelled path are the first emotional turn of the piece, and they finish
-   * 0.5 s after the camera settles. Letting a tap land in that half second
-   * would skip the one thing this scene exists to show. */
-  completion: { kind: 'cameraTimelineAndEvents' }, advanceLockout: 2.8,
-  fallbackPlate: 'ridge-lookback',
-},
-
-/* ══════════════ 04 — Let Go and Look Forward ══════════════ */ {
-  id: 4, name: 'Let Go and Look Forward', trigger: 'tap',
-  message: 'Mong những điều bạn đang chờ đợi sẽ đến, những điều khiến bạn muộn phiền sẽ dần qua đi.',
-  camera: {
-    // straight lerp: short translation; the ~112° view rotation IS the content
-    from: [-3.2, 11.40, -99], to: [-1.0, 9.20, -124], ease: 'easeInOutSine', duration: 3.4,
-    lookFrom: [3.2, 1.30, -68], lookTo: [1.0, 3.00, -190],
-    lookDelay: 0.25, lookDuration: 3.0, lookEase: 'easeInOutSine',
-    fovFrom: 56, fovTo: 50,
-  },
-  lighting: {
-    fogColor: C.amber, fogNear: 20, fogFar: 320,    // first warm horizon
-    sky: { top: C.winterDeep, mid: C.winterMuted, horizon: C.amber, starIntensity: 0.50 },
-    hemi: { sky: C.winterMuted, ground: C.amber, intensity: 0.75 },
-    dir:  { color: C.cream, intensity: 0.70, position: [6, 24, -70] },
-    villageLight: { intensity: 1.1 }, exposure: 1.10, emissiveGain: 1.3,
-  },
-  ambient: {
-    position: { y: { amplitude: 0.06, period: 12.0 }, x: { amplitude: 0.07, period: 15.0 } },
-    target:   { x: { amplitude: 0.30, period: 17.0 } },
-    fov: { amplitude: 0.4, period: 19.0 }, fadeIn: 1.2,
-  },
-  events: [
-    { type: 'snowfall', delay: 0, ramp: 2.0, density: 0.32, windX: -0.08 },
-    { type: 'shootingStar', delay: 1.9, duration: 1.6, from: [60, 95, -60], to: [-55, 45, -160] },
-    /* The window staggers here were authored before the village existed, against
-     * a guess of ~70 windows spread evenly. The real zones hold 41 / 26 / 12,
-     * so the original 0.16 s street stagger ran 6.4 s of sequencing under a
-     * 3.4 s camera move, and the whole scene's events finished at 9.2 s. This
-     * scene holds the tap until its events are done, so that was 5.8 s of a
-     * dead-feeling card after the text had already been read.
-     *
-     * At this distance the windows are a few pixels each, so a fast ripple
-     * reads better than a slow one anyway. Everything now lands by ~3.8 s. */
-    { type: 'windows', zone: 'street', delay: 1.0, stagger: 0.045, ramp: 1.0, to: 1.0 },
-    { type: 'windows', zone: 'square', delay: 1.6, stagger: 0.045, ramp: 1.0, to: 1.0 },
-    { type: 'windows', zone: 'background', delay: 2.0, stagger: 0.05, ramp: 1.0, to: 0.8 },
-    { type: 'treeLights', delay: 2.2, ramp: 1.4, to: 0.7 },
-    { type: 'chimneySmoke', delay: 1.0, ramp: 2.5, rate: 1.0 },
-    { type: 'motes', delay: 1.6, ramp: 1.8, density: 0.30, centre: [0, 6, -150], radius: 40 },
-  ],
-  text: {
-    parts: [{
-      phrases: [
-        'Mong những điều bạn đang chờ đợi sẽ đến,',
-        'những điều khiến bạn muộn phiền sẽ dần qua đi.',
-      ],
-      reveal: 'phraseFade', delay: 1.35, stagger: 0.40, duration: 1.0, scaleRem: 1.45,
-    }],
-    exit: 'fadeOut', holdBeforeHint: 3.0, anchor: 'lower',
-  },
-  audio: { targetVolume: 0.60, fade: 2.5 },
-  completion: { kind: 'cameraTimelineAndEvents' }, advanceLockout: 3.0,
-  fallbackPlate: 'vista-village',
-},
-
-/* ══════════════ 05 — The Little Things ══════════════ */ {
-  id: 5, name: 'The Little Things', trigger: 'tap',
-  message: 'Mong bạn có thêm nhiều khoảnh khắc khiến mình bất giác mỉm cười và cảm thấy cuộc sống thật đáng yêu.',
-  camera: {
-    from: [-1.0, 9.20, -124], to: [0.0, 1.70, -171], ease: 'easeInOutCubic', duration: 3.0,
-    points: [[-1.0,9.20,-124],[0.5,7.40,-134],[2.0,4.20,-144],[0.8,2.00,-154],[0.0,1.75,-163],[0.0,1.70,-171]],
-    lookFrom: [1.0, 3.00, -190], lookTo: [0.0, 2.20, -186], lookEase: 'easeInOutSine',
-    fovFrom: 50, fovTo: 68,    // deliberate dolly-zoom; fallback 62 — see §7.13
-  },
-  lighting: {
-    fogColor: C.amber, fogNear: 8, fogFar: 90,
-    sky: { top: C.winterDeep, mid: C.amber, horizon: C.amber, starIntensity: 0.35 },
-    hemi: { sky: C.winterMuted, ground: C.amber, intensity: 0.80 },
-    dir:  { color: C.cream, intensity: 0.60, position: [12, 20, -140] },
-    villageLight: { intensity: 1.8 }, exposure: 1.12, emissiveGain: 1.5,
-  },
-  ambient: {
-    position: { x: { amplitude: 0.10, period: 8.0 }, y: { amplitude: 0.05, period: 6.0, phase: 1.4 } },
-    target:   { x: { amplitude: 0.08, period: 9.0 } }, fadeIn: 0.8,
-  },
-  events: [
-    { type: 'snowfall', delay: 0, ramp: 1.5, density: 0.60, windX: 0.15 },
-    { type: 'lanterns', zone: 'street', delay: 0.2, stagger: 0.18, ramp: 0.9, to: 1.0 },
-    /* 41 street windows. At the authored 0.22 s stagger this ran for 9.0 s under
-     * a 3.0 s camera move, so the recipient would have tapped onward with most
-     * of the street still dark - and "cottage windows illuminate one by one as
-     * the camera passes" is the entire content of this scene. 0.055 s finishes
-     * the sweep at 3.4 s, just behind the camera, which is where it belongs. */
-    { type: 'windows', zone: 'street', delay: 0.3, stagger: 0.055, ramp: 0.9, to: 1.0 },
-    { type: 'motes', delay: 0.8, ramp: 2.0, density: 0.55, centre: [0, 3, -180], radius: 34 },
-    { type: 'chimneySmoke', delay: 0, ramp: 1.0, rate: 1.0 },
-  ],
-  text: {
-    parts: [{
-      phrases: [
-        'Mong bạn có thêm nhiều khoảnh khắc',
-        'khiến mình bất giác mỉm cười',
-        'và cảm thấy cuộc sống thật đáng yêu.',
-      ],
-      reveal: 'phraseRise', delay: 1.05, stagger: 0.32, duration: 0.9, scaleRem: 1.35,
-    }],
-    exit: 'fadeOut', holdBeforeHint: 2.6, anchor: 'lower',
-  },
-  audio: { targetVolume: 0.65, fade: 2.0 },
-  completion: { kind: 'cameraTimeline' }, advanceLockout: 2.4,
-  fallbackPlate: 'village-street',
-},
-
-/* ══════════════ 06 — Merry Christmas ══════════════ */ {
-  id: 6, name: 'Merry Christmas', trigger: 'tap',
-  message: 'Mọi người hay chúc giáng sinh vui vẻ',
-  camera: {
-    from: [0.0, 1.70, -171], to: [-13.0, 3.00, -195.5], ease: 'easeOutCubic', duration: 2.6,
-    points: [[0.0,1.70,-171],[-3.5,1.90,-180],[-9.0,2.40,-189],[-13.0,3.00,-195.5]],
-    lookFrom: [0.0, 2.20, -186], lookTo: [0.0, 6.00, -200], lookEase: 'easeInOutSine',
-    fovFrom: 68, fovTo: 62,
-    // entryAngleDeg and heightFrom are DERIVED from the approach curve's final
-    // point (-13.0, 3.0, -195.5) relative to centre (0, 5.0, -200):
-    //   atan2(4.5, -13.0) = 160.9 deg, radius 13.76 m, y 3.0.
-    // They are not free parameters. scenes.test.ts asserts they still match, so
-    // reshaping the approach curve cannot silently desynchronise the orbit
-    // hand-off and produce a visible tick at the entry.
-    orbit: { centre: [0, 5.0, -200], radius: 13.5, entryAngleDeg: 160.9, heightFrom: 3.0, heightTo: 4.6 },
-  },
-  lighting: {
-    fogColor: C.fogWarm, fogNear: 10, fogFar: 110,
-    sky: { top: C.midnight, mid: C.amber, horizon: C.fogWarm, starIntensity: 0.45 },
-    hemi: { sky: C.winterMuted, ground: C.amber, intensity: 0.85 },
-    dir:  { color: C.cream, intensity: 0.50, position: [16, 22, -170] },
-    villageLight: { intensity: 2.2 }, exposure: 1.14, emissiveGain: 1.7,
-  },
-  ambient: {
-    orbit: {
-      centre: [0, 5.0, -200], radius: 13.5, degPerSec: 2.2, lookAt: [0, 6.0, -200],
-      heightBob: { amplitude: 0.12, period: 9.0 },
-      lookAtDrift: { to: [0, 7.5, -200], duration: 10.0 },
+  /* ══════════════ 00 — The Beginning ══════════════ */ {
+    id: 0,
+    name: "The Beginning",
+    trigger: "auto",
+    message: "Chào bạn,",
+    camera: {
+      from: [0, 4.2, 30],
+      to: [0, 1.8, 15],
+      ease: "easeInOutSine",
+      duration: 4.5,
+      lookFrom: [0, 2.4, 6],
+      lookTo: [0, 1.55, 2],
+      lookEase: "easeInOutSine",
+      fovFrom: 58,
+      fovTo: 62,
     },
-    target: { y: { amplitude: 0.10, period: 11.0 } },
-    fadeIn: 0.6,
-  },
-  events: [
-    { type: 'snowfall', delay: 0, ramp: 1.5, density: 0.65, windX: 0.10 },
-    { type: 'lanterns', zone: 'square', delay: 0.3, stagger: 0.15, ramp: 0.8, to: 1.0 },
-    { type: 'treeLights', delay: 0.6, ramp: 1.6, to: 1.0 },     // base → crown
-    { type: 'starIgnite', delay: 1.8, ramp: 1.2, to: 1.0 },
-    { type: 'motes', delay: 0.5, ramp: 1.5, density: 1.0, centre: [0, 6, -200], radius: 22 },
-  ],
-  text: {
-    parts: [{
-      phrases: ['Mọi người hay chúc giáng sinh vui vẻ'],
-      reveal: 'maskWipe', delay: 1.2, stagger: 0, duration: 1.2, scaleRem: 1.75,
-    }],
-    exit: 'fadeOut', holdBeforeHint: 3.2, anchor: 'lower',   // low: clears the tree
-  },
-  audio: { targetVolume: 0.75, fade: 1.5 },
-  completion: { kind: 'cameraTimelineAndEvents' }, advanceLockout: 2.6,
-  fallbackPlate: 'square-tree',
-},
-
-/* ══════════════ 07 — Happy New Year ══════════════ */ {
-  id: 7, name: 'Happy New Year', trigger: 'tap',
-  message: 'có người thì chúc mừng năm mới',
-  camera: {
-    // 'live': Scene 06's orbit means the start pose is wherever the orbit reached
-    from: 'live', to: [-14.0, 7.0, -180.0], ease: 'easeInOutSine', duration: 3.0,
-    lookFrom: 'live', lookTo: [-6.0, 34.0, -215.0],
-    lookDelay: 0.2, lookDuration: 2.8, lookEase: 'easeInOutSine',
-    fovFrom: 'live', fovTo: 66,
-  },
-  lighting: {
-    fogColor: C.fogWarm, fogNear: 12, fogFar: 160,
-    sky: { top: C.midnight, mid: C.winterDeep, horizon: C.fogWarm, starIntensity: 0.95 },
-    hemi: { sky: C.winterDeep, ground: C.amber, intensity: 0.70 },
-    dir:  { color: C.cream, intensity: 0.42, position: [20, 30, -200] },
-    villageLight: { intensity: 2.0 }, exposure: 1.16, emissiveGain: 1.8,
-  },
-  ambient: {
-    position: { y: { amplitude: 0.10, period: 12.0 } },
-    target:   { x: { amplitude: 0.60, period: 16.0 }, y: { amplitude: 0.30, period: 13.0 } },
-    fov: { amplitude: 0.5, period: 18.0 }, fadeIn: 1.2,
-  },
-  events: [
-    { type: 'snowfall', delay: 0, ramp: 1.5, density: 0.45, windX: 0.05 },
-    // restrained: 3 bursts, never more than one visible at a time
-    { type: 'fireworks', delay: 0.8, count: 3, interval: 1.4,
-      origin: [-6, 30, -218], spread: 26, palette: [C.gold, C.cream, C.amber],
-      loop: { minInterval: 3.5, maxInterval: 5.5 } },
-    { type: 'motes', delay: 0, ramp: 1.0, density: 0.7, centre: [0, 8, -200], radius: 28 },
-  ],
-  text: {
-    parts: [{
-      phrases: ['có người thì chúc mừng năm mới'],
-      reveal: 'phraseRise', delay: 1.3, stagger: 0, duration: 1.1, scaleRem: 1.75,
-    }],
-    exit: 'fadeOut', holdBeforeHint: 4.0, anchor: 'lower',
-  },
-  audio: { targetVolume: 0.80, fade: 1.2 },
-  completion: { kind: 'cameraTimelineAndEvents' }, advanceLockout: 3.0,
-  fallbackPlate: 'sky-fireworks',
-},
-
-/* ══════════════ 08 — A Year of Happiness ══════════════ */ {
-  id: 8, name: 'A Year of Happiness', trigger: 'tap',
-  message: 'Nhưng mình chúc bạn, một năm thật hạnh phúc.',
-  camera: {
-    from: [-14.0, 7.0, -180.0], to: [46.0, 78.0, 26.0], ease: 'easeInOutQuint', duration: 5.0,
-    points: [[-14.0,7.0,-180],[-4.0,20.0,-170],[6.0,34.0,-132],[22.0,56.0,-78],[38.0,70.0,-18],[46.0,78.0,26]],
-    lookFrom: [-6.0, 34.0, -215.0], lookTo: [-2.0, 3.0, -118.0],
-    lookDelay: 0.0, lookDuration: 3.2, lookEase: 'easeInOutCubic',
-    fovFrom: 66, fovTo: 52,
-  },
-  lighting: {
-    fogColor: C.gold, fogNear: 40, fogFar: 520,
-    sky: { top: C.midnight, mid: C.winterDeep, horizon: C.gold, starIntensity: 0.90 },
-    hemi: { sky: C.winterDeep, ground: C.amber, intensity: 0.80 },
-    dir:  { color: C.cream, intensity: 0.55, position: [60, 70, -40] },
-    villageLight: { intensity: 2.6 }, exposure: 1.18, emissiveGain: 2.2,
-  },
-  ambient: {
-    drift: { pivot: [0, 0, -100], degPerSec: 0.35 },
-    position: { y: { amplitude: 0.25, period: 18.0 } },
-    fov: { amplitude: 0.3, period: 22.0 }, fadeIn: 1.5,
-  },
-  events: [
-    { type: 'lodSwap', delay: 0.0, preset: 'aerial' },   // pre-warmed during Scene 07
-    { type: 'windows', zone: 'all', delay: 0, stagger: 0, ramp: 0.5, to: 1.0 },
-    { type: 'snowfall', delay: 0, ramp: 2.5, density: 0.25, windX: 0.0 },
-    { type: 'fireworks', delay: 2.4, count: 4, interval: 1.8,
-      origin: [0, 34, -205], spread: 34, palette: [C.gold, C.cream],
-      loop: { minInterval: 4.5, maxInterval: 7.0 } },
-    { type: 'motes', delay: 1.0, ramp: 3.0, density: 0.35, centre: [0, 10, -190], radius: 60 },
-    { type: 'chimneySmoke', delay: 0, ramp: 1.0, rate: 0.0 },  // off: invisible at 80 m
-  ],
-  /* The two-part automatic finale. NO extra tap. */
-  text: {
-    parts: [
-      {
-        phrases: ['Nhưng mình chúc bạn,'],
-        reveal: 'phraseFade', delay: 2.2, stagger: 0, duration: 1.1,
-        emphasis: 'normal', scaleRem: 1.6,
+    lighting: {
+      fogColor: C.fogCool,
+      fogNear: 12,
+      fogFar: 95,
+      sky: {
+        top: C.midnight,
+        mid: C.winterDeep,
+        horizon: C.fogCool,
+        starIntensity: 0.85,
       },
+      hemi: { sky: C.winterMuted, ground: C.winterDeep, intensity: 0.55 },
+      dir: { color: C.snow, intensity: 0.5, position: [-28, 34, 18] },
+      villageLight: { intensity: 0 },
+      exposure: 1.05,
+      emissiveGain: 0.9,
+    },
+    ambient: {
+      position: {
+        y: { amplitude: 0.07, period: 7.5 },
+        x: { amplitude: 0.05, period: 11.0, phase: 1.1 },
+      },
+      target: { y: { amplitude: 0.04, period: 9.0 } },
+      fov: { amplitude: 0.3, period: 14.0 },
+      fadeIn: 0.8,
+    },
+    events: [
+      { type: "snowfall", delay: 0, ramp: 3.0, density: 0.55, windX: -0.25 },
+      // 10 forest lanterns at 0.28 s apart is 2.52 s of sequencing. The stagger
+      // IS the beat ("lanterns ignite one after the other"), so it stays; the
+      // delay comes forward instead, so the whole opening settles at 5.0 s
+      // against a 4.5 s camera rather than holding the first tap to 5.6 s.
       {
-        phrases: ['một năm thật hạnh phúc.'],
-        reveal: 'phraseRise', delay: 1.4,   // 1.4 s AFTER part 1 completes
-        stagger: 0, duration: 1.9,          // revealed more slowly
-        emphasis: 'finale', scaleRem: 2.6,  // larger, golden glow
+        type: "lanterns",
+        zone: "forest",
+        delay: 1.0,
+        stagger: 0.28,
+        ramp: 1.2,
+        to: 1.0,
+      },
+      // brief §8: "subtle atmospheric particles" — deliberately very sparse here
+      {
+        type: "motes",
+        delay: 2.0,
+        ramp: 3.0,
+        density: 0.08,
+        centre: [0, 2, 8],
+        radius: 12,
       },
     ],
-    exit: 'fadeOut', holdBeforeHint: 6.0, anchor: 'centre',
+    text: {
+      parts: [
+        {
+          phrases: ["Chào bạn,"],
+          reveal: "phraseFade",
+          delay: 1.5,
+          stagger: 0,
+          duration: 0.9,
+          scaleRem: 2.0,
+        },
+      ],
+      exit: "fadeOut",
+      holdBeforeHint: 2.2,
+      anchor: "centre",
+    },
+    /* Silent until the first tap. The fade is 1.2 s rather than 0 because this
+     * cue is also what replay applies: at 0 the music would cut dead the instant
+     * the replay control was pressed, which reads as a fault rather than as the
+     * piece starting again. On a first load the volume is already 0, so the fade
+     * costs nothing. */
+    audio: { targetVolume: 0.0, fade: 1.2 },
+    completion: { kind: "cameraTimelineAndEvents" },
+    advanceLockout: 3.0,
+    fallbackPlate: "forest-entrance",
   },
-  audio: { targetVolume: 0.85, fade: 3.0 },
-  completion: { kind: 'minDwell', seconds: 8.0 },   // terminal; hint becomes Replay
-  advanceLockout: 5.0,
-  fallbackPlate: 'aerial-world',
-},
 
+  /* ══════════════ 01 — A Stranger's Journey ══════════════ */ {
+    id: 1,
+    name: "A Stranger's Journey",
+    trigger: "tap",
+    message: "tuy tôi không biết bạn là ai...",
+    camera: {
+      from: [0, 1.8, 15],
+      to: [7.0, 1.55, -22],
+      ease: "easeInOutCubic",
+      duration: 3.0,
+      points: [
+        [0, 1.8, 15],
+        [1.2, 1.72, 4],
+        [4.5, 1.6, -8],
+        [7.2, 1.55, -17],
+        [7.0, 1.55, -22],
+      ],
+      lookFrom: [0, 1.55, 2],
+      lookTo: [4.0, 1.4, -33],
+      lookEase: "easeInOutSine",
+      fovFrom: 62,
+      fovTo: 68,
+    },
+    lighting: {
+      fogColor: C.fogCool,
+      fogNear: 6,
+      fogFar: 70,
+      sky: {
+        top: C.midnight,
+        mid: C.winterDeep,
+        horizon: C.fogCool,
+        starIntensity: 0.7,
+      },
+      hemi: { sky: C.winterMuted, ground: C.winterDeep, intensity: 0.6 },
+      dir: { color: C.snow, intensity: 0.55, position: [-24, 30, 10] },
+      villageLight: { intensity: 0 },
+      exposure: 1.05,
+      emissiveGain: 1.0,
+    },
+    ambient: {
+      position: {
+        x: { amplitude: 0.09, period: 9.0 },
+        y: { amplitude: 0.06, period: 6.5, phase: 0.6 },
+      },
+      target: { x: { amplitude: 0.1, period: 12.0 } },
+      fadeIn: 0.8,
+    },
+    events: [
+      { type: "snowfall", delay: 0, ramp: 1.5, density: 0.7, windX: -0.35 },
+      {
+        type: "lanterns",
+        zone: "forest",
+        delay: 0.4,
+        stagger: 0.22,
+        ramp: 0.9,
+        to: 1.0,
+      },
+      {
+        type: "motes",
+        delay: 1.2,
+        ramp: 2.0,
+        density: 0.15,
+        centre: [5, 2, -25],
+        radius: 14,
+      },
+    ],
+    text: {
+      parts: [
+        {
+          phrases: ["tuy tôi không biết bạn là ai..."],
+          reveal: "phraseRise",
+          delay: 0.95,
+          stagger: 0,
+          duration: 0.95,
+          scaleRem: 1.7,
+        },
+      ],
+      exit: "fadeOut",
+      holdBeforeHint: 2.0,
+      anchor: "lower",
+    },
+    audio: { targetVolume: 0.45, fade: 2.5 }, // track starts here, post-gesture
+    completion: { kind: "cameraTimeline" },
+    advanceLockout: 2.2,
+    fallbackPlate: "forest-deep",
+  },
+
+  /* ══════════════ 02 — The Year Behind You ══════════════ */ {
+    id: 2,
+    name: "The Year Behind You",
+    trigger: "tap",
+    message:
+      "Cũng chẳng biết một năm vừa qua, cuộc sống đã dịu dàng với bạn hay chưa.",
+    camera: {
+      from: [7.0, 1.55, -22],
+      to: [0.6, 2.1, -58],
+      ease: "easeOutCubic",
+      duration: 3.0,
+      points: [
+        [7.0, 1.55, -22],
+        [5.5, 1.6, -32],
+        [-2.5, 1.58, -42],
+        [-4.0, 1.7, -50],
+        [0.6, 2.1, -58],
+      ],
+      lookFrom: [4.0, 1.4, -33],
+      lookTo: [0.0, 1.0, -72],
+      lookDelay: 0.3,
+      lookDuration: 2.7,
+      lookEase: "easeInOutSine",
+      fovFrom: 68,
+      fovTo: 60,
+    },
+    lighting: {
+      fogColor: C.fogMid,
+      fogNear: 10,
+      fogFar: 110,
+      sky: {
+        top: C.midnight,
+        mid: C.winterDeep,
+        horizon: C.fogMid,
+        starIntensity: 0.75,
+      },
+      hemi: { sky: C.winterMuted, ground: C.fogMid, intensity: 0.65 },
+      dir: { color: C.snow, intensity: 0.62, position: [-18, 26, -4] },
+      villageLight: { intensity: 0 },
+      exposure: 1.06,
+      emissiveGain: 1.0,
+    },
+    ambient: {
+      position: { y: { amplitude: 0.05, period: 10.0 } },
+      target: {
+        x: { amplitude: 0.12, period: 13.0 },
+        y: { amplitude: 0.05, period: 8.0, phase: 2.0 },
+      },
+      fadeIn: 1.0,
+    },
+    events: [
+      { type: "snowfall", delay: 0, ramp: 1.5, density: 0.5, windX: -0.15 },
+      { type: "riverShimmer", delay: 1.0, ramp: 2.2, to: 1.0 },
+      {
+        type: "lanterns",
+        zone: "forest",
+        delay: 0,
+        stagger: 0,
+        ramp: 0.5,
+        to: 1.0,
+      },
+    ],
+    text: {
+      parts: [
+        {
+          phrases: [
+            "Cũng chẳng biết một năm vừa qua,",
+            "cuộc sống đã dịu dàng với bạn hay chưa.",
+          ],
+          reveal: "phraseFade",
+          delay: 1.15,
+          stagger: 0.42,
+          duration: 1.0,
+          scaleRem: 1.45,
+        },
+      ],
+      exit: "fadeOut",
+      holdBeforeHint: 3.0,
+      anchor: "lower",
+    },
+    audio: { targetVolume: 0.42, fade: 1.5 },
+    completion: { kind: "cameraTimeline" },
+    advanceLockout: 2.4,
+    fallbackPlate: "bridge-river",
+  },
+
+  /* ══════════════ 03 — Look How Far You've Come ══════════════ */ {
+    id: 3,
+    name: "Look How Far You've Come",
+    trigger: "tap",
+    message:
+      "Nhưng dù năm qua có thế nào, hy vọng bạn vẫn tự hào về bản thân vì đã đi được đến hôm nay.",
+    camera: {
+      from: [0.6, 2.1, -58],
+      to: [-3.2, 11.4, -99],
+      ease: "easeInOutSine",
+      duration: 3.2,
+      points: [
+        [0.6, 2.1, -58],
+        [0.2, 2.6, -68],
+        [0.0, 2.75, -78],
+        [-1.4, 5.2, -87],
+        [-2.8, 9.0, -95],
+        [-3.2, 11.4, -99],
+      ],
+      lookFrom: [0.0, 1.0, -72],
+      lookTo: [3.2, 1.3, -68], // three-quarter look BACK
+      lookDelay: 0.9,
+      lookDuration: 2.3,
+      lookEase: "easeInOutQuad",
+      fovFrom: 60,
+      fovTo: 56,
+    },
+    lighting: {
+      fogColor: C.fogMid,
+      fogNear: 14,
+      fogFar: 190, // far, so the journey reads
+      sky: {
+        top: C.winterDeep,
+        mid: C.winterMuted,
+        horizon: C.fogMid,
+        starIntensity: 0.6,
+      },
+      hemi: { sky: C.winterMuted, ground: C.fogMid, intensity: 0.7 },
+      dir: { color: C.snow, intensity: 0.72, position: [-10, 28, -30] },
+      villageLight: { intensity: 0 },
+      exposure: 1.08,
+      emissiveGain: 1.15,
+    },
+    ambient: {
+      position: { y: { amplitude: 0.08, period: 11.0 } },
+      target: { x: { amplitude: 0.25, period: 14.0 } },
+      fadeIn: 1.0,
+    },
+    events: [
+      { type: "snowfall", delay: 0, ramp: 2.0, density: 0.4, windX: -0.1 },
+      // the road behind you lights up, receding into the distance
+      {
+        type: "lanterns",
+        zone: "forest",
+        delay: 1.1,
+        stagger: 0.2,
+        ramp: 0.8,
+        to: 1.0,
+      },
+    ],
+    text: {
+      parts: [
+        {
+          phrases: [
+            "Nhưng dù năm qua có thế nào,",
+            "hy vọng bạn vẫn tự hào về bản thân",
+            "vì đã đi được đến hôm nay.",
+          ],
+          reveal: "phraseRise",
+          delay: 1.4,
+          stagger: 0.34,
+          duration: 0.95,
+          scaleRem: 1.45,
+        },
+      ],
+      exit: "riseOut",
+      holdBeforeHint: 3.5,
+      anchor: "upper",
+    },
+    audio: { targetVolume: 0.55, fade: 2.0 },
+    /* Changed from 'cameraTimeline'. The lanterns lighting up back down the
+     * travelled path are the first emotional turn of the piece, and they finish
+     * 0.5 s after the camera settles. Letting a tap land in that half second
+     * would skip the one thing this scene exists to show. */
+    completion: { kind: "cameraTimelineAndEvents" },
+    advanceLockout: 2.8,
+    fallbackPlate: "ridge-lookback",
+  },
+
+  /* ══════════════ 04 — Let Go and Look Forward ══════════════ */ {
+    id: 4,
+    name: "Let Go and Look Forward",
+    trigger: "tap",
+    message:
+      "Mong những điều bạn đang chờ đợi sẽ đến, những điều khiến bạn muộn phiền sẽ dần qua đi.",
+    camera: {
+      // straight lerp: short translation; the ~112° view rotation IS the content
+      from: [-3.2, 11.4, -99],
+      to: [-1.0, 9.2, -124],
+      ease: "easeInOutSine",
+      duration: 3.4,
+      lookFrom: [3.2, 1.3, -68],
+      lookTo: [1.0, 3.0, -190],
+      lookDelay: 0.25,
+      lookDuration: 3.0,
+      lookEase: "easeInOutSine",
+      fovFrom: 56,
+      fovTo: 50,
+    },
+    lighting: {
+      fogColor: C.amber,
+      fogNear: 20,
+      fogFar: 320, // first warm horizon
+      sky: {
+        top: C.winterDeep,
+        mid: C.winterMuted,
+        horizon: C.amber,
+        starIntensity: 0.5,
+      },
+      hemi: { sky: C.winterMuted, ground: C.amber, intensity: 0.75 },
+      dir: { color: C.cream, intensity: 0.7, position: [6, 24, -70] },
+      villageLight: { intensity: 1.1 },
+      exposure: 1.1,
+      emissiveGain: 1.3,
+    },
+    ambient: {
+      position: {
+        y: { amplitude: 0.06, period: 12.0 },
+        x: { amplitude: 0.07, period: 15.0 },
+      },
+      target: { x: { amplitude: 0.3, period: 17.0 } },
+      fov: { amplitude: 0.4, period: 19.0 },
+      fadeIn: 1.2,
+    },
+    events: [
+      { type: "snowfall", delay: 0, ramp: 2.0, density: 0.32, windX: -0.08 },
+      {
+        type: "shootingStar",
+        delay: 1.9,
+        duration: 1.6,
+        from: [60, 95, -60],
+        to: [-55, 45, -160],
+      },
+      /* The window staggers here were authored before the village existed, against
+       * a guess of ~70 windows spread evenly. The real zones hold 41 / 26 / 12,
+       * so the original 0.16 s street stagger ran 6.4 s of sequencing under a
+       * 3.4 s camera move, and the whole scene's events finished at 9.2 s. This
+       * scene holds the tap until its events are done, so that was 5.8 s of a
+       * dead-feeling card after the text had already been read.
+       *
+       * At this distance the windows are a few pixels each, so a fast ripple
+       * reads better than a slow one anyway. Everything now lands by ~3.8 s. */
+      {
+        type: "windows",
+        zone: "street",
+        delay: 1.0,
+        stagger: 0.045,
+        ramp: 1.0,
+        to: 1.0,
+      },
+      {
+        type: "windows",
+        zone: "square",
+        delay: 1.6,
+        stagger: 0.045,
+        ramp: 1.0,
+        to: 1.0,
+      },
+      {
+        type: "windows",
+        zone: "background",
+        delay: 2.0,
+        stagger: 0.05,
+        ramp: 1.0,
+        to: 0.8,
+      },
+      { type: "treeLights", delay: 2.2, ramp: 1.4, to: 0.7 },
+      { type: "chimneySmoke", delay: 1.0, ramp: 2.5, rate: 1.0 },
+      {
+        type: "motes",
+        delay: 1.6,
+        ramp: 1.8,
+        density: 0.3,
+        centre: [0, 6, -150],
+        radius: 40,
+      },
+    ],
+    text: {
+      parts: [
+        {
+          phrases: [
+            "Mong những điều bạn đang chờ đợi sẽ đến,",
+            "những điều khiến bạn muộn phiền sẽ dần qua đi.",
+          ],
+          reveal: "phraseFade",
+          delay: 1.35,
+          stagger: 0.4,
+          duration: 1.0,
+          scaleRem: 1.45,
+        },
+      ],
+      exit: "fadeOut",
+      holdBeforeHint: 3.0,
+      anchor: "lower",
+    },
+    audio: { targetVolume: 0.6, fade: 2.5 },
+    completion: { kind: "cameraTimelineAndEvents" },
+    advanceLockout: 3.0,
+    fallbackPlate: "vista-village",
+  },
+
+  /* ══════════════ 05 — The Little Things ══════════════ */ {
+    id: 5,
+    name: "The Little Things",
+    trigger: "tap",
+    message:
+      "Mong bạn có thêm nhiều khoảnh khắc khiến mình bất giác mỉm cười và cảm thấy cuộc sống thật đáng yêu.",
+    camera: {
+      from: [-1.0, 9.2, -124],
+      to: [0.0, 1.7, -171],
+      ease: "easeInOutCubic",
+      duration: 3.0,
+      points: [
+        [-1.0, 9.2, -124],
+        [0.5, 7.4, -134],
+        [2.0, 4.2, -144],
+        [0.8, 2.0, -154],
+        [0.0, 1.75, -163],
+        [0.0, 1.7, -171],
+      ],
+      lookFrom: [1.0, 3.0, -190],
+      lookTo: [0.0, 2.2, -186],
+      lookEase: "easeInOutSine",
+      fovFrom: 50,
+      fovTo: 68, // deliberate dolly-zoom; fallback 62 — see §7.13
+    },
+    lighting: {
+      fogColor: C.amber,
+      fogNear: 8,
+      fogFar: 90,
+      sky: {
+        top: C.winterDeep,
+        mid: C.amber,
+        horizon: C.amber,
+        starIntensity: 0.35,
+      },
+      hemi: { sky: C.winterMuted, ground: C.amber, intensity: 0.8 },
+      dir: { color: C.cream, intensity: 0.6, position: [12, 20, -140] },
+      villageLight: { intensity: 1.8 },
+      exposure: 1.12,
+      emissiveGain: 1.5,
+    },
+    ambient: {
+      position: {
+        x: { amplitude: 0.1, period: 8.0 },
+        y: { amplitude: 0.05, period: 6.0, phase: 1.4 },
+      },
+      target: { x: { amplitude: 0.08, period: 9.0 } },
+      fadeIn: 0.8,
+    },
+    events: [
+      { type: "snowfall", delay: 0, ramp: 1.5, density: 0.6, windX: 0.15 },
+      {
+        type: "lanterns",
+        zone: "street",
+        delay: 0.2,
+        stagger: 0.18,
+        ramp: 0.9,
+        to: 1.0,
+      },
+      /* 41 street windows. At the authored 0.22 s stagger this ran for 9.0 s under
+       * a 3.0 s camera move, so the recipient would have tapped onward with most
+       * of the street still dark - and "cottage windows illuminate one by one as
+       * the camera passes" is the entire content of this scene. 0.055 s finishes
+       * the sweep at 3.4 s, just behind the camera, which is where it belongs. */
+      {
+        type: "windows",
+        zone: "street",
+        delay: 0.3,
+        stagger: 0.055,
+        ramp: 0.9,
+        to: 1.0,
+      },
+      {
+        type: "motes",
+        delay: 0.8,
+        ramp: 2.0,
+        density: 0.55,
+        centre: [0, 3, -180],
+        radius: 34,
+      },
+      { type: "chimneySmoke", delay: 0, ramp: 1.0, rate: 1.0 },
+    ],
+    text: {
+      parts: [
+        {
+          phrases: [
+            "Mong bạn có thêm nhiều khoảnh khắc",
+            "khiến mình bất giác mỉm cười",
+            "và cảm thấy cuộc sống thật đáng yêu.",
+          ],
+          reveal: "phraseRise",
+          delay: 1.05,
+          stagger: 0.32,
+          duration: 0.9,
+          scaleRem: 1.35,
+        },
+      ],
+      exit: "fadeOut",
+      holdBeforeHint: 2.6,
+      anchor: "lower",
+    },
+    audio: { targetVolume: 0.65, fade: 2.0 },
+    completion: { kind: "cameraTimeline" },
+    advanceLockout: 2.4,
+    fallbackPlate: "village-street",
+  },
+
+  /* ══════════════ 06 — Merry Christmas ══════════════ */ {
+    id: 6,
+    name: "Merry Christmas",
+    trigger: "tap",
+    message: "Mọi người hay chúc giáng sinh vui vẻ",
+    camera: {
+      from: [0.0, 1.7, -171],
+      to: [-13.0, 3.0, -195.5],
+      ease: "easeOutCubic",
+      duration: 2.6,
+      points: [
+        [0.0, 1.7, -171],
+        [-3.5, 1.9, -180],
+        [-9.0, 2.4, -189],
+        [-13.0, 3.0, -195.5],
+      ],
+      lookFrom: [0.0, 2.2, -186],
+      lookTo: [0.0, 6.0, -200],
+      lookEase: "easeInOutSine",
+      fovFrom: 68,
+      fovTo: 62,
+      // entryAngleDeg and heightFrom are DERIVED from the approach curve's final
+      // point (-13.0, 3.0, -195.5) relative to centre (0, 5.0, -200):
+      //   atan2(4.5, -13.0) = 160.9 deg, radius 13.76 m, y 3.0.
+      // They are not free parameters. scenes.test.ts asserts they still match, so
+      // reshaping the approach curve cannot silently desynchronise the orbit
+      // hand-off and produce a visible tick at the entry.
+      orbit: {
+        centre: [0, 5.0, -200],
+        radius: 13.5,
+        entryAngleDeg: 160.9,
+        heightFrom: 3.0,
+        heightTo: 4.6,
+      },
+    },
+    lighting: {
+      fogColor: C.fogWarm,
+      fogNear: 10,
+      fogFar: 110,
+      sky: {
+        top: C.midnight,
+        mid: C.amber,
+        horizon: C.fogWarm,
+        starIntensity: 0.45,
+      },
+      hemi: { sky: C.winterMuted, ground: C.amber, intensity: 0.85 },
+      dir: { color: C.cream, intensity: 0.5, position: [16, 22, -170] },
+      villageLight: { intensity: 2.2 },
+      exposure: 1.14,
+      emissiveGain: 1.7,
+    },
+    ambient: {
+      orbit: {
+        centre: [0, 5.0, -200],
+        radius: 13.5,
+        degPerSec: 2.2,
+        lookAt: [0, 6.0, -200],
+        heightBob: { amplitude: 0.12, period: 9.0 },
+        lookAtDrift: { to: [0, 7.5, -200], duration: 10.0 },
+      },
+      target: { y: { amplitude: 0.1, period: 11.0 } },
+      fadeIn: 0.6,
+    },
+    events: [
+      { type: "snowfall", delay: 0, ramp: 1.5, density: 0.65, windX: 0.1 },
+      {
+        type: "lanterns",
+        zone: "square",
+        delay: 0.3,
+        stagger: 0.15,
+        ramp: 0.8,
+        to: 1.0,
+      },
+      { type: "treeLights", delay: 0.6, ramp: 1.6, to: 1.0 }, // base → crown
+      { type: "starIgnite", delay: 1.8, ramp: 1.2, to: 1.0 },
+      {
+        type: "motes",
+        delay: 0.5,
+        ramp: 1.5,
+        density: 1.0,
+        centre: [0, 6, -200],
+        radius: 22,
+      },
+    ],
+    text: {
+      parts: [
+        {
+          phrases: ["Mọi người hay chúc giáng sinh vui vẻ"],
+          reveal: "maskWipe",
+          delay: 1.2,
+          stagger: 0,
+          duration: 1.2,
+          scaleRem: 1.75,
+        },
+      ],
+      exit: "fadeOut",
+      holdBeforeHint: 3.2,
+      anchor: "lower", // low: clears the tree
+    },
+    audio: { targetVolume: 0.75, fade: 1.5 },
+    completion: { kind: "cameraTimelineAndEvents" },
+    advanceLockout: 2.6,
+    fallbackPlate: "square-tree",
+  },
+
+  /* ══════════════ 07 — Happy New Year ══════════════ */ {
+    id: 7,
+    name: "Happy New Year",
+    trigger: "tap",
+    message: "có người thì chúc mừng năm mới",
+    camera: {
+      // 'live': Scene 06's orbit means the start pose is wherever the orbit reached
+      from: "live",
+      to: [-14.0, 7.0, -180.0],
+      ease: "easeInOutSine",
+      duration: 3.0,
+      lookFrom: "live",
+      lookTo: [-6.0, 34.0, -215.0],
+      lookDelay: 0.2,
+      lookDuration: 2.8,
+      lookEase: "easeInOutSine",
+      fovFrom: "live",
+      fovTo: 66,
+    },
+    lighting: {
+      fogColor: C.fogWarm,
+      fogNear: 12,
+      fogFar: 160,
+      sky: {
+        top: C.midnight,
+        mid: C.winterDeep,
+        horizon: C.fogWarm,
+        starIntensity: 0.95,
+      },
+      hemi: { sky: C.winterDeep, ground: C.amber, intensity: 0.7 },
+      dir: { color: C.cream, intensity: 0.42, position: [20, 30, -200] },
+      villageLight: { intensity: 2.0 },
+      exposure: 1.16,
+      emissiveGain: 1.8,
+    },
+    ambient: {
+      position: { y: { amplitude: 0.1, period: 12.0 } },
+      target: {
+        x: { amplitude: 0.6, period: 16.0 },
+        y: { amplitude: 0.3, period: 13.0 },
+      },
+      fov: { amplitude: 0.5, period: 18.0 },
+      fadeIn: 1.2,
+    },
+    events: [
+      { type: "snowfall", delay: 0, ramp: 1.5, density: 0.45, windX: 0.05 },
+      // restrained: 3 bursts, never more than one visible at a time
+      {
+        type: "fireworks",
+        delay: 0.8,
+        count: 3,
+        interval: 1.4,
+        origin: [-6, 30, -218],
+        spread: 26,
+        palette: [C.gold, C.cream, C.amber],
+        loop: { minInterval: 3.5, maxInterval: 5.5 },
+      },
+      {
+        type: "motes",
+        delay: 0,
+        ramp: 1.0,
+        density: 0.7,
+        centre: [0, 8, -200],
+        radius: 28,
+      },
+    ],
+    text: {
+      parts: [
+        {
+          phrases: ["có người thì chúc mừng năm mới"],
+          reveal: "phraseRise",
+          delay: 1.3,
+          stagger: 0,
+          duration: 1.1,
+          scaleRem: 1.75,
+        },
+      ],
+      exit: "fadeOut",
+      holdBeforeHint: 4.0,
+      anchor: "lower",
+    },
+    audio: { targetVolume: 0.8, fade: 1.2 },
+    completion: { kind: "cameraTimelineAndEvents" },
+    advanceLockout: 3.0,
+    fallbackPlate: "sky-fireworks",
+  },
+
+  /* ══════════════ 08 — A Year of Happiness ══════════════ */ {
+    id: 8,
+    name: "A Year of Happiness",
+    trigger: "tap",
+    message: "Nhưng mình thì chúc bạn, một năm thật hạnh phúc.",
+    camera: {
+      from: [-14.0, 7.0, -180.0],
+      to: [46.0, 78.0, 26.0],
+      ease: "easeInOutQuint",
+      duration: 5.0,
+      points: [
+        [-14.0, 7.0, -180],
+        [-4.0, 20.0, -170],
+        [6.0, 34.0, -132],
+        [22.0, 56.0, -78],
+        [38.0, 70.0, -18],
+        [46.0, 78.0, 26],
+      ],
+      lookFrom: [-6.0, 34.0, -215.0],
+      lookTo: [-2.0, 3.0, -118.0],
+      lookDelay: 0.0,
+      lookDuration: 3.2,
+      lookEase: "easeInOutCubic",
+      fovFrom: 66,
+      fovTo: 52,
+    },
+    lighting: {
+      fogColor: C.gold,
+      fogNear: 40,
+      fogFar: 520,
+      sky: {
+        top: C.midnight,
+        mid: C.winterDeep,
+        horizon: C.gold,
+        starIntensity: 0.9,
+      },
+      hemi: { sky: C.winterDeep, ground: C.amber, intensity: 0.8 },
+      dir: { color: C.cream, intensity: 0.55, position: [60, 70, -40] },
+      villageLight: { intensity: 2.6 },
+      exposure: 1.18,
+      emissiveGain: 2.2,
+    },
+    ambient: {
+      drift: { pivot: [0, 0, -100], degPerSec: 0.35 },
+      position: { y: { amplitude: 0.25, period: 18.0 } },
+      fov: { amplitude: 0.3, period: 22.0 },
+      fadeIn: 1.5,
+    },
+    events: [
+      { type: "lodSwap", delay: 0.0, preset: "aerial" }, // pre-warmed during Scene 07
+      {
+        type: "windows",
+        zone: "all",
+        delay: 0,
+        stagger: 0,
+        ramp: 0.5,
+        to: 1.0,
+      },
+      { type: "snowfall", delay: 0, ramp: 2.5, density: 0.25, windX: 0.0 },
+      {
+        type: "fireworks",
+        delay: 2.4,
+        count: 4,
+        interval: 1.8,
+        origin: [0, 34, -205],
+        spread: 34,
+        palette: [C.gold, C.cream],
+        loop: { minInterval: 4.5, maxInterval: 7.0 },
+      },
+      {
+        type: "motes",
+        delay: 1.0,
+        ramp: 3.0,
+        density: 0.35,
+        centre: [0, 10, -190],
+        radius: 60,
+      },
+      { type: "chimneySmoke", delay: 0, ramp: 1.0, rate: 0.0 }, // off: invisible at 80 m
+    ],
+    /* The two-part automatic finale. NO extra tap. */
+    text: {
+      parts: [
+        {
+          phrases: ["Nhưng mình thì chúc bạn,"],
+          reveal: "phraseFade",
+          delay: 2.2,
+          stagger: 0,
+          duration: 1.1,
+          emphasis: "normal",
+          scaleRem: 1.6,
+        },
+        {
+          phrases: ["một năm thật hạnh phúc."],
+          reveal: "phraseRise",
+          delay: 1.4, // 1.4 s AFTER part 1 completes
+          stagger: 0,
+          duration: 1.9, // revealed more slowly
+          emphasis: "finale",
+          scaleRem: 2.6, // larger, golden glow
+        },
+      ],
+      exit: "fadeOut",
+      holdBeforeHint: 6.0,
+      anchor: "centre",
+    },
+    audio: { targetVolume: 0.85, fade: 3.0 },
+    completion: { kind: "minDwell", seconds: 8.0 }, // terminal; hint becomes Replay
+    advanceLockout: 5.0,
+    fallbackPlate: "aerial-world",
+  },
 ] as const;

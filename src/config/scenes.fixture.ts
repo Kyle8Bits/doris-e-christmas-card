@@ -8,18 +8,18 @@
 // `message` field of that scene; its two-part reveal lives in text.parts.
 
 export const CANONICAL_MESSAGES: readonly string[] = [
-  'Chào bạn,',
-  'tuy tôi không biết bạn là ai...',
-  'Cũng chẳng biết một năm vừa qua, cuộc sống đã dịu dàng với bạn hay chưa.',
-  'Nhưng dù năm qua có thế nào, hy vọng bạn vẫn tự hào về bản thân vì đã đi được đến hôm nay.',
-  'Mong những điều bạn đang chờ đợi sẽ đến, những điều khiến bạn muộn phiền sẽ dần qua đi.',
-  'Mong bạn có thêm nhiều khoảnh khắc khiến mình bất giác mỉm cười và cảm thấy cuộc sống thật đáng yêu.',
-  'Mọi người hay chúc giáng sinh vui vẻ',
-  'có người thì chúc mừng năm mới',
-  'Nhưng mình chúc bạn, một năm thật hạnh phúc.'
+  "Chào bạn,",
+  "tuy tôi không biết bạn là ai...",
+  "Cũng chẳng biết một năm vừa qua, cuộc sống đã dịu dàng với bạn hay chưa.",
+  "Nhưng dù năm qua có thế nào, hy vọng bạn vẫn tự hào về bản thân vì đã đi được đến hôm nay.",
+  "Mong những điều bạn đang chờ đợi sẽ đến, những điều khiến bạn muộn phiền sẽ dần qua đi.",
+  "Mong bạn có thêm nhiều khoảnh khắc khiến mình bất giác mỉm cười và cảm thấy cuộc sống thật đáng yêu.",
+  "Mọi người hay chúc giáng sinh vui vẻ",
+  "có người thì chúc mừng năm mới",
+  "Nhưng mình thì chúc bạn, một năm thật hạnh phúc.",
 ] as const;
 
 export const CANONICAL_FINALE_PARTS: readonly [string, string] = [
-  'Nhưng mình chúc bạn,',
-  'một năm thật hạnh phúc.',
+  "Nhưng mình thì chúc bạn,",
+  "một năm thật hạnh phúc.",
 ] as const;

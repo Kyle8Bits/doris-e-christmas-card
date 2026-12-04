@@ -15,7 +15,7 @@ continuous across the pair (this file holds sections 1–14, the plan holds 15�
 A physical QR code will be printed and handed to strangers, friends, and passers-by. Scanning it
 opens a public URL that must deliver, in under a few seconds on mobile data, a short interactive
 animated Christmas film — nine Vietnamese messages discovered by travelling through a miniature
-winter world. The emotional payload is the point: the final line, *"một năm thật hạnh phúc"*, has to
+winter world. The emotional payload is the point: the final line, _"một năm thật hạnh phúc"_, has to
 land. The world tells the story; the words give it meaning.
 
 ### What prompted the specific shape of this plan
@@ -24,7 +24,7 @@ The brief is unusually complete and unusually demanding for a mobile target. Thr
 nearly every decision below:
 
 1. **Cinematic continuity vs. mobile GPU budget.** One continuous 3D world with a travelling camera
-   is far more expensive than nine disconnected card scenes — but the continuity *is* the
+   is far more expensive than nine disconnected card scenes — but the continuity _is_ the
    experience, so the budget has to be found elsewhere (procedural geometry, instancing, almost no
    shadows, no post-processing).
 2. **Zero-interaction opening vs. asset weight.** Scene 00 must appear and animate on its own, which
@@ -39,23 +39,23 @@ nearly every decision below:
 
 These were chosen by the user and are settled:
 
-| Decision | Choice | Consequence |
-| --- | --- | --- |
-| 3D assets | **100% procedural, hybrid-ready** | No GLB downloads, no licensing, ~0 MB model payload. Every world object sits behind a swappable component boundary so a GLB can replace it later without touching scene or camera code. |
-| Camera animation | **No GSAP — custom frame-driven tween engine** | One dependency removed; camera has a single owner; deterministic `onComplete`. Motion is used for DOM text/UI only. |
-| Audio | **Plain `HTMLAudioElement`, single looping track** | No Howler. Muted by default, starts only after first tap. |
-| 2D fallback | **Mandatory** | A full non-WebGL CSS/SVG path carrying all 9 messages. |
-| Reduced motion | **Mandatory** | A `prefers-reduced-motion` variant with cuts/cross-fades instead of camera travel. |
-| Timeline | **Urgent — start now** | Christmas 2026 is ~3 weeks out. §24.0 defines a fast-track ordering that always has something shippable. |
-| Test devices | **Real mid-range Android + real iPhone available** | The Phase 0 measurement gate and criteria A15/B6 stay as hard gates rather than being softened to emulator numbers. |
-| Audio track | **Wire it up now, supply the file later** | `AudioController`, mute control, and the volume ramp are built and must behave correctly with the file absent. Audio can never block release. |
+| Decision         | Choice                                             | Consequence                                                                                                                                                                             |
+| ---------------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 3D assets        | **100% procedural, hybrid-ready**                  | No GLB downloads, no licensing, ~0 MB model payload. Every world object sits behind a swappable component boundary so a GLB can replace it later without touching scene or camera code. |
+| Camera animation | **No GSAP — custom frame-driven tween engine**     | One dependency removed; camera has a single owner; deterministic `onComplete`. Motion is used for DOM text/UI only.                                                                     |
+| Audio            | **Plain `HTMLAudioElement`, single looping track** | No Howler. Muted by default, starts only after first tap.                                                                                                                               |
+| 2D fallback      | **Mandatory**                                      | A full non-WebGL CSS/SVG path carrying all 9 messages.                                                                                                                                  |
+| Reduced motion   | **Mandatory**                                      | A `prefers-reduced-motion` variant with cuts/cross-fades instead of camera travel.                                                                                                      |
+| Timeline         | **Urgent — start now**                             | Christmas 2026 is ~3 weeks out. §24.0 defines a fast-track ordering that always has something shippable.                                                                                |
+| Test devices     | **Real mid-range Android + real iPhone available** | The Phase 0 measurement gate and criteria A15/B6 stay as hard gates rather than being softened to emulator numbers.                                                                     |
+| Audio track      | **Wire it up now, supply the file later**          | `AudioController`, mute control, and the volume ramp are built and must behave correctly with the file absent. Audio can never block release.                                           |
 
 ### Repository state (verified)
 
 `c:\Users\ADMIN\Documents\Code\VisualStudioCode\e-christmas-card` is **completely empty** — no
 `package.json`, no `src/`, no lockfile, no `node_modules`.
 
-> **Blocker to clear first:** the project folder is *not* its own git repository. Git commands run
+> **Blocker to clear first:** the project folder is _not_ its own git repository. Git commands run
 > there resolve to a stray repo rooted at `C:/Users/ADMIN/.git`, whose `origin` points at the
 > unrelated `Kyle8Bits/React_First_App`. Any `git add`/`git commit` from the project directory would
 > operate on that home-directory repo. **Task 1.0 is `git init` inside the project directory** and
@@ -65,30 +65,29 @@ Toolchain available: Node `v22.12.0`, npm `11.16.0`. No pnpm, no yarn — the pl
 
 ---
 
-
 ## 1. Project overview
 
-| Field | Value |
-| --- | --- |
-| Name | A Little Journey to Happiness |
-| Type | Interactive cinematic 3D Christmas card (single-page, frontend-only) |
-| Entry | Public URL reached by scanning a printed QR code |
-| Audience | Strangers, friends, anyone handed the QR code. No onboarding, no explanation. |
-| Primary target | Mobile phone, portrait, full-screen |
-| Interaction model | Tap anywhere to advance. 9 scenes, 1 automatic + 8 tap-triggered. |
-| Backend | None. No database, no auth, no API. All content hardcoded. |
-| Hosting | Static — Vercel (recommended), Netlify, or Cloudflare Pages |
-| Language of content | Vietnamese, preserved verbatim |
+| Field               | Value                                                                         |
+| ------------------- | ----------------------------------------------------------------------------- |
+| Name                | A Little Journey to Happiness                                                 |
+| Type                | Interactive cinematic 3D Christmas card (single-page, frontend-only)          |
+| Entry               | Public URL reached by scanning a printed QR code                              |
+| Audience            | Strangers, friends, anyone handed the QR code. No onboarding, no explanation. |
+| Primary target      | Mobile phone, portrait, full-screen                                           |
+| Interaction model   | Tap anywhere to advance. 9 scenes, 1 automatic + 8 tap-triggered.             |
+| Backend             | None. No database, no auth, no API. All content hardcoded.                    |
+| Hosting             | Static — Vercel (recommended), Netlify, or Cloudflare Pages                   |
+| Language of content | Vietnamese, preserved verbatim                                                |
 
 ### Legend used throughout
 
-| Marker | Meaning |
-| --- | --- |
-| **[R]** | Confirmed requirement from the brief — not negotiable |
-| **[D]** | Technical decision / recommendation made by this plan |
-| **[A]** | Assumption that should be confirmed |
+| Marker  | Meaning                                                                       |
+| ------- | ----------------------------------------------------------------------------- |
+| **[R]** | Confirmed requirement from the brief — not negotiable                         |
+| **[D]** | Technical decision / recommendation made by this plan                         |
+| **[A]** | Assumption that should be confirmed                                           |
 | **[M]** | Estimate that **must be measured** on real hardware; not a verified benchmark |
-| **[O]** | Optional enhancement — cut first if time is short |
+| **[O]** | Optional enhancement — cut first if time is short                             |
 
 ---
 
@@ -98,7 +97,7 @@ Toolchain available: Node `v22.12.0`, npm `11.16.0`. No pnpm, no yarn — the pl
 
 **A Journey Through Christmas.** One continuous camera travel through a single, geographically
 connected miniature winter diorama. The viewer is never teleported; every scene change is a
-*movement along the journey*, and by the final aerial reveal they can see the whole path they
+_movement along the journey_, and by the final aerial reveal they can see the whole path they
 travelled.
 
 ### Visual style **[R]**
@@ -118,22 +117,22 @@ interpolated per-scene (see §7 lighting config), never cut.
 
 **Opening palette**
 
-| Token | Hex | Use |
-| --- | --- | --- |
-| `midnight` | `#081525` | Sky zenith, fog far, deepest shadow |
-| `winterDeep` | `#12273E` | Sky horizon, distant mountains |
+| Token         | Hex       | Use                                    |
+| ------------- | --------- | -------------------------------------- |
+| `midnight`    | `#081525` | Sky zenith, fog far, deepest shadow    |
+| `winterDeep`  | `#12273E` | Sky horizon, distant mountains         |
 | `winterMuted` | `#243B54` | Mid-ground snow in shadow, tree bodies |
-| `snow` | `#F6F1E7` | Lit snow, path, text |
+| `snow`        | `#F6F1E7` | Lit snow, path, text                   |
 
 **Later palette**
 
-| Token | Hex | Use |
-| --- | --- | --- |
-| `amber` | `#B18B58` | Wood, lantern posts, warm fill light |
-| `gold` | `#E8C580` | Lantern glow, window glow, magical particles, fireworks |
-| `cream` | `#F4DFB1` | Warm lit snow near village, final message |
-| `pine` | `#164B35` | Christmas tree, garlands, wreaths |
-| `red` | `#A62938` | Ornaments, ribbons, present wrapping, door accents |
+| Token   | Hex       | Use                                                     |
+| ------- | --------- | ------------------------------------------------------- |
+| `amber` | `#B18B58` | Wood, lantern posts, warm fill light                    |
+| `gold`  | `#E8C580` | Lantern glow, window glow, magical particles, fireworks |
+| `cream` | `#F4DFB1` | Warm lit snow near village, final message               |
+| `pine`  | `#164B35` | Christmas tree, garlands, wreaths                       |
+| `red`   | `#A62938` | Ornaments, ribbons, present wrapping, door accents      |
 
 ### Emotional arc **[R]**
 
@@ -142,7 +141,7 @@ Quiet  ->  Reflective  ->  Hopeful  ->  Warm  ->  Joyful  ->  Peaceful
 00-01      02             03  04       05       06  07      08
 ```
 
-**Hard constraint [R]:** the opening scenes must read *beautiful and peaceful*, never horror, never
+**Hard constraint [R]:** the opening scenes must read _beautiful and peaceful_, never horror, never
 depressive, never excessively dark. Practically this means: never let the frame go below roughly 18%
 average luminance; always keep at least one warm light source visible (a lantern) in scenes 00–02;
 keep snow bright enough to carry a readable silhouette.
@@ -161,49 +160,49 @@ keep snow bright enough to carry a readable silhouette.
 
 ### F1 — Launch and initial scene **[R]**
 
-| ID | Requirement |
-| --- | --- |
-| F1.1 | Opening the URL leads directly into the experience. No start button, no welcome modal, no click-to-enter, no audio permission prompt. |
+| ID   | Requirement                                                                                                                                |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| F1.1 | Opening the URL leads directly into the experience. No start button, no welcome modal, no click-to-enter, no audio permission prompt.      |
 | F1.2 | A loading state is permitted **only** while required resources are prepared, and must not look like a splash screen with a call to action. |
-| F1.3 | Once ready, Scene 00 appears automatically and plays an entrance animation of the world. |
-| F1.4 | The camera performs a subtle cinematic introduction with no input. |
-| F1.5 | Environmental animation (snowfall, tree sway, lantern flicker) starts automatically. |
-| F1.6 | The message `Chào bạn,` is revealed automatically via Motion. |
-| F1.7 | A subtle tap instruction appears, after the message, delayed. |
-| F1.8 | The experience stays in Scene 00 indefinitely until the user taps. Ambient animation continues. |
-| F1.9 | Scene 00 is a real story scene with real world geometry — not a loading or splash screen. |
+| F1.3 | Once ready, Scene 00 appears automatically and plays an entrance animation of the world.                                                   |
+| F1.4 | The camera performs a subtle cinematic introduction with no input.                                                                         |
+| F1.5 | Environmental animation (snowfall, tree sway, lantern flicker) starts automatically.                                                       |
+| F1.6 | The message `Chào bạn,` is revealed automatically via Motion.                                                                              |
+| F1.7 | A subtle tap instruction appears, after the message, delayed.                                                                              |
+| F1.8 | The experience stays in Scene 00 indefinitely until the user taps. Ambient animation continues.                                            |
+| F1.9 | Scene 00 is a real story scene with real world geometry — not a loading or splash screen.                                                  |
 
 ### F2 — Story progression **[R]**
 
-| ID | Requirement |
-| --- | --- |
-| F2.1 | Exactly 9 scenes: Scene 00 (automatic) + Scenes 01–08 (tap-triggered). |
-| F2.2 | Exactly 8 valid story-advancing taps carry the user from Scene 00 to Scene 08. |
-| F2.3 | A tap anywhere on the interactive viewport advances exactly one scene. |
-| F2.4 | Rapid repeated taps must never skip a scene. Taps during a transition are ignored (not queued). |
-| F2.5 | The story never advances automatically. There is no timer-based progression between messages. |
-| F2.6 | Each message exits before / as the camera begins moving, and the next message enters only after the camera has settled or nearly settled. |
-| F2.7 | Scene 08 reveals its message in two parts automatically, within the same scene, with no extra tap. |
-| F2.8 | The experience never automatically restarts. |
-| F2.9 | After the Scene 08 finale animation completes, an unobtrusive replay control appears. |
-| F2.10 | Taps on the mute or replay controls must not also advance the scene. |
+| ID    | Requirement                                                                                                                               |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| F2.1  | Exactly 9 scenes: Scene 00 (automatic) + Scenes 01–08 (tap-triggered).                                                                    |
+| F2.2  | Exactly 8 valid story-advancing taps carry the user from Scene 00 to Scene 08.                                                            |
+| F2.3  | A tap anywhere on the interactive viewport advances exactly one scene.                                                                    |
+| F2.4  | Rapid repeated taps must never skip a scene. Taps during a transition are ignored (not queued).                                           |
+| F2.5  | The story never advances automatically. There is no timer-based progression between messages.                                             |
+| F2.6  | Each message exits before / as the camera begins moving, and the next message enters only after the camera has settled or nearly settled. |
+| F2.7  | Scene 08 reveals its message in two parts automatically, within the same scene, with no extra tap.                                        |
+| F2.8  | The experience never automatically restarts.                                                                                              |
+| F2.9  | After the Scene 08 finale animation completes, an unobtrusive replay control appears.                                                     |
+| F2.10 | Taps on the mute or replay controls must not also advance the scene.                                                                      |
 
 ### F3 — Content **[R]**
 
 All nine messages, verbatim, each bound to its own scene configuration, all in one centrally located
 strongly-typed module (`src/config/scenes.ts`) so they can be edited without touching logic.
 
-| Scene | Trigger | Message |
-| --- | --- | --- |
-| 00 | auto on load | `Chào bạn,` |
-| 01 | tap 1 | `tuy tôi không biết bạn là ai...` |
-| 02 | tap 2 | `Cũng chẳng biết một năm vừa qua, cuộc sống đã dịu dàng với bạn hay chưa.` |
-| 03 | tap 3 | `Nhưng dù năm qua có thế nào, hy vọng bạn vẫn tự hào về bản thân vì đã đi được đến hôm nay.` |
-| 04 | tap 4 | `Mong những điều bạn đang chờ đợi sẽ đến, những điều khiến bạn muộn phiền sẽ dần qua đi.` |
-| 05 | tap 5 | `Mong bạn có thêm nhiều khoảnh khắc khiến mình bất giác mỉm cười và cảm thấy cuộc sống thật đáng yêu.` |
-| 06 | tap 6 | `Mọi người hay chúc giáng sinh vui vẻ` |
-| 07 | tap 7 | `có người thì chúc mừng năm mới` |
-| 08 | tap 8 | part 1: `Nhưng mình chúc bạn,` — then part 2: `một năm thật hạnh phúc.` |
+| Scene | Trigger      | Message                                                                                                |
+| ----- | ------------ | ------------------------------------------------------------------------------------------------------ |
+| 00    | auto on load | `Chào bạn,`                                                                                            |
+| 01    | tap 1        | `tuy tôi không biết bạn là ai...`                                                                      |
+| 02    | tap 2        | `Cũng chẳng biết một năm vừa qua, cuộc sống đã dịu dàng với bạn hay chưa.`                             |
+| 03    | tap 3        | `Nhưng dù năm qua có thế nào, hy vọng bạn vẫn tự hào về bản thân vì đã đi được đến hôm nay.`           |
+| 04    | tap 4        | `Mong những điều bạn đang chờ đợi sẽ đến, những điều khiến bạn muộn phiền sẽ dần qua đi.`              |
+| 05    | tap 5        | `Mong bạn có thêm nhiều khoảnh khắc khiến mình bất giác mỉm cười và cảm thấy cuộc sống thật đáng yêu.` |
+| 06    | tap 6        | `Mọi người hay chúc giáng sinh vui vẻ`                                                                 |
+| 07    | tap 7        | `có người thì chúc mừng năm mới`                                                                       |
+| 08    | tap 8        | part 1: `Nhưng mình thì chúc bạn,` — then part 2: `một năm thật hạnh phúc.`                            |
 
 ### F4 — Replay **[R]**
 
@@ -213,24 +212,24 @@ message overlay → audio position. It does not reload the page and does not re-
 
 ### F5 — Robustness **[R]**
 
-| ID | Requirement |
-| --- | --- |
-| F5.1 | Tab visibility change pauses rendering and ambient animation; resuming does not jump the animation. |
-| F5.2 | Viewport resize and orientation change are handled without breaking framing or losing scene state. |
-| F5.3 | WebGL context loss is caught and recovered, or degraded to the 2D fallback with story state preserved. |
+| ID   | Requirement                                                                                               |
+| ---- | --------------------------------------------------------------------------------------------------------- |
+| F5.1 | Tab visibility change pauses rendering and ambient animation; resuming does not jump the animation.       |
+| F5.2 | Viewport resize and orientation change are handled without breaking framing or losing scene state.        |
+| F5.3 | WebGL context loss is caught and recovered, or degraded to the 2D fallback with story state preserved.    |
 | F5.4 | All timelines, `requestAnimationFrame` loops, event listeners, and GPU resources are disposed on unmount. |
-| F5.5 | If WebGL is unavailable or initialisation fails, the 2D fallback carries the complete story (§10). |
+| F5.5 | If WebGL is unavailable or initialisation fails, the 2D fallback carries the complete story (§10).        |
 
 ### F6 — Audio **[D, scoped down from brief]**
 
-| ID | Requirement |
-| --- | --- |
-| F6.1 | One looping instrumental track via a plain `HTMLAudioElement`. |
-| F6.2 | Muted by default. Playback starts only after the first eligible user interaction (tap 1). |
-| F6.3 | No attempt to circumvent mobile autoplay policy. |
-| F6.4 | A mute/unmute control is always available and does not advance the scene. |
-| F6.5 | Audio loading never blocks Scene 00. The track is fetched lazily, after first paint. |
-| F6.6 | The experience is fully functional and complete with audio absent, failed, or blocked. |
+| ID   | Requirement                                                                                           |
+| ---- | ----------------------------------------------------------------------------------------------------- |
+| F6.1 | One looping instrumental track via a plain `HTMLAudioElement`.                                        |
+| F6.2 | Muted by default. Playback starts only after the first eligible user interaction (tap 1).             |
+| F6.3 | No attempt to circumvent mobile autoplay policy.                                                      |
+| F6.4 | A mute/unmute control is always available and does not advance the scene.                             |
+| F6.5 | Audio loading never blocks Scene 00. The track is fetched lazily, after first paint.                  |
+| F6.6 | The experience is fully functional and complete with audio absent, failed, or blocked.                |
 | F6.7 | Playback interruption (incoming call, another app taking the audio session) is handled without error. |
 
 > **Scope note:** the brief also proposed wind, bells, particle SFX, and a finale crescendo via
@@ -243,20 +242,20 @@ message overlay → audio position. It does not reload the page and does not re-
 
 ## 4. Non-functional requirements
 
-| Category | Requirement |
-| --- | --- |
-| Platform | iOS Safari 16+, Android Chrome 110+ **[A]** — see §12 |
-| Orientation | Portrait-first. Landscape on phone shows a gentle "rotate your device" hint but keeps the experience running **[D]** |
-| Desktop | Centred portrait-ratio frame (max ~480 px wide) on a dark backdrop. No separate desktop design **[D]** |
-| Payload | Initial compressed payload target **< 2 MB** **[R]**, realistic forecast in §9 |
-| Time to Scene 00 | Target **< 3 s** on good 4G **[R]**, forecast and budget in §9 |
-| Frame rate | 60 FPS on capable devices; ~30 FPS floor on low-tier supported devices **[R] [M]** |
-| Rendering | Single persistent WebGL canvas for the whole experience **[R]** |
-| React | No React state updates on a per-frame basis **[R]** |
-| Accessibility | Reduced motion, screen-reader-readable messages, keyboard advance on desktop, contrast — §10 |
-| Offline | Not required **[A]** |
-| Analytics | None **[A]** — no tracking, no cookies, no consent banner needed |
-| i18n | None. Vietnamese only **[R]** |
+| Category         | Requirement                                                                                                          |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Platform         | iOS Safari 16+, Android Chrome 110+ **[A]** — see §12                                                                |
+| Orientation      | Portrait-first. Landscape on phone shows a gentle "rotate your device" hint but keeps the experience running **[D]** |
+| Desktop          | Centred portrait-ratio frame (max ~480 px wide) on a dark backdrop. No separate desktop design **[D]**               |
+| Payload          | Initial compressed payload target **< 2 MB** **[R]**, realistic forecast in §9                                       |
+| Time to Scene 00 | Target **< 3 s** on good 4G **[R]**, forecast and budget in §9                                                       |
+| Frame rate       | 60 FPS on capable devices; ~30 FPS floor on low-tier supported devices **[R] [M]**                                   |
+| Rendering        | Single persistent WebGL canvas for the whole experience **[R]**                                                      |
+| React            | No React state updates on a per-frame basis **[R]**                                                                  |
+| Accessibility    | Reduced motion, screen-reader-readable messages, keyboard advance on desktop, contrast — §10                         |
+| Offline          | Not required **[A]**                                                                                                 |
+| Analytics        | None **[A]** — no tracking, no cookies, no consent banner needed                                                     |
+| i18n             | None. Vietnamese only **[R]**                                                                                        |
 
 ---
 
@@ -292,15 +291,15 @@ This is the highest-risk requirement in the brief, because "appears automaticall
 beautiful" competes directly with "loads fast". The lifecycle is therefore split so that the world
 is built in a prioritised order.
 
-| Phase | Duration target **[M]** | What happens | What is on screen |
-| --- | --- | --- | --- |
-| **L0** HTML/CSS paint | < 0.4 s | `index.html` inline critical CSS paints the midnight-blue backdrop immediately. Fonts begin loading with `font-display: swap`. | Midnight gradient. No spinner yet. |
-| **L1** JS boot | < 1.2 s | React mounts, capability check runs, canvas is created. | Gradient + a very subtle breathing glow (pure CSS, no JS). |
-| **L2** Critical world build | < 1.0 s | Build **only** what Scene 00 can see: terrain near the forest entrance, the near pine cluster, path, 2 lanterns, snowfall, sky, lights. Compile those materials. Render one warm-up frame offscreen. | Same gradient; crossfade begins when ready. |
-| **L3** Scene 00 entrance | 2.6 s | Canvas crossfades in over the gradient. World entrance animation plays. Camera eases forward. Snowfall starts. | The living world. |
-| **L4** Message reveal | +0.9 s after L3 starts | `Chào bạn,` blur-to-sharp fade-in. | Message. |
-| **L5** Tap hint | +2.4 s after L3 starts | Tap instruction fades in at low opacity and breathes. | Hint. |
-| **L6** Deferred build | background, after L3 | Build the *rest* of the world (forest depth, bridge, village, big tree) across several frames using an idle-time chunked builder, plus lazy-fetch the audio track. | Invisible to the user. |
+| Phase                       | Duration target **[M]** | What happens                                                                                                                                                                                         | What is on screen                                          |
+| --------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| **L0** HTML/CSS paint       | < 0.4 s                 | `index.html` inline critical CSS paints the midnight-blue backdrop immediately. Fonts begin loading with `font-display: swap`.                                                                       | Midnight gradient. No spinner yet.                         |
+| **L1** JS boot              | < 1.2 s                 | React mounts, capability check runs, canvas is created.                                                                                                                                              | Gradient + a very subtle breathing glow (pure CSS, no JS). |
+| **L2** Critical world build | < 1.0 s                 | Build **only** what Scene 00 can see: terrain near the forest entrance, the near pine cluster, path, 2 lanterns, snowfall, sky, lights. Compile those materials. Render one warm-up frame offscreen. | Same gradient; crossfade begins when ready.                |
+| **L3** Scene 00 entrance    | 2.6 s                   | Canvas crossfades in over the gradient. World entrance animation plays. Camera eases forward. Snowfall starts.                                                                                       | The living world.                                          |
+| **L4** Message reveal       | +0.9 s after L3 starts  | `Chào bạn,` blur-to-sharp fade-in.                                                                                                                                                                   | Message.                                                   |
+| **L5** Tap hint             | +2.4 s after L3 starts  | Tap instruction fades in at low opacity and breathes.                                                                                                                                                | Hint.                                                      |
+| **L6** Deferred build       | background, after L3    | Build the _rest_ of the world (forest depth, bridge, village, big tree) across several frames using an idle-time chunked builder, plus lazy-fetch the audio track.                                   | Invisible to the user.                                     |
 
 Key points:
 
@@ -312,7 +311,7 @@ Key points:
   user taps faster than the builder completes, the state machine blocks the transition only if the
   target scene's geometry is not yet ready, showing no visible stall because the camera travel for
   the previous scene still has to play out. **[D]**
-- **No spinner, no percentage, no "tap to start".** The gradient *is* the loading state, and it is
+- **No spinner, no percentage, no "tap to start".** The gradient _is_ the loading state, and it is
   the same colour as the sky it dissolves into, so the transition reads as a dawn rather than a page
   load. **[D]**
 - If L2 exceeds a hard ceiling (**8 s [A]**), abandon WebGL and switch to the 2D fallback.
@@ -344,26 +343,26 @@ stateDiagram-v2
 **Allowed transitions — exhaustive table.** Any event/state pair not listed is a no-op and is
 logged in development.
 
-| From | Event | To | Guard |
-| --- | --- | --- | --- |
-| `LOADING` | `ASSETS_READY` | `INTRO` | critical (L2) build complete **and `sceneIndex === 0`** (the cold-load case) |
-| `LOADING` | `FATAL` | `FALLBACK` | — |
-| `LOADING` | `TIMEOUT` | `FALLBACK` | elapsed > 8 s |
-| `INTRO` | `TIMELINE_DONE` | `IDLE` | — |
-| `INTRO` | `ADVANCE` | *(ignored)* | taps during the intro do nothing **[D]** |
-| `IDLE` | `ADVANCE` | `TRANSITIONING` | `sceneIndex < 8` **and** target scene geometry ready |
-| `IDLE` | `ADVANCE` | *(ignored)* | `sceneIndex === 8` |
-| `TRANSITIONING` | `ADVANCE` | *(ignored)* | **this is the rapid-tap guard** |
-| `TRANSITIONING` | `TIMELINE_DONE` | `IDLE` | target < 8 |
-| `TRANSITIONING` | `TIMELINE_DONE` | `FINALE` | target === 8 |
-| `FINALE` | `ADVANCE` | *(ignored)* | finale is automatic |
-| `FINALE` | `FINALE_DONE` | `COMPLETED` | both message parts revealed |
-| `COMPLETED` | `ADVANCE` | *(ignored)* | only the replay control responds |
-| `COMPLETED` | `REPLAY` | `INTRO` | full reset performed first |
-| any of `INTRO/IDLE/TRANSITIONING/FINALE/COMPLETED` | `WEBGL_LOST` | `RECOVERING` | — |
-| `RECOVERING` | `RESTORED` | `LOADING` | `sceneIndex` preserved |
-| `LOADING` | `ASSETS_READY` | `IDLE` | **when `sceneIndex > 0`** — a mid-story WebGL recovery resumes at that scene instead of replaying the entrance. Without this rule the machine wedges permanently: `INTRO` only exits on `TIMELINE_DONE{sceneIndex: 0}`, which a restored scene 4 never emits. Matches §23.1: recovery re-seats, it does not restart. |
-| `RECOVERING` | `FATAL` | `FALLBACK` | — |
+| From                                               | Event           | To              | Guard                                                                                                                                                                                                                                                                                                                |
+| -------------------------------------------------- | --------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LOADING`                                          | `ASSETS_READY`  | `INTRO`         | critical (L2) build complete **and `sceneIndex === 0`** (the cold-load case)                                                                                                                                                                                                                                         |
+| `LOADING`                                          | `FATAL`         | `FALLBACK`      | —                                                                                                                                                                                                                                                                                                                    |
+| `LOADING`                                          | `TIMEOUT`       | `FALLBACK`      | elapsed > 8 s                                                                                                                                                                                                                                                                                                        |
+| `INTRO`                                            | `TIMELINE_DONE` | `IDLE`          | —                                                                                                                                                                                                                                                                                                                    |
+| `INTRO`                                            | `ADVANCE`       | _(ignored)_     | taps during the intro do nothing **[D]**                                                                                                                                                                                                                                                                             |
+| `IDLE`                                             | `ADVANCE`       | `TRANSITIONING` | `sceneIndex < 8` **and** target scene geometry ready                                                                                                                                                                                                                                                                 |
+| `IDLE`                                             | `ADVANCE`       | _(ignored)_     | `sceneIndex === 8`                                                                                                                                                                                                                                                                                                   |
+| `TRANSITIONING`                                    | `ADVANCE`       | _(ignored)_     | **this is the rapid-tap guard**                                                                                                                                                                                                                                                                                      |
+| `TRANSITIONING`                                    | `TIMELINE_DONE` | `IDLE`          | target < 8                                                                                                                                                                                                                                                                                                           |
+| `TRANSITIONING`                                    | `TIMELINE_DONE` | `FINALE`        | target === 8                                                                                                                                                                                                                                                                                                         |
+| `FINALE`                                           | `ADVANCE`       | _(ignored)_     | finale is automatic                                                                                                                                                                                                                                                                                                  |
+| `FINALE`                                           | `FINALE_DONE`   | `COMPLETED`     | both message parts revealed                                                                                                                                                                                                                                                                                          |
+| `COMPLETED`                                        | `ADVANCE`       | _(ignored)_     | only the replay control responds                                                                                                                                                                                                                                                                                     |
+| `COMPLETED`                                        | `REPLAY`        | `INTRO`         | full reset performed first                                                                                                                                                                                                                                                                                           |
+| any of `INTRO/IDLE/TRANSITIONING/FINALE/COMPLETED` | `WEBGL_LOST`    | `RECOVERING`    | —                                                                                                                                                                                                                                                                                                                    |
+| `RECOVERING`                                       | `RESTORED`      | `LOADING`       | `sceneIndex` preserved                                                                                                                                                                                                                                                                                               |
+| `LOADING`                                          | `ASSETS_READY`  | `IDLE`          | **when `sceneIndex > 0`** — a mid-story WebGL recovery resumes at that scene instead of replaying the entrance. Without this rule the machine wedges permanently: `INTRO` only exits on `TIMELINE_DONE{sceneIndex: 0}`, which a restored scene 4 never emits. Matches §23.1: recovery re-seats, it does not restart. |
+| `RECOVERING`                                       | `FATAL`         | `FALLBACK`      | —                                                                                                                                                                                                                                                                                                                    |
 
 > **Design note on the rapid-tap guard.** The guard is the state itself, not a debounce timer. While
 > `TRANSITIONING`, `ADVANCE` is structurally unrepresentable — there is no edge for it. This is
@@ -372,17 +371,17 @@ logged in development.
 
 ### 5.4 Interaction rules **[R]**
 
-| Rule | Implementation |
-| --- | --- |
-| Tap anywhere advances | One full-viewport transparent layer above the canvas, below the controls, handling `pointerup`. |
-| Use `pointerup`, not `click` | Avoids the ~300 ms tap delay on some mobile browsers and gives immediate feel. |
-| Immediate touch feedback | On `pointerdown`, a subtle radial ripple at the touch point plus a 60 ms message-scale nudge — fires regardless of whether the tap will be accepted, so the UI never feels dead. |
-| Controls do not advance | Mute and replay sit in a sibling layer with `stopPropagation` on `pointerdown` and `pointerup`, plus generous ≥44×44 px hit areas. |
-| No scrolling | `overscroll-behavior: none`, `touch-action: manipulation`, `overflow: hidden` on `html, body`, fixed-position canvas. |
-| No text selection / callout | `user-select: none`, `-webkit-touch-callout: none` on the overlay. |
-| No double-tap zoom | `touch-action: manipulation` on the interactive layer. |
-| Keyboard (desktop testing) | `Space` / `Enter` / `ArrowRight` dispatch `ADVANCE`; `R` dispatches `REPLAY`. |
-| Multi-touch | Only the first pointer in a gesture is considered; additional simultaneous pointers are ignored. |
+| Rule                         | Implementation                                                                                                                                                                   |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tap anywhere advances        | One full-viewport transparent layer above the canvas, below the controls, handling `pointerup`.                                                                                  |
+| Use `pointerup`, not `click` | Avoids the ~300 ms tap delay on some mobile browsers and gives immediate feel.                                                                                                   |
+| Immediate touch feedback     | On `pointerdown`, a subtle radial ripple at the touch point plus a 60 ms message-scale nudge — fires regardless of whether the tap will be accepted, so the UI never feels dead. |
+| Controls do not advance      | Mute and replay sit in a sibling layer with `stopPropagation` on `pointerdown` and `pointerup`, plus generous ≥44×44 px hit areas.                                               |
+| No scrolling                 | `overscroll-behavior: none`, `touch-action: manipulation`, `overflow: hidden` on `html, body`, fixed-position canvas.                                                            |
+| No text selection / callout  | `user-select: none`, `-webkit-touch-callout: none` on the overlay.                                                                                                               |
+| No double-tap zoom           | `touch-action: manipulation` on the interactive layer.                                                                                                                           |
+| Keyboard (desktop testing)   | `Space` / `Enter` / `ArrowRight` dispatch `ADVANCE`; `R` dispatches `REPLAY`.                                                                                                    |
+| Multi-touch                  | Only the first pointer in a gesture is considered; additional simultaneous pointers are ignored.                                                                                 |
 
 ---
 
@@ -392,6 +391,7 @@ Camera numbers are specified separately in §7; this section covers location, en
 treatment, and mood.
 
 ### Scene 00 — The Beginning
+
 - **Location:** entrance to a snowy pine forest; the path begins at the viewer's feet.
 - **Environment:** gentle snowfall; pine trees sway slightly; two wooden lanterns already lit, warm
   amber; subtle atmospheric particles drifting.
@@ -402,6 +402,7 @@ treatment, and mood.
 - **Mood:** quiet, welcoming, mysterious.
 
 ### Scene 01 — A Stranger's Journey
+
 - **Location:** deeper inside the pine forest, following the path.
 - **Environment:** snow-laden trees pass on both sides, close enough to read as foreground; small
   magical particles begin appearing along the path; lanterns flicker gently.
@@ -409,6 +410,7 @@ treatment, and mood.
 - **Mood:** personal, curious, reflective.
 
 ### Scene 02 — The Year Behind You
+
 - **Location:** wooden bridge over a frozen river.
 - **Environment:** snowfall increases noticeably; a wind gust bends trees and skews snow drift
   direction; cool moonlight is the dominant key; the frozen river shows a faint anisotropic sheen
@@ -418,6 +420,7 @@ treatment, and mood.
 - **Mood:** reflective, peaceful.
 
 ### Scene 03 — Look How Far You've Come
+
 - **Location:** elevated snowy path beyond the bridge, on a ridge.
 - **Environment:** lanterns back along the travelled path illuminate **sequentially, receding into
   the distance**, so the viewer literally sees the road behind them light up; clouds thin; the first
@@ -427,6 +430,7 @@ treatment, and mood.
   shift here must be the most noticeable of the whole piece.
 
 ### Scene 04 — Let Go and Look Forward
+
 - **Location:** a forest opening; the Christmas village visible in the distance.
 - **Environment:** golden magical particles appear and begin to outnumber snow particles; a single
   shooting star crosses the sky, timed to land roughly under the message; lighting warms further;
@@ -435,6 +439,7 @@ treatment, and mood.
 - **Mood:** hope, anticipation, relief.
 
 ### Scene 05 — The Little Things
+
 - **Location:** the Christmas village street.
 - **Environment:** cottage windows illuminate one by one as the camera passes; chimney smoke drifts
   upward; snowmen and wrapped presents line the street; garlands glow; small magical particles
@@ -444,6 +449,7 @@ treatment, and mood.
 - **Mood:** comfort, warmth, happiness.
 
 ### Scene 06 — Merry Christmas
+
 - **Location:** village square, the large decorated Christmas tree.
 - **Environment:** tree lights illuminate progressively from base to crown; ornaments catch
   specular glints; presents ring the base; the crowning star begins to glow.
@@ -451,6 +457,7 @@ treatment, and mood.
 - **Mood:** festive, joyful.
 
 ### Scene 07 — Happy New Year
+
 - **Location:** village square and the night sky above it.
 - **Environment:** small stylized golden fireworks — **deliberately restrained**, 3 bursts over the
   scene, never more than one visible at a time; magical particles rise; stars twinkle; audio volume
@@ -460,12 +467,13 @@ treatment, and mood.
 - **Constraint [R]:** do not overwhelm. No screen-filling bursts, no white flashes, no screen shake.
 
 ### Scene 08 — A Year of Happiness
+
 - **Location:** wide aerial view of the entire Christmas world.
 - **Environment:** every village light stays lit; the tree glows warmly; gentle golden particles;
   peaceful snowfall; the warmest lighting state of the piece. **The whole travelled path — forest
   entrance, bridge, ridge, village — is visible in frame.**
 - **Text:** two automatic parts in one scene **[R]**:
-  1. `Nhưng mình chúc bạn,` — normal size, fades in.
+  1. `Nhưng mình thì chúc bạn,` — normal size, fades in.
   2. after a ~1.4 s beat, `một năm thật hạnh phúc.` — larger, emphasised, revealed more slowly,
      with a soft golden text-shadow. **No extra tap.**
 - **Mood:** emotional, peaceful, comforting. It must feel like a conclusion, not an advertisement.
@@ -482,21 +490,21 @@ treatment, and mood.
 
 The miniature-diorama quality comes from **styling, not from shrinking units**: chunky silhouettes,
 exaggerated snow caps, stubby proportions, dense fog, and a telephoto final frame. Real metres are
-kept because the camera travels *through* the world at eye height; a sub-metre world would force
+kept because the camera travels _through_ the world at eye height; a sub-metre world would force
 absurd near-plane and FOV values.
 
-| Object | Size |
-| --- | --- |
-| Camera eye height on foot | 1.55–1.80 m |
-| Path width | 3.5 m |
-| Pine tree | 6.5 m (thin) / 9 m (standard) / 12.5 m (hero) |
-| Lantern | 2.6 m, light head at 2.2 m |
-| Cottage | 6.0 W × 5.0 D, 5.5 to eaves, 8.5–9.5 to ridge |
-| Bridge | 18 m span, 4.4 m wide, deck at y = +1.2, top rail 1.05 m above deck |
-| River | 14 m wide, ice surface at y = −2.2 |
-| Big Christmas tree | 14 m tall, 9 m base diameter |
-| Playable world footprint | 140 m (X) × 260 m (Z) |
-| Mountain ring | radius 300–430 m, peaks 60–110 m |
+| Object                    | Size                                                                |
+| ------------------------- | ------------------------------------------------------------------- |
+| Camera eye height on foot | 1.55–1.80 m                                                         |
+| Path width                | 3.5 m                                                               |
+| Pine tree                 | 6.5 m (thin) / 9 m (standard) / 12.5 m (hero)                       |
+| Lantern                   | 2.6 m, light head at 2.2 m                                          |
+| Cottage                   | 6.0 W × 5.0 D, 5.5 to eaves, 8.5–9.5 to ridge                       |
+| Bridge                    | 18 m span, 4.4 m wide, deck at y = +1.2, top rail 1.05 m above deck |
+| River                     | 14 m wide, ice surface at y = −2.2                                  |
+| Big Christmas tree        | 14 m tall, 9 m base diameter                                        |
+| Playable world footprint  | 140 m (X) × 260 m (Z)                                               |
+| Mountain ring             | radius 300–430 m, peaks 60–110 m                                    |
 
 ### 7.2 The master path — one curve, five consumers **[D]**
 
@@ -592,15 +600,15 @@ square with the big tree at ~230 m. At **FOV 52 vertical** on a 900 px-tall port
 Fog far must open to **520**, and the fog colour must be the warm horizon tone or the village reads
 as haze.
 
-Occlusion checks: the mountain ring (peaks to y = 110 at radius 300+) sits ~18° *below* the camera
-horizontal along that ray, forming a silhouette band *behind* the village rather than hiding it. The
+Occlusion checks: the mountain ring (peaks to y = 110 at radius 300+) sits ~18° _below_ the camera
+horizontal along that ray, forming a silhouette band _behind_ the village rather than hiding it. The
 hills at x = ±28…40, z = −140 peak at y = 14, are 150 m out at a 26° depression, and do not occlude
 the village at 230 m (height-over-distance 14/150 = 0.093 vs 75/230 = 0.33).
 
 ### 7.6 FOV convention — read before touching any number **[D]**
 
 `PerspectiveCamera.fov` in Three.js is **vertical**. Portrait aspect is ~0.46 (1080×2340), so a
-60° *vertical* FOV gives only ~29° horizontal. That narrowness is desirable for most of this piece,
+60° _vertical_ FOV gives only ~29° horizontal. That narrowness is desirable for most of this piece,
 but it means **every FOV number below is vertical and must not be reinterpreted as horizontal.**
 
 On resize, keep **vertical** framing fixed (update aspect only) — no horizontal-FOV compensation.
@@ -613,20 +621,20 @@ move them to a second render pass with its own camera rather than lowering `far`
 
 `pos` = position, `tgt` = lookAt target. "live" = captured from the running transform at tap time.
 
-| # | Scene | pos start | pos end | tgt start | tgt end | FOV | dur (s) | easing | path |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 00 | The Beginning | (0, 4.2, 30) | (0, 1.80, 15) | (0, 2.4, 6) | (0, 1.55, 2) | 58 → 62 | **4.5** | `easeInOutSine` | lerp |
-| 01 | A Stranger's Journey | (0, 1.80, 15) | (7.0, 1.55, −22) | (0, 1.55, 2) | (4.0, 1.40, −33) | 62 → 68 | **3.0** | `easeInOutCubic` | curve |
-| 02 | The Year Behind You | (7.0, 1.55, −22) | (0.6, 2.10, −58) | (4.0, 1.40, −33) | (0.0, 1.00, −72) | 68 → 60 | **3.0** | `easeOutCubic` | curve |
-| 03 | Look How Far You've Come | (0.6, 2.10, −58) | (−3.2, 11.40, −99) | (0.0, 1.00, −72) | (3.2, 1.30, −68) | 60 → 56 | **3.2** | pos `easeInOutSine` / tgt `easeInOutQuad` | curve |
-| 04 | Let Go and Look Forward | (−3.2, 11.40, −99) | (−1.0, 9.20, −124) | (3.2, 1.30, −68) | (1.0, 3.00, −190) | 56 → 50 | **3.4** | `easeInOutSine` | lerp |
-| 05 | The Little Things | (−1.0, 9.20, −124) | (0.0, 1.70, −171) | (1.0, 3.00, −190) | (0.0, 2.20, −186) | 50 → 68 | **3.0** | `easeInOutCubic` | curve |
-| 06 | Merry Christmas | (0.0, 1.70, −171) | orbit θ = 172° | (0.0, 2.20, −186) | (0, 6.0, −200) | 68 → 62 | **2.6** entry | `easeOutCubic` | curve → orbit |
-| 07 | Happy New Year | **live** (≈ −11.5, 4.3, −192) | (−14.0, 7.0, −180) | **live** (≈ 0, 7.0, −200) | (−6.0, 34.0, −215) | 62 → 66 | **3.0** | `easeInOutSine` | lerp |
-| 08 | A Year of Happiness | (−14.0, 7.0, −180) | (46, 78, 26) | (−6.0, 34.0, −215) | (−2.0, 3.0, −118) | 66 → 52 | **5.0** | pos `easeInOutQuint` / tgt `easeInOutCubic` (3.2 s) | curve |
+| #   | Scene                    | pos start                     | pos end            | tgt start                 | tgt end            | FOV     | dur (s)       | easing                                              | path          |
+| --- | ------------------------ | ----------------------------- | ------------------ | ------------------------- | ------------------ | ------- | ------------- | --------------------------------------------------- | ------------- |
+| 00  | The Beginning            | (0, 4.2, 30)                  | (0, 1.80, 15)      | (0, 2.4, 6)               | (0, 1.55, 2)       | 58 → 62 | **4.5**       | `easeInOutSine`                                     | lerp          |
+| 01  | A Stranger's Journey     | (0, 1.80, 15)                 | (7.0, 1.55, −22)   | (0, 1.55, 2)              | (4.0, 1.40, −33)   | 62 → 68 | **3.0**       | `easeInOutCubic`                                    | curve         |
+| 02  | The Year Behind You      | (7.0, 1.55, −22)              | (0.6, 2.10, −58)   | (4.0, 1.40, −33)          | (0.0, 1.00, −72)   | 68 → 60 | **3.0**       | `easeOutCubic`                                      | curve         |
+| 03  | Look How Far You've Come | (0.6, 2.10, −58)              | (−3.2, 11.40, −99) | (0.0, 1.00, −72)          | (3.2, 1.30, −68)   | 60 → 56 | **3.2**       | pos `easeInOutSine` / tgt `easeInOutQuad`           | curve         |
+| 04  | Let Go and Look Forward  | (−3.2, 11.40, −99)            | (−1.0, 9.20, −124) | (3.2, 1.30, −68)          | (1.0, 3.00, −190)  | 56 → 50 | **3.4**       | `easeInOutSine`                                     | lerp          |
+| 05  | The Little Things        | (−1.0, 9.20, −124)            | (0.0, 1.70, −171)  | (1.0, 3.00, −190)         | (0.0, 2.20, −186)  | 50 → 68 | **3.0**       | `easeInOutCubic`                                    | curve         |
+| 06  | Merry Christmas          | (0.0, 1.70, −171)             | orbit θ = 172°     | (0.0, 2.20, −186)         | (0, 6.0, −200)     | 68 → 62 | **2.6** entry | `easeOutCubic`                                      | curve → orbit |
+| 07  | Happy New Year           | **live** (≈ −11.5, 4.3, −192) | (−14.0, 7.0, −180) | **live** (≈ 0, 7.0, −200) | (−6.0, 34.0, −215) | 62 → 66 | **3.0**       | `easeInOutSine`                                     | lerp          |
+| 08  | A Year of Happiness      | (−14.0, 7.0, −180)            | (46, 78, 26)       | (−6.0, 34.0, −215)        | (−2.0, 3.0, −118)  | 66 → 52 | **5.0**       | pos `easeInOutQuint` / tgt `easeInOutCubic` (3.2 s) | curve         |
 
 > **Note on durations.** Scenes 00 (4.5 s) and 08 (5.0 s) exceed the brief's suggested 1.5–3 s
-> window. Both are deliberate and both are *not* tap transitions: 00 is the automatic entrance, and
+> window. Both are deliberate and both are _not_ tap transitions: 00 is the automatic entrance, and
 > 08 is the finale whose last 1.8 s is a near-still settle. The eight tap-triggered transitions run
 > 2.6–3.4 s, inside the brief's intent. **[D]**
 
@@ -634,20 +642,20 @@ move them to a second render pass with its own camera rather than lowering `far`
 
 Additive offsets on top of the settled end transform. Format: axis ± amplitude (m) @ period (s).
 
-| # | position offset | target offset | fov | special |
-| --- | --- | --- | --- | --- |
-| 00 | y ±0.07 @ 7.5, x ±0.05 @ 11.0 | y ±0.04 @ 9.0 | ±0.3 @ 14 | — |
-| 01 | x ±0.09 @ 9.0, y ±0.06 @ 6.5 | x ±0.10 @ 12 | — | gentle "walking" feel |
-| 02 | y ±0.05 @ 10.0 | x ±0.12 @ 13.0, y ±0.05 @ 8 | — | gaze drifts over the ice |
-| 03 | y ±0.08 @ 11.0 | x ±0.25 @ 14.0 | — | widest drift of the piece |
-| 04 | y ±0.06 @ 12.0, x ±0.07 @ 15 | x ±0.30 @ 17.0 | ±0.4 @ 19 | slow, "letting go" |
-| 05 | x ±0.10 @ 8.0, y ±0.05 @ 6.0 | x ±0.08 @ 9 | — | street-level sway |
-| 06 | y ±0.12 @ 9.0 (bob) | y ±0.10 @ 11 | — | **continuous orbit, 2.2°/s** |
-| 07 | y ±0.10 @ 12.0 | x ±0.60 @ 16.0, y ±0.30 @ 13 | ±0.5 @ 18 | fireworks every 3.5–5.5 s |
-| 08 | y ±0.25 @ 18.0 | — | ±0.3 @ 22 | **world-Y drift 0.35°/s about (0, 0, −100)** |
+| #   | position offset               | target offset                | fov       | special                                      |
+| --- | ----------------------------- | ---------------------------- | --------- | -------------------------------------------- |
+| 00  | y ±0.07 @ 7.5, x ±0.05 @ 11.0 | y ±0.04 @ 9.0                | ±0.3 @ 14 | —                                            |
+| 01  | x ±0.09 @ 9.0, y ±0.06 @ 6.5  | x ±0.10 @ 12                 | —         | gentle "walking" feel                        |
+| 02  | y ±0.05 @ 10.0                | x ±0.12 @ 13.0, y ±0.05 @ 8  | —         | gaze drifts over the ice                     |
+| 03  | y ±0.08 @ 11.0                | x ±0.25 @ 14.0               | —         | widest drift of the piece                    |
+| 04  | y ±0.06 @ 12.0, x ±0.07 @ 15  | x ±0.30 @ 17.0               | ±0.4 @ 19 | slow, "letting go"                           |
+| 05  | x ±0.10 @ 8.0, y ±0.05 @ 6.0  | x ±0.08 @ 9                  | —         | street-level sway                            |
+| 06  | y ±0.12 @ 9.0 (bob)           | y ±0.10 @ 11                 | —         | **continuous orbit, 2.2°/s**                 |
+| 07  | y ±0.10 @ 12.0                | x ±0.60 @ 16.0, y ±0.30 @ 13 | ±0.5 @ 18 | fireworks every 3.5–5.5 s                    |
+| 08  | y ±0.25 @ 18.0                | —                            | ±0.3 @ 22 | **world-Y drift 0.35°/s about (0, 0, −100)** |
 
 Ambient weight ramps 0 → 1 over **0.8 s** after a transition completes, so the camera visibly
-*settles* instead of snapping into a wobble, and 1 → 0 over **0.25 s** when a transition starts.
+_settles_ instead of snapping into a wobble, and 1 → 0 over **0.25 s** when a transition starts.
 
 ### 7.9 Path segments — control points
 
@@ -689,7 +697,7 @@ S08: [(-14.0,7.0,-180),(-4.0,20.0,-170),( 6.0,34.0,-132),(22.0,56.0,-78),(38.0,7
 
 Vertical travel **7 → 78 m** (71 m) and horizontal **(−14, −180) → (46, 26)** (214 m) in 5.0 s →
 mean **45 m/s**. That sounds alarming but is not: by second 2 the camera is already 35 m up, so the
-*angular* optical flow of nearby geometry is small, and `easeInOutQuint` puts peak speed in the
+_angular_ optical flow of nearby geometry is small, and `easeInOutQuint` puts peak speed in the
 middle, where everything is far away. The target tween finishes at **t = 3.2 s**, so the final 1.8 s
 is a pure, slowing, almost-still drift into the closing composition — which is where the emotion is.
 
@@ -705,10 +713,10 @@ is a pure, slowing, almost-still drift into the closing composition — which is
    `camY − terrainHeight(x,z) < 1.2 m`.** Cheap, and it catches every future re-authoring mistake.
 3. **Scene 05 descent.** The curve passes (2.0, 4.2, −144); hills start at |x| > 28, so clear. The
    village gate arch at z = −152 is 5.5 m tall and the curve is at y ≈ 2.1 there, so the camera
-   passes *under* the arch — intentional and good, but the arch needs ≥ 4.5 m clear height and the
+   passes _under_ the arch — intentional and good, but the arch needs ≥ 4.5 m clear height and the
    camera must be within |x| < 1.5 at z = −152 (it is, x ≈ 0.8). Keep the assertion.
 4. **Scene 06 orbit.** Radius 13.5 m vs tree base radius 4.5 m and presents out to 6 m → 7.5 m
-   clearance, safe. But square lanterns sit at radius 15 m, so the orbit passes *inside* them and
+   clearance, safe. But square lanterns sit at radius 15 m, so the orbit passes _inside_ them and
    they sweep through the near foreground. Visually lovely parallax, but **no lantern may be placed
    at radius 12.5–14.5 m on the arc θ ∈ [100°, 180°]**.
 5. **Scene 08 first second.** The original second control point (−6, 16, −168) sat at y ≈ 10 near
@@ -727,11 +735,11 @@ These are budgets the director asserts against in dev.
   back) and Scene 04 (look forward again). A full 180° reversal in Scene 03 would peak around
   **63°/s — over budget**. **Mitigation, already in the table: Scene 03's end target is
   (3.2, 1.30, −68), a three-quarter over-the-shoulder look, not a full reversal.** That is both more
-  comfortable *and* better composition — you see the bridge *and* a sliver of forest, rather than a
+  comfortable _and_ better composition — you see the bridge _and_ a sliver of forest, rather than a
   receding corridor. Peak drops to ≈ 52°/s. Scene 04 then reverses ≈ 112° over 3.4 s → peak ≈ 49°/s.
 - **Scene 04 is the single most comfort-critical transition in the piece and must be play-tested on
   a real phone before anything else is polished.** If it reads badly, **extend to 4.0 s** (peak
-  ≈ 42°/s) rather than shortening the arc — the arc *is* the meaning of the scene.
+  ≈ 42°/s) rather than shortening the arc — the arc _is_ the meaning of the scene.
 - **Zero roll, ever.** `camera.up` is hard-locked to (0,1,0) and re-set every frame before `lookAt`.
   The director never writes `camera.rotation.z`. No camera shake, no handheld noise with a roll
   channel.
@@ -741,7 +749,7 @@ These are budgets the director asserts against in dev.
   so nothing is closer than ~4 m to the lens. Dense trees stay at 6–25 m, where they read as depth
   rather than whip-pan clutter. Add 2–3 deliberate foreground trunks at 2.5 m, placed **off to the
   sides and past the midpoint** so they sweep out of frame instead of across it.
-- **FOV rate ≤ 8°/s.** Scene 05's 50 → 68 over 3.0 s = 6°/s *while* dollying forward 48 m is a
+- **FOV rate ≤ 8°/s.** Scene 05's 50 → 68 over 3.0 s = 6°/s _while_ dollying forward 48 m is a
   genuine dolly-zoom and will read as a push. Intended ("arrival"), but it is the second nausea
   risk. **Fallback if it tests badly: 50 → 62, moving the remaining widening into the first 1.5 s of
   Scene 05's idle at 2°/s, which is imperceptible.**
@@ -774,55 +782,55 @@ These are budgets the director asserts against in dev.
 
 ### 8.2 Procedural asset recipes
 
-| Object | Construction | Tris | Material | Instanced | Draws |
-| --- | --- | --- | --- | --- | --- |
-| Terrain (near) | `PlaneGeometry(64,200,32,100)` displaced by a hand-authored height fn (ridge ramp, river cut, village flat) + 2 octaves of value noise; vertex colour = snow→shadow by slope, darkened near placements (baked AO), brightened along the path curve | 6,400 | Standard, rough 0.95 | no | 1 |
-| Terrain (apron) | `PlaneGeometry(200,420,24,36)`, same height fn, rolls up at the edges to close the horizon | 1,728 | Lambert | no | 1 |
-| Snowy path | ribbon from the path curve, 160 segs × 4 verts, 3.5 m wide, +0.04 m above terrain, 0.35 m darker edge band | 640 | Lambert, `polygonOffset` to kill z-fighting | no | 1 |
-| Pine, standard 9 m | 3 stacked `ConeGeometry(r,h,6,1,true)` + 5-seg trunk cylinder, merged | 28 | Lambert flat, vertex colours (pine → lighter tip, snow cap ring) | ×420 | 6 chunks |
-| Pine, hero 12.5 m | 4 cones, 7 radial segs, per-instance Y rotation + 0.85–1.2 scale | 40 | same | ×260 | 6 |
-| Pine, thin 6.5 m | 2 cones, 5 radial segs | 24 | same | ×180 | 6 |
-| Far forest wall | `ConeGeometry(r,h,4,1,true)`, colour pre-blended toward scene fog | 12 | Lambert | ×300 | 1 |
-| Wooden lantern | post cylinder + head box + 4-seg roof cone + arm box, merged | 58 | Lambert, bronze→dark vertex colours | ×32 | 1 |
-| Lantern glass | `BoxGeometry(0.22,0.26,0.22)` | 12 | **Basic**, `toneMapped:false`, per-instance colour animated `#243B54 → #E8C580` for sequential illumination | ×32 | 1 |
-| Wooden bridge | 18 deck planks + 2 railings (6 posts + 2 rails each) + 2 arch trusses, merged | ~500 | Lambert, bronze with dark crevices | no | 1 |
-| Frozen river | `PlaneGeometry(120,16,24,4)` at y = −2.2 + 30 instanced crack boxes | ~430 | Standard rough 0.12, `onBeforeCompile` adding a cheap anisotropic streak — **no envMap, no textures** | cracks ×30 | 2 |
-| Ice shimmer | 1 additive plane, procedural moving sparkle in the fragment shader | 2 | Basic additive, `depthWrite:false` | no | 1 |
-| Hills | 3 × `IcosahedronGeometry(r,1)` flattened 0.35 Y, vertex-jittered, merged | 240 | Lambert | no | 1 |
-| Distant mountains | 7 × `ConeGeometry(r,h,5)`, apex-jittered, merged; vertex colours authored as an atmospheric gradient | 105 | **Basic, `fog:false`** — they *are* the haze, so fogging them double-counts | no | 1 |
-| Cottage ×3 variants | body box + gable roof + roof snow cap + chimney + door + 4 window frames + porch, merged per variant; variants differ in footprint, roof pitch, and trim colour (snow / bronze / berry) | ~110 ea | Lambert flat | 11 + 7 + 4 | 3 |
-| Glowing window | `PlaneGeometry(0.7,0.9)` inset 0.02 m into the wall | 2 | **Basic**, `toneMapped:false`, per-instance colour for the illuminate sequence | ×70 | 1 |
-| Window glow card | `PlaneGeometry(1.9,2.3)` coplanar, 0.03 m out; `pow(1−r, 2.5)` radial falloff | 2 | Basic additive, `depthWrite:false`, **`depthTest:true`** | ×70 | 1 |
-| Chimney smoke | 8 chimneys × 6 puffs, `IcosahedronGeometry(0.25,0)`; 48 matrices updated per frame on the CPU (free) | 960 | Basic, opacity 0.16, `depthWrite:false` | ×48 | 1 |
-| Snowman ×3 | 3 icospheres + carrot cone + 2 twig cylinders + hat, merged | ~876 total | Lambert | merged (only 3) | 1 |
-| Present box | box + 2 ribbon boxes | 36 | Lambert, per-instance colour from {berry, pine, gold, cream} | ×30 | 1 |
-| Big Christmas tree | 7 stacked 10-seg cones + trunk + helical garland `TubeGeometry`, merged | ~730 | Lambert flat, pine with snow dusting on each tier's upper ring | no | 1 |
-| Tree lights | 120 small icospheres on the garland curve | 2,400 | Basic, `toneMapped:false`, per-instance colour {gold, cream, berry}, shader-side twinkle | ×120 | 1 |
-| Tree light glows | 120 quads billboarded **in the vertex shader** (no CPU work) | 240 | Basic additive, `depthWrite:false` | ×120 | 1 |
-| Tree star | `OctahedronGeometry(0.9,0)` core + 6 tapered ray boxes | 80 | Basic cream, `toneMapped:false` | no | 1 |
-| Star glow + streaks | one 7 m additive radial quad + 4 anamorphic streak quads | 10 | Basic additive | no | 2 |
-| Contact shadows | one flat quad per tree / cottage / snowman / lantern, radial-gradient alpha | 1,900 | Basic **multiply**, `depthWrite:false` | ×950 | 1 |
-| Snowfall, near | `Points`, 1,400 verts, **all motion in the vertex shader** from `uTime`; wraps in a 60×30×60 box that follows the camera (grid-snapped); soft circle via alpha test so no sorting is needed | 0 | custom `ShaderMaterial` | n/a | 1 |
-| Snowfall, far | `Points`, 2,500 verts, larger box, slower, 3 px cap | 0 | same | n/a | 1 |
-| Golden motes | `Points`, 600 verts, upward curl approximated in the vertex shader; enabled only in Scenes 05–08 | 0 | additive `ShaderMaterial` | n/a | 1 |
-| Fireworks | **one** geometry of 6 bursts × 90 points with per-point `(burstIndex, dir, seed)`; a `uniform vec4 uBursts[6]` carries `(origin.xyz, startTime)`; the vertex shader evaluates ballistic `p = origin + dir*v0*t − 0.5*g*t²`. **Launching a burst = writing one uniform.** | 0 | additive `ShaderMaterial`, `depthWrite:false` | pooled | 1 |
-| Firework flashes | 6 pooled additive quads | 12 | Basic additive | yes | 1 |
-| Sky | `SphereGeometry(600,32,16)`, `BackSide`; fragment shader = 3-stop vertical gradient + hash-based procedural starfield with per-scene intensity; `fog:false`, `depthWrite:false`, `renderOrder:-1` | 1,024 | custom `ShaderMaterial` | no | 1 |
-| Misc props | street fences, 3 stalls, 4 barrels, 6 wreaths, village gate arch, bandstand, skating pond | ~3,000 | Lambert, merged by type | partly | 5 |
+| Object              | Construction                                                                                                                                                                                                                                                             | Tris       | Material                                                                                                    | Instanced       | Draws    |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | ----------------------------------------------------------------------------------------------------------- | --------------- | -------- |
+| Terrain (near)      | `PlaneGeometry(64,200,32,100)` displaced by a hand-authored height fn (ridge ramp, river cut, village flat) + 2 octaves of value noise; vertex colour = snow→shadow by slope, darkened near placements (baked AO), brightened along the path curve                       | 6,400      | Standard, rough 0.95                                                                                        | no              | 1        |
+| Terrain (apron)     | `PlaneGeometry(200,420,24,36)`, same height fn, rolls up at the edges to close the horizon                                                                                                                                                                               | 1,728      | Lambert                                                                                                     | no              | 1        |
+| Snowy path          | ribbon from the path curve, 160 segs × 4 verts, 3.5 m wide, +0.04 m above terrain, 0.35 m darker edge band                                                                                                                                                               | 640        | Lambert, `polygonOffset` to kill z-fighting                                                                 | no              | 1        |
+| Pine, standard 9 m  | 3 stacked `ConeGeometry(r,h,6,1,true)` + 5-seg trunk cylinder, merged                                                                                                                                                                                                    | 28         | Lambert flat, vertex colours (pine → lighter tip, snow cap ring)                                            | ×420            | 6 chunks |
+| Pine, hero 12.5 m   | 4 cones, 7 radial segs, per-instance Y rotation + 0.85–1.2 scale                                                                                                                                                                                                         | 40         | same                                                                                                        | ×260            | 6        |
+| Pine, thin 6.5 m    | 2 cones, 5 radial segs                                                                                                                                                                                                                                                   | 24         | same                                                                                                        | ×180            | 6        |
+| Far forest wall     | `ConeGeometry(r,h,4,1,true)`, colour pre-blended toward scene fog                                                                                                                                                                                                        | 12         | Lambert                                                                                                     | ×300            | 1        |
+| Wooden lantern      | post cylinder + head box + 4-seg roof cone + arm box, merged                                                                                                                                                                                                             | 58         | Lambert, bronze→dark vertex colours                                                                         | ×32             | 1        |
+| Lantern glass       | `BoxGeometry(0.22,0.26,0.22)`                                                                                                                                                                                                                                            | 12         | **Basic**, `toneMapped:false`, per-instance colour animated `#243B54 → #E8C580` for sequential illumination | ×32             | 1        |
+| Wooden bridge       | 18 deck planks + 2 railings (6 posts + 2 rails each) + 2 arch trusses, merged                                                                                                                                                                                            | ~500       | Lambert, bronze with dark crevices                                                                          | no              | 1        |
+| Frozen river        | `PlaneGeometry(120,16,24,4)` at y = −2.2 + 30 instanced crack boxes                                                                                                                                                                                                      | ~430       | Standard rough 0.12, `onBeforeCompile` adding a cheap anisotropic streak — **no envMap, no textures**       | cracks ×30      | 2        |
+| Ice shimmer         | 1 additive plane, procedural moving sparkle in the fragment shader                                                                                                                                                                                                       | 2          | Basic additive, `depthWrite:false`                                                                          | no              | 1        |
+| Hills               | 3 × `IcosahedronGeometry(r,1)` flattened 0.35 Y, vertex-jittered, merged                                                                                                                                                                                                 | 240        | Lambert                                                                                                     | no              | 1        |
+| Distant mountains   | 7 × `ConeGeometry(r,h,5)`, apex-jittered, merged; vertex colours authored as an atmospheric gradient                                                                                                                                                                     | 105        | **Basic, `fog:false`** — they _are_ the haze, so fogging them double-counts                                 | no              | 1        |
+| Cottage ×3 variants | body box + gable roof + roof snow cap + chimney + door + 4 window frames + porch, merged per variant; variants differ in footprint, roof pitch, and trim colour (snow / bronze / berry)                                                                                  | ~110 ea    | Lambert flat                                                                                                | 11 + 7 + 4      | 3        |
+| Glowing window      | `PlaneGeometry(0.7,0.9)` inset 0.02 m into the wall                                                                                                                                                                                                                      | 2          | **Basic**, `toneMapped:false`, per-instance colour for the illuminate sequence                              | ×70             | 1        |
+| Window glow card    | `PlaneGeometry(1.9,2.3)` coplanar, 0.03 m out; `pow(1−r, 2.5)` radial falloff                                                                                                                                                                                            | 2          | Basic additive, `depthWrite:false`, **`depthTest:true`**                                                    | ×70             | 1        |
+| Chimney smoke       | 8 chimneys × 6 puffs, `IcosahedronGeometry(0.25,0)`; 48 matrices updated per frame on the CPU (free)                                                                                                                                                                     | 960        | Basic, opacity 0.16, `depthWrite:false`                                                                     | ×48             | 1        |
+| Snowman ×3          | 3 icospheres + carrot cone + 2 twig cylinders + hat, merged                                                                                                                                                                                                              | ~876 total | Lambert                                                                                                     | merged (only 3) | 1        |
+| Present box         | box + 2 ribbon boxes                                                                                                                                                                                                                                                     | 36         | Lambert, per-instance colour from {berry, pine, gold, cream}                                                | ×30             | 1        |
+| Big Christmas tree  | 7 stacked 10-seg cones + trunk + helical garland `TubeGeometry`, merged                                                                                                                                                                                                  | ~730       | Lambert flat, pine with snow dusting on each tier's upper ring                                              | no              | 1        |
+| Tree lights         | 120 small icospheres on the garland curve                                                                                                                                                                                                                                | 2,400      | Basic, `toneMapped:false`, per-instance colour {gold, cream, berry}, shader-side twinkle                    | ×120            | 1        |
+| Tree light glows    | 120 quads billboarded **in the vertex shader** (no CPU work)                                                                                                                                                                                                             | 240        | Basic additive, `depthWrite:false`                                                                          | ×120            | 1        |
+| Tree star           | `OctahedronGeometry(0.9,0)` core + 6 tapered ray boxes                                                                                                                                                                                                                   | 80         | Basic cream, `toneMapped:false`                                                                             | no              | 1        |
+| Star glow + streaks | one 7 m additive radial quad + 4 anamorphic streak quads                                                                                                                                                                                                                 | 10         | Basic additive                                                                                              | no              | 2        |
+| Contact shadows     | one flat quad per tree / cottage / snowman / lantern, radial-gradient alpha                                                                                                                                                                                              | 1,900      | Basic **multiply**, `depthWrite:false`                                                                      | ×950            | 1        |
+| Snowfall, near      | `Points`, 1,400 verts, **all motion in the vertex shader** from `uTime`; wraps in a 60×30×60 box that follows the camera (grid-snapped); soft circle via alpha test so no sorting is needed                                                                              | 0          | custom `ShaderMaterial`                                                                                     | n/a             | 1        |
+| Snowfall, far       | `Points`, 2,500 verts, larger box, slower, 3 px cap                                                                                                                                                                                                                      | 0          | same                                                                                                        | n/a             | 1        |
+| Golden motes        | `Points`, 600 verts, upward curl approximated in the vertex shader; enabled only in Scenes 05–08                                                                                                                                                                         | 0          | additive `ShaderMaterial`                                                                                   | n/a             | 1        |
+| Fireworks           | **one** geometry of 6 bursts × 90 points with per-point `(burstIndex, dir, seed)`; a `uniform vec4 uBursts[6]` carries `(origin.xyz, startTime)`; the vertex shader evaluates ballistic `p = origin + dir*v0*t − 0.5*g*t²`. **Launching a burst = writing one uniform.** | 0          | additive `ShaderMaterial`, `depthWrite:false`                                                               | pooled          | 1        |
+| Firework flashes    | 6 pooled additive quads                                                                                                                                                                                                                                                  | 12         | Basic additive                                                                                              | yes             | 1        |
+| Sky                 | `SphereGeometry(600,32,16)`, `BackSide`; fragment shader = 3-stop vertical gradient + hash-based procedural starfield with per-scene intensity; `fog:false`, `depthWrite:false`, `renderOrder:-1`                                                                        | 1,024      | custom `ShaderMaterial`                                                                                     | no              | 1        |
+| Misc props          | street fences, 3 stalls, 4 barrels, 6 wreaths, village gate arch, bandstand, skating pond                                                                                                                                                                                | ~3,000     | Lambert, merged by type                                                                                     | partly          | 5        |
 
 ### 8.3 Budget — and which numbers are honest
 
-| | Reliable arithmetic | Must be measured **[M]** |
-| --- | --- | --- |
-| Triangles | **≈ 55,400** — derived from primitive segment counts | — |
-| Draw calls | **≈ 54** | will grow if instance chunking is retuned |
-| Shader programs | 14 | — |
-| Points | 5,040 | — |
-| Blended/additive fill cost | — | **this is the real budget** |
-| Sky shader full-screen fragment cost | — | **[M]** |
-| Lambert vs Standard delta at 3 lights | — | **[M]** |
-| Startup geometry build + matrix upload | guess 150–400 ms blocking JS | **[M]** |
-| Shader link time on first render | guess 10–120 ms × 14 programs | **[M]** |
+|                                        | Reliable arithmetic                                  | Must be measured **[M]**                  |
+| -------------------------------------- | ---------------------------------------------------- | ----------------------------------------- |
+| Triangles                              | **≈ 55,400** — derived from primitive segment counts | —                                         |
+| Draw calls                             | **≈ 54**                                             | will grow if instance chunking is retuned |
+| Shader programs                        | 14                                                   | —                                         |
+| Points                                 | 5,040                                                | —                                         |
+| Blended/additive fill cost             | —                                                    | **this is the real budget**               |
+| Sky shader full-screen fragment cost   | —                                                    | **[M]**                                   |
+| Lambert vs Standard delta at 3 lights  | —                                                    | **[M]**                                   |
+| Startup geometry build + matrix upload | guess 150–400 ms blocking JS                         | **[M]**                                   |
+| Shader link time on first render       | guess 10–120 ms × 14 programs                        | **[M]**                                   |
 
 **55k triangles is a non-issue** — a 2018 mid-range Android pushes millions. 54 draw calls is
 comfortable (the practical driver ceiling is ~150). **The entire performance story of this project is
@@ -863,7 +871,7 @@ No `AmbientLight` (the hemisphere covers it). No `SpotLight`. **No per-lantern o
 lights** — that would be 100+ lights and is simply not viable; §8.7 is how they glow instead.
 
 **Critical:** the `PointLight` exists from frame 0 with `intensity: 0` rather than being mounted at
-Scene 04. Changing the light *count* mid-experience re-links every lit material and would stall at a
+Scene 04. Changing the light _count_ mid-experience re-links every lit material and would stall at a
 tap. **[D]**
 
 Conditional 4th light: a very low-intensity second `DirectionalLight` from the opposite side as a
@@ -903,10 +911,10 @@ A three-layer stack per emitter, no post-processing:
    lanterns, star), 4–8× the emitter size, `pow(1 − r, 2.5)` radial falloff, additive,
    `depthWrite: false`, **`depthTest: true`**. The depth test is essential — it lets opaque geometry
    reject glow fragments early, so a lantern behind a cottage does not bleed through it.
-3. **Hand-faked bounce.** Vertex colours on the geometry *around* each emitter are warmed at
+3. **Hand-faked bounce.** Vertex colours on the geometry _around_ each emitter are warmed at
    generation time: the cottage wall around a window, snow under a lantern, tree tiers near a light
    cluster, the bridge deck under the two bridge lanterns. This is what makes the glow look like it
-   is *lighting the world* rather than being a sticker. Zero runtime cost.
+   is _lighting the world_ rather than being a sticker. Zero runtime cost.
 
 Only the tree star additionally gets 4 thin anamorphic streak quads — one object in the whole world,
 which is exactly why it reads as the hero light.
@@ -930,7 +938,7 @@ immediately below 50 FPS for 1 s. **Ship with `ENABLE_BLOOM = false`.** This is 
 ### 8.9 Fog **[D]**
 
 **`THREE.Fog` (linear), not `FogExp2`.** Linear fog gives art-directable per-scene `near`/`far`,
-which is load-bearing: Scene 03 *needs* far = 190 for the look-back to be legible, Scene 01 needs
+which is load-bearing: Scene 03 _needs_ far = 190 for the look-back to be legible, Scene 01 needs
 near = 6 to feel intimate, Scene 08 needs far = 520. Exponential fog cannot express that range with
 one parameter.
 
@@ -950,7 +958,7 @@ visible on cheap AMOLED panels), a hash-based procedural starfield driven by per
 `uStarIntensity`, and a faint warm glow lobe over the village direction in Scenes 04–08.
 `fog: false`, `depthWrite: false`, `renderOrder: -1`. One draw call, 1,024 tris, zero textures.
 
-Rejected: **drei `<Sky>`** (a Preetham *daylight* scattering model — wrong look for a night card, and
+Rejected: **drei `<Sky>`** (a Preetham _daylight_ scattering model — wrong look for a night card, and
 it runs a scattering integral over a near-full-screen surface); **cubemap skybox** (6 textures to
 download and hold, no per-scene animation without 9 sets, banding under compression);
 **drei `<Stars>`** (an extra draw call and 1,000+ points for what the sky shader gives free).
@@ -963,9 +971,9 @@ grey. Three tones are therefore derived, and they are **art-direction guesses th
 on-device**:
 
 ```ts
-fogCool: '#0E1E30'   // between midnight and winterDeep
-fogMid:  '#1B3148'   // between winterDeep and winterMuted
-fogWarm: '#2A2018'   // warm charcoal; reads warm only against #E8C580 emitters
+fogCool: "#0E1E30"; // between midnight and winterDeep
+fogMid: "#1B3148"; // between winterDeep and winterMuted
+fogWarm: "#2A2018"; // warm charcoal; reads warm only against #E8C580 emitters
 ```
 
 ### 8.12 The top five mobile performance risks, with specific mitigations
@@ -976,9 +984,9 @@ Against the confirmed reference device (§9.4), 1080×2400, 60 Hz target.
 The design stacks many blended layers: 3,900 snow points, 600 motes, 70 window glow cards, 120 tree
 light glows, star glow + streaks, 950 multiply decals, 48 smoke puffs, fireworks, ice shimmer. At
 DPR 2 one full-screen pass is already ~5.2 M fragments; every additive quad covering 15% of the
-viewport adds ~780 k *blended* fragments, and blending reads as well as writes. Ten such layers is a
+viewport adds ~780 k _blended_ fragments, and blending reads as well as writes. Ten such layers is a
 second and third full-screen pass that the triangle count hides from you completely.
-*Mitigations:* clamp DPR to 2 (1.5 on Low — a 44% fragment reduction, nearly invisible at 400+ ppi);
+_Mitigations:_ clamp DPR to 2 (1.5 on Low — a 44% fragment reduction, nearly invisible at 400+ ppi);
 every additive/multiply layer gets `depthWrite: false` **with `depthTest: true`** and renders after
 all opaque geometry (`renderOrder`: sky −1, opaque 0, decals 1, glows 2, particles 3) so early-Z
 rejects occluded blended fragments for free; a dev assertion summing projected quad areas enforces
@@ -993,11 +1001,11 @@ smoke disabled whenever the camera is > 60 m from the village.
 At (46, 78, 26) with fog far 520 looking down the whole world, **nothing culls**: all 860 near trees
 across 18 instanced meshes, 22 cottages, 950 decals, 70 glow cards, all smoke, all particles. And it
 is the emotional payoff, so a stutter here ruins the piece.
-*Mitigation — a scene-specific LOD preset, fired as the typed `lodSwap` event at Scene 08 delay 0:*
+_Mitigation — a scene-specific LOD preset, fired as the typed `lodSwap` event at Scene 08 delay 0:_
 cross-fade the 18 near-tree instanced meshes out and 4 pre-built merged canopy meshes in (~6,000
 tris, 4 draws — individual tree silhouettes are 1–3 px at 80 m altitude, so nothing is lost); hide
 all contact decals, all smoke, and all 70 window glow cards, replacing the last with **one** large
-additive village-glow quad, which actually reads *better* from altitude; drop snow to the far system
+additive village-glow quad, which actually reads _better_ from altitude; drop snow to the far system
 only. **Pre-warm the aerial preset during Scene 07** — create the meshes and run one 1×1-scissor
 render to force program link and buffer upload — so the swap at Scene 08 never pays an allocation or
 compile cost. This is precisely why `lodSwap` is a typed event with a delay rather than an
@@ -1007,21 +1015,21 @@ imperative call.
 Each unique (material × light count × fog × vertexColors × instancing × blending) permutation
 triggers a compile+link on **first render of that material** — a guessed **10–120 ms each [M]**. With
 14 programs, several (fireworks, the aerial canopy, the orbit-scene glows) would first render
-*exactly when the user taps*, producing a ~100 ms freeze at the most emotionally loaded moment.
-*Mitigations:* during loading, add every object to the scene graph visible, call
+_exactly when the user taps_, producing a ~100 ms freeze at the most emotionally loaded moment.
+_Mitigations:_ during loading, add every object to the scene graph visible, call
 `renderer.compile(scene, camera)`, **and** render one frame into a 1×1 scissor rect, then restore
 visibility — `renderer.compile` alone does not warm programs whose state changes later.
 **Never mutate `material.transparent`, `.blending`, `.vertexColors`, `.fog`, `.flatShading`, or
 `.toneMapped` at runtime** — each invalidates the program and forces a fresh link; pre-create both
 variants and toggle `visible` or swap the material reference instead. This is lint-enforceable by
-the same `no-restricted-syntax` mechanism as §21.5. And never change the light *count* between
+the same `no-restricted-syntax` mechanism as §21.5. And never change the light _count_ between
 scenes (§8.5).
 
 **4. Startup: main-thread geometry build and instance-matrix upload.**
 Terrain generation (9,600 verts with a per-vertex AO loop over ~1,000 placements — naively 9.6 M
 distance checks), merging variants, and composing ~1,060 instance matrices is a guessed
 **150–400 ms of blocking JS [M]**. On a cold load that is a frozen screen and a long-task warning.
-*Mitigations:* build inside the budgeted chunked generator of §22.2 (8 ms/frame, `function*`
+_Mitigations:_ build inside the budgeted chunked generator of §22.2 (8 ms/frame, `function*`
 yielding) so the loading veil stays animated; **spatially bucket placements into a 10 m grid before
 the AO loop** so each terrain vertex checks ~8 neighbours instead of 1,000 — 9.6 M checks become
 ~80 k; write instance matrices directly into the `InstancedBufferAttribute`'s `Float32Array` in a
@@ -1032,10 +1040,10 @@ instance; use `Float32Array` throughout, never `number[]` converted at the end. 
 **5. Per-frame allocation and GC micro-stutter — most visible exactly where it hurts.**
 The camera moves are slow and smooth over 3–5 s, and **slow motion is the least forgiving content
 for dropped frames** — fast motion masks a hitch, slow motion exposes it. Sources: `new Vector3()`
-inside `useFrame`, `CatmullRomCurve3.getPointAt(u)` *without* a target vector (it allocates),
+inside `useFrame`, `CatmullRomCurve3.getPointAt(u)` _without_ a target vector (it allocates),
 `Color.clone()` in lighting interpolation, `.map()` in the smoke update, object spread in event
 handling.
-*Mitigations:* the camera director, lighting controller, and every particle system hold
+_Mitigations:_ the camera director, lighting controller, and every particle system hold
 **module-level scratch singletons** and are strictly allocation-free in their frame path — always
 pass the optional target (`getPointAt(u, _v3a)`, `lerpColors` into a pre-made `Color`); a dev-only
 allocation tripwire patches the `Vector3`/`Color`/`Matrix4` constructors to count calls and warns if
@@ -1064,21 +1072,21 @@ hitch produces a brief slowdown rather than a camera teleport.
 
 Every number here is a **target to validate in Phase 0 [M]**, not a verified benchmark.
 
-| Budget | Target | Hard ceiling | Notes |
-| --- | --- | --- | --- |
-| Initial compressed transfer (to first world frame) | **≤ 900 KB** | 2 MB **[R]** | Forecast ≈ 0.65–0.80 MB (§15.3). Zero model downloads is what buys this headroom. |
-| JS chunk, gzipped | ≤ 550 KB | 600 KB (CI gate) | `three` dominates; drei imports are the regression risk |
-| Fonts on the critical path | ≤ 40 KB | 60 KB | Lora 400 only |
-| Audio | ≤ 900 KB | — | **Not** on the critical path; fetched after first paint |
-| Time to Scene 00 visible, good 4G, cold cache | **≤ 3 s [R]** | 8 s → fallback | Broken down in §5.2 |
-| Time to first paint (the gradient) | ≤ 0.5 s | — | Inline critical CSS only |
-| L2 critical world build (main thread) | ≤ 1.0 s | — | Scene-00-visible geometry only |
-| L6 deferred build, per frame | ≤ 6 ms | 10 ms | Frame-budgeted; must not drop below 50 FPS while building |
-| Sustained FPS, capable device | 60 **[R]** | — | |
-| Sustained FPS, low-tier supported device | ≥ 30 **[R]** | — | 1% low ≥ 24 |
-| Longest main-thread task after boot | ≤ 50 ms | 120 ms | No long tasks during a transition |
-| JS heap, steady state | ≤ 120 MB | 200 MB | iOS Safari discards contexts well below desktop limits |
-| GPU memory | ≤ 80 MB | — | Few textures; procedural halo atlas is tiny |
+| Budget                                             | Target        | Hard ceiling     | Notes                                                                             |
+| -------------------------------------------------- | ------------- | ---------------- | --------------------------------------------------------------------------------- |
+| Initial compressed transfer (to first world frame) | **≤ 900 KB**  | 2 MB **[R]**     | Forecast ≈ 0.65–0.80 MB (§15.3). Zero model downloads is what buys this headroom. |
+| JS chunk, gzipped                                  | ≤ 550 KB      | 600 KB (CI gate) | `three` dominates; drei imports are the regression risk                           |
+| Fonts on the critical path                         | ≤ 40 KB       | 60 KB            | Lora 400 only                                                                     |
+| Audio                                              | ≤ 900 KB      | —                | **Not** on the critical path; fetched after first paint                           |
+| Time to Scene 00 visible, good 4G, cold cache      | **≤ 3 s [R]** | 8 s → fallback   | Broken down in §5.2                                                               |
+| Time to first paint (the gradient)                 | ≤ 0.5 s       | —                | Inline critical CSS only                                                          |
+| L2 critical world build (main thread)              | ≤ 1.0 s       | —                | Scene-00-visible geometry only                                                    |
+| L6 deferred build, per frame                       | ≤ 6 ms        | 10 ms            | Frame-budgeted; must not drop below 50 FPS while building                         |
+| Sustained FPS, capable device                      | 60 **[R]**    | —                |                                                                                   |
+| Sustained FPS, low-tier supported device           | ≥ 30 **[R]**  | —                | 1% low ≥ 24                                                                       |
+| Longest main-thread task after boot                | ≤ 50 ms       | 120 ms           | No long tasks during a transition                                                 |
+| JS heap, steady state                              | ≤ 120 MB      | 200 MB           | iOS Safari discards contexts well below desktop limits                            |
+| GPU memory                                         | ≤ 80 MB       | —                | Few textures; procedural halo atlas is tiny                                       |
 
 Triangle counts, draw calls, and per-system particle counts are specified in §8 and feed directly
 into these budgets.
@@ -1087,37 +1095,37 @@ into these budgets.
 
 Four tiers. The governing rule from the brief: **do not uniformly reduce quality — preserve the
 artistic identity and the emotional storytelling [R]**. Concretely, that means the things that are
-*never* cut are: the continuous camera journey, fog-based atmospheric depth, the cool→warm colour
-progression, the warm glow sources, and all nine messages. What *is* cut is density, resolution, and
+_never_ cut are: the continuous camera journey, fog-based atmospheric depth, the cool→warm colour
+progression, the warm glow sources, and all nine messages. What _is_ cut is density, resolution, and
 secondary motion.
 
-| Feature | **High** | **Balanced** (default) | **Low** | **2D fallback** |
-| --- | --- | --- | --- | --- |
-| Device pixel ratio | min(DPR, 2.0) | min(DPR, 1.5) | min(DPR, 1.0) | n/a |
-| Camera journey | full | full | full | parallax + gradient cross-fade |
-| Fog / atmospheric depth | full | full | full | CSS gradient haze |
-| Colour progression | full | full | full | full |
-| Snowfall particles | 2 500 | 1 400 | 600 | ~40 CSS nodes |
-| Magical particles | 900 | 500 | 220 | ~12 CSS nodes |
-| Pine tree instances | full set | full set | **−35% in the far band only** | SVG silhouettes |
-| Distant forest | instanced geometry | instanced geometry | **billboard cards** | SVG |
-| Tree sway | all trees | near trees only | **off** (fog hides it) | off |
-| Lantern flicker | per-lantern noise | per-lantern noise | shared single flicker curve | CSS pulse |
-| Window glow halos | per-window billboard | per-window billboard | **one merged halo per cottage** | `box-shadow` |
-| Chimney smoke | all cottages | 3 nearest | **off** | off |
-| Blob contact shadows | yes | yes | **off** | off |
-| Ornament specular glints | yes | reduced | off | off |
-| Fireworks | 3 bursts, full particles | 3 bursts, −50% particles | **1 burst + golden sky glow** | CSS glow |
-| Shooting star | yes | yes | yes (cheap, keep it — it is a story beat) | yes |
-| Frozen-river sheen | yes | yes | flat colour | flat |
-| Selective bloom **[O]** | optional, high only | off | off | n/a |
-| Text animation | full | full | full | full |
+| Feature                  | **High**                 | **Balanced** (default)   | **Low**                                   | **2D fallback**                |
+| ------------------------ | ------------------------ | ------------------------ | ----------------------------------------- | ------------------------------ |
+| Device pixel ratio       | min(DPR, 2.0)            | min(DPR, 1.5)            | min(DPR, 1.0)                             | n/a                            |
+| Camera journey           | full                     | full                     | full                                      | parallax + gradient cross-fade |
+| Fog / atmospheric depth  | full                     | full                     | full                                      | CSS gradient haze              |
+| Colour progression       | full                     | full                     | full                                      | full                           |
+| Snowfall particles       | 2 500                    | 1 400                    | 600                                       | ~40 CSS nodes                  |
+| Magical particles        | 900                      | 500                      | 220                                       | ~12 CSS nodes                  |
+| Pine tree instances      | full set                 | full set                 | **−35% in the far band only**             | SVG silhouettes                |
+| Distant forest           | instanced geometry       | instanced geometry       | **billboard cards**                       | SVG                            |
+| Tree sway                | all trees                | near trees only          | **off** (fog hides it)                    | off                            |
+| Lantern flicker          | per-lantern noise        | per-lantern noise        | shared single flicker curve               | CSS pulse                      |
+| Window glow halos        | per-window billboard     | per-window billboard     | **one merged halo per cottage**           | `box-shadow`                   |
+| Chimney smoke            | all cottages             | 3 nearest                | **off**                                   | off                            |
+| Blob contact shadows     | yes                      | yes                      | **off**                                   | off                            |
+| Ornament specular glints | yes                      | reduced                  | off                                       | off                            |
+| Fireworks                | 3 bursts, full particles | 3 bursts, −50% particles | **1 burst + golden sky glow**             | CSS glow                       |
+| Shooting star            | yes                      | yes                      | yes (cheap, keep it — it is a story beat) | yes                            |
+| Frozen-river sheen       | yes                      | yes                      | flat colour                               | flat                           |
+| Selective bloom **[O]**  | optional, high only      | off                      | off                                       | n/a                            |
+| Text animation           | full                     | full                     | full                                      | full                           |
 
 **Rationale for the specific cuts:** the far band of trees and the distant forest are the cheapest
 visual savings because fog already obscures them; tree sway and chimney smoke are secondary motion
 the viewer does not consciously register; shadows and specular glints are the most expensive per
 pixel of visual return. By contrast, snowfall density is cut only moderately at each step because
-snow *is* the atmosphere — cutting it to zero would read as a different, emptier world.
+snow _is_ the atmosphere — cutting it to zero would read as a different, emptier world.
 
 ### 9.3 Tier selection and adaptation **[D]**
 
@@ -1132,7 +1140,7 @@ snow *is* the atmosphere — cutting it to zero would read as a different, empti
   never visible as a hitch during camera movement. **[D]**
 - Below Low with sustained sub-24 FPS, the experience does **not** fall back to 2D — switching
   renderers mid-story would be more jarring than a slow-but-complete journey. The 2D fallback is for
-  *capability* failures, not performance. **[D]**
+  _capability_ failures, not performance. **[D]**
 
 ### 9.4 Reference device and what it changes **[D]**
 
@@ -1144,22 +1152,21 @@ it changes three things:
    is set at densities this class of device should handle with headroom. Phase 0 will confirm.
 2. **Low tier is a safety net, not the design centre.** It exists for older phones and for in-app
    webviews, which is where it will actually be exercised.
-3. **A risk this introduces [M]:** the reference device is *above* the likely floor of the real
+3. **A risk this introduces [M]:** the reference device is _above_ the likely floor of the real
    audience. QR codes get scanned on whatever phone someone happens to own, including 2019-era
    budget hardware. Testing only on a 2023 mid-ranger will make Balanced look fine while Low goes
    unvalidated. **Mitigation:** in Phase 0 and Phase 8, measure the reference Android with
    **4× CPU throttling and the Low tier forced**, as a stand-in for weaker hardware, and label those
    numbers as a proxy rather than a real-device result.
 
-
 ## 10. Typography and mobile UI specification
 
 ### 10.1 Fonts **[R] fonts, [D] loading strategy**
 
-| Role | Family | Weights | Why |
-| --- | --- | --- | --- |
-| Story messages | **Lora** | 400, 500, 600 italic optional | Serif with real warmth; full Vietnamese coverage including stacked diacritics; reads as "letter" rather than "UI". |
-| UI chrome (tap hint, replay, mute) | **Be Vietnam Pro** | 300, 400 | Designed for Vietnamese; low-contrast sans that disappears next to Lora. |
+| Role                               | Family             | Weights                       | Why                                                                                                                |
+| ---------------------------------- | ------------------ | ----------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Story messages                     | **Lora**           | 400, 500, 600 italic optional | Serif with real warmth; full Vietnamese coverage including stacked diacritics; reads as "letter" rather than "UI". |
+| UI chrome (tap hint, replay, mute) | **Be Vietnam Pro** | 300, 400                      | Designed for Vietnamese; low-contrast sans that disappears next to Lora.                                           |
 
 **Loading strategy [D]** — this directly affects the §5.2 time-to-Scene-00 budget:
 
@@ -1179,13 +1186,13 @@ it changes three things:
 Fluid via `clamp()` against `100dvw`. Target: the longest message (Scene 05, 99 characters) must fit
 in at most 5 lines on a 360 px-wide screen without the text block exceeding 42% of viewport height.
 
-| Element | Size | Line height | Max width | Notes |
-| --- | --- | --- | --- | --- |
-| Standard message | `clamp(1.25rem, 5.2vw, 1.75rem)` | 1.55 | `20ch`–`24ch` | centred, balanced wrapping |
-| Short message (00, 01, 06, 07) | `clamp(1.5rem, 6.4vw, 2.25rem)` | 1.45 | `18ch` | |
-| Finale part 1 | `clamp(1.375rem, 5.6vw, 1.875rem)` | 1.5 | `20ch` | |
-| **Finale part 2** | `clamp(2rem, 8.5vw, 3rem)` | 1.3 | `16ch` | weight 600, letter-spacing `0.01em`, golden glow |
-| Tap hint | `clamp(0.75rem, 3.2vw, 0.875rem)` | 1.4 | — | opacity 0.45, `letter-spacing: 0.08em` |
+| Element                        | Size                               | Line height | Max width     | Notes                                            |
+| ------------------------------ | ---------------------------------- | ----------- | ------------- | ------------------------------------------------ |
+| Standard message               | `clamp(1.25rem, 5.2vw, 1.75rem)`   | 1.55        | `20ch`–`24ch` | centred, balanced wrapping                       |
+| Short message (00, 01, 06, 07) | `clamp(1.5rem, 6.4vw, 2.25rem)`    | 1.45        | `18ch`        |                                                  |
+| Finale part 1                  | `clamp(1.375rem, 5.6vw, 1.875rem)` | 1.5         | `20ch`        |                                                  |
+| **Finale part 2**              | `clamp(2rem, 8.5vw, 3rem)`         | 1.3         | `16ch`        | weight 600, letter-spacing `0.01em`, golden glow |
+| Tap hint                       | `clamp(0.75rem, 3.2vw, 0.875rem)`  | 1.4         | —             | opacity 0.45, `letter-spacing: 0.08em`           |
 
 `text-wrap: balance` on messages **[D]** — it meaningfully improves Vietnamese line breaks; falls
 back harmlessly where unsupported.
@@ -1195,7 +1202,7 @@ back harmlessly where unsupported.
 - **Never animate per-character.** Vietnamese stacked diacritics (ồ, ể, ữ, ặ) break visually when
   each glyph is independently transformed, and a 99-character message would take far too long.
 - **Stagger by phrase or by line.** Phrases are authored in the config as explicit arrays — the
-  split is a *content* decision, not a runtime regex, so the breaks land on meaning:
+  split is a _content_ decision, not a runtime regex, so the breaks land on meaning:
   `["Cũng chẳng biết một năm vừa qua,", "cuộc sống đã dịu dàng với bạn hay chưa."]`
 - Each phrase animates `opacity`, `translateY` (≤ 14 px), and `filter: blur()` (6 px → 0). **These
   are the only three properties** — all compositor-friendly except blur, which is the one deliberate
@@ -1214,16 +1221,16 @@ back harmlessly where unsupported.
 
 ### 10.4 Layout
 
-| Requirement | Implementation |
-| --- | --- |
-| Canvas fills viewport | `position: fixed; inset: 0;` canvas; UI in a sibling fixed layer |
-| Dynamic viewport height | `height: 100dvh` with `100vh` fallback; never `vh` alone for the text block |
-| Address-bar resize | Canvas resizes via `ResizeObserver` on the container, not `window.resize` — avoids iOS Safari's mid-scroll resize storms |
-| Safe-area insets | `padding: env(safe-area-inset-*)` on the UI layer; message block bottom ≥ `calc(env(safe-area-inset-bottom) + 2rem)` |
-| Message placement | Lower third, anchored bottom. Scene configs may override vertical anchor per scene so the text never sits over the focal point (e.g. Scene 06 anchors **low** so it clears the Christmas tree; Scene 08 anchors **centre-low** over empty sky) **[D]** |
-| Readability without a box | A `radial-gradient` / `linear-gradient` scrim behind the lower third, from `rgba(8,21,37,0.55)` to transparent, plus `text-shadow: 0 1px 12px rgba(8,21,37,0.8)`. No opaque card **[R]** |
-| Contrast | Snow-white text on scrimmed midnight: ≥ 7:1. Finale cream-on-warm: verify ≥ 4.5:1 at implementation **[M]** |
-| Progress indicator | 9 small dots, or a 1 px hairline arc, at ~0.3 opacity, top-centre inside the safe area. Non-interactive **[D]** |
+| Requirement               | Implementation                                                                                                                                                                                                                                         |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Canvas fills viewport     | `position: fixed; inset: 0;` canvas; UI in a sibling fixed layer                                                                                                                                                                                       |
+| Dynamic viewport height   | `height: 100dvh` with `100vh` fallback; never `vh` alone for the text block                                                                                                                                                                            |
+| Address-bar resize        | Canvas resizes via `ResizeObserver` on the container, not `window.resize` — avoids iOS Safari's mid-scroll resize storms                                                                                                                               |
+| Safe-area insets          | `padding: env(safe-area-inset-*)` on the UI layer; message block bottom ≥ `calc(env(safe-area-inset-bottom) + 2rem)`                                                                                                                                   |
+| Message placement         | Lower third, anchored bottom. Scene configs may override vertical anchor per scene so the text never sits over the focal point (e.g. Scene 06 anchors **low** so it clears the Christmas tree; Scene 08 anchors **centre-low** over empty sky) **[D]** |
+| Readability without a box | A `radial-gradient` / `linear-gradient` scrim behind the lower third, from `rgba(8,21,37,0.55)` to transparent, plus `text-shadow: 0 1px 12px rgba(8,21,37,0.8)`. No opaque card **[R]**                                                               |
+| Contrast                  | Snow-white text on scrimmed midnight: ≥ 7:1. Finale cream-on-warm: verify ≥ 4.5:1 at implementation **[M]**                                                                                                                                            |
+| Progress indicator        | 9 small dots, or a 1 px hairline arc, at ~0.3 opacity, top-centre inside the safe area. Non-interactive **[D]**                                                                                                                                        |
 
 ### 10.5 Desktop behaviour **[D]**
 
@@ -1235,18 +1242,18 @@ direction and no responsive 3D re-framing — explicitly out of scope per the br
 
 ## 11. Audio specification
 
-| Item | Decision |
-| --- | --- |
-| Engine | Plain `HTMLAudioElement`, one instance **[D]** |
-| Track | One soft Christmas instrumental, seamless loop, 60–120 s |
-| Format | `.m4a`/AAC primary (best iOS Safari support), `.ogg` secondary **[D]** |
-| Size budget | ≤ 900 KB at 96 kbps mono **[D]** — not counted in the 2 MB *initial* budget because it is fetched after first paint |
-| Default | `muted = true`, `loop = true`, `preload = "none"` |
-| Start | `.play()` is called inside the **first tap's** event handler (the user gesture), then unmuted only if the user has opted in via the control |
-| Mute control | Bottom-right, inside safe area, ≥ 44×44 px, `stopPropagation`, `aria-label` in Vietnamese, persists choice in `sessionStorage` **[O]** |
-| Crescendo | Volume ramps 0.45 → 0.7 across Scenes 07–08 via a tween on `audio.volume` **[D]** — satisfies §12 of the brief without extra assets |
-| Failure | Every audio call wrapped; a rejected `play()` promise is swallowed and the control shows the muted state. Audio never gates a state transition **[R]** |
-| Interruption | Listen for `pause`, `stalled`, `error`; on `visibilitychange` hidden → pause, visible → resume only if the user had it unmuted |
+| Item              | Decision                                                                                                                                                                                                                                                                                                                                 |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Engine            | Plain `HTMLAudioElement`, one instance **[D]**                                                                                                                                                                                                                                                                                           |
+| Track             | One soft Christmas instrumental, seamless loop, 60–120 s                                                                                                                                                                                                                                                                                 |
+| Format            | `.m4a`/AAC primary (best iOS Safari support), `.ogg` secondary **[D]**                                                                                                                                                                                                                                                                   |
+| Size budget       | ≤ 900 KB at 96 kbps mono **[D]** — not counted in the 2 MB _initial_ budget because it is fetched after first paint                                                                                                                                                                                                                      |
+| Default           | `muted = true`, `loop = true`, `preload = "none"`                                                                                                                                                                                                                                                                                        |
+| Start             | `.play()` is called inside the **first tap's** event handler (the user gesture), then unmuted only if the user has opted in via the control                                                                                                                                                                                              |
+| Mute control      | Bottom-right, inside safe area, ≥ 44×44 px, `stopPropagation`, `aria-label` in Vietnamese, persists choice in `sessionStorage` **[O]**                                                                                                                                                                                                   |
+| Crescendo         | Volume ramps 0.45 → 0.7 across Scenes 07–08 via a tween on `audio.volume` **[D]** — satisfies §12 of the brief without extra assets                                                                                                                                                                                                      |
+| Failure           | Every audio call wrapped; a rejected `play()` promise is swallowed and the control shows the muted state. Audio never gates a state transition **[R]**                                                                                                                                                                                   |
+| Interruption      | Listen for `pause`, `stalled`, `error`; on `visibilitychange` hidden → pause, visible → resume only if the user had it unmuted                                                                                                                                                                                                           |
 | Licensing **[R]** | **Confirmed approach:** the audio system is built now and the file is supplied later by you. `public/audio/` ships empty; a missing file is a normal, fully-handled state (the mute control simply stays hidden). Licensing for public web use remains your call — no asset is assumed to exist, and nothing in the build downloads one. |
 
 **Deferred to [O]:** wind bed, bells, particle SFX, separate finale stem (would require Howler or a
@@ -1276,16 +1283,16 @@ route to the 2D fallback.
 
 Not a text dump. A deliberately designed 2D Christmas card that preserves the story structure.
 
-| Preserved | How |
-| --- | --- |
-| All 9 messages, verbatim | Same `scenes.ts` config — **one source of truth**, consumed by both renderers **[D]** |
-| Automatic Scene 00 | Same lifecycle; no WebGL wait, so it is *faster* |
-| 8 tap-triggered transitions | Same state machine, reused unchanged **[D]** |
-| Christmas atmosphere | Layered CSS: a 3-stop sky gradient per scene (interpolating the same palette), inline SVG pine-tree and cottage silhouettes in 3 parallax depths, CSS-animated snowfall (~40 `div`s, `transform` only), glowing window dots with `box-shadow`, a CSS Christmas tree with twinkling lights for Scenes 06–08 |
-| Animated message presentation | The **same** Motion overlay component, unchanged **[D]** |
-| Scene-to-scene motion | Parallax layers slide horizontally + the sky gradient cross-fades, 1.2 s — reads as travel, not as a slide change |
-| Final message emphasis | Identical two-part automatic reveal |
-| Replay | Identical |
+| Preserved                     | How                                                                                                                                                                                                                                                                                                        |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| All 9 messages, verbatim      | Same `scenes.ts` config — **one source of truth**, consumed by both renderers **[D]**                                                                                                                                                                                                                      |
+| Automatic Scene 00            | Same lifecycle; no WebGL wait, so it is _faster_                                                                                                                                                                                                                                                           |
+| 8 tap-triggered transitions   | Same state machine, reused unchanged **[D]**                                                                                                                                                                                                                                                               |
+| Christmas atmosphere          | Layered CSS: a 3-stop sky gradient per scene (interpolating the same palette), inline SVG pine-tree and cottage silhouettes in 3 parallax depths, CSS-animated snowfall (~40 `div`s, `transform` only), glowing window dots with `box-shadow`, a CSS Christmas tree with twinkling lights for Scenes 06–08 |
+| Animated message presentation | The **same** Motion overlay component, unchanged **[D]**                                                                                                                                                                                                                                                   |
+| Scene-to-scene motion         | Parallax layers slide horizontally + the sky gradient cross-fades, 1.2 s — reads as travel, not as a slide change                                                                                                                                                                                          |
+| Final message emphasis        | Identical two-part automatic reveal                                                                                                                                                                                                                                                                        |
+| Replay                        | Identical                                                                                                                                                                                                                                                                                                  |
 
 Because the state machine, scene config, and message overlay are shared, the fallback is roughly
 **one additional component tree**, not a second application. This is the main architectural reason
@@ -1295,52 +1302,52 @@ for the module boundaries in §18.
 
 On `prefers-reduced-motion: reduce`, a distinct variant — **not** a disabling of the experience:
 
-| Layer | Reduced-motion behaviour |
-| --- | --- |
-| Camera | **No travel.** Each scene snaps to its *end* pose, with a 450 ms full-screen cross-fade between poses. The composition of every scene is still seen. |
-| Camera ambient breathing | Off entirely |
-| Snowfall | Reduced to ~15% density and nearly static (very slow drift), or fully static |
-| Particles | Static, no motion |
-| Tree sway / wind | Off |
-| Sequential lantern/window illumination | Becomes an instant state change, no stagger |
-| Fireworks | Replaced with a soft static golden glow |
-| Shooting star | Omitted |
-| Text | Fade only — no `translateY`, no blur, no stagger |
-| Audio | Unaffected |
+| Layer                                  | Reduced-motion behaviour                                                                                                                             |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Camera                                 | **No travel.** Each scene snaps to its _end_ pose, with a 450 ms full-screen cross-fade between poses. The composition of every scene is still seen. |
+| Camera ambient breathing               | Off entirely                                                                                                                                         |
+| Snowfall                               | Reduced to ~15% density and nearly static (very slow drift), or fully static                                                                         |
+| Particles                              | Static, no motion                                                                                                                                    |
+| Tree sway / wind                       | Off                                                                                                                                                  |
+| Sequential lantern/window illumination | Becomes an instant state change, no stagger                                                                                                          |
+| Fireworks                              | Replaced with a soft static golden glow                                                                                                              |
+| Shooting star                          | Omitted                                                                                                                                              |
+| Text                                   | Fade only — no `translateY`, no blur, no stagger                                                                                                     |
+| Audio                                  | Unaffected                                                                                                                                           |
 
 Implemented as a `motionProfile: 'full' | 'reduced'` value threaded through the scene config
 consumers, re-evaluated live on media-query change **[D]**.
 
 ### 12.4 Other accessibility requirements **[R]**
 
-| Requirement | Implementation |
-| --- | --- |
+| Requirement                   | Implementation                                                                                                                                                                                                      |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Screen reader reads the story | The message overlay is a `<div role="region" aria-live="polite" aria-atomic="true">` containing the real message text in the DOM — **this is why messages are HTML, not 3D text [R]**. The canvas is `aria-hidden`. |
-| Advance is discoverable to AT | A visually-hidden but focusable `<button>` with `aria-label="Tiếp tục"` that dispatches `ADVANCE`; the full-screen tap layer is `aria-hidden`. |
-| Touch targets | Mute and replay ≥ 44×44 px with ≥ 8 px separation. |
-| Contrast | §10.4. |
-| Keyboard | §5.4. |
-| Semantic controls | Real `<button>` elements for mute and replay, with Vietnamese `aria-label`s and visible focus rings. |
-| No motion trap | The experience never moves on its own after a scene settles, so there is no unavoidable animation. |
-| Failure recovery | §5.3 / §12.1 — three independent routes to the fallback. |
+| Advance is discoverable to AT | A visually-hidden but focusable `<button>` with `aria-label="Tiếp tục"` that dispatches `ADVANCE`; the full-screen tap layer is `aria-hidden`.                                                                      |
+| Touch targets                 | Mute and replay ≥ 44×44 px with ≥ 8 px separation.                                                                                                                                                                  |
+| Contrast                      | §10.4.                                                                                                                                                                                                              |
+| Keyboard                      | §5.4.                                                                                                                                                                                                               |
+| Semantic controls             | Real `<button>` elements for mute and replay, with Vietnamese `aria-label`s and visible focus rings.                                                                                                                |
+| No motion trap                | The experience never moves on its own after a scene settles, so there is no unavoidable animation.                                                                                                                  |
+| Failure recovery              | §5.3 / §12.1 — three independent routes to the fallback.                                                                                                                                                            |
 
 **Non-goal [A]:** full WCAG 2.2 AA conformance for a 3D artistic experience is not claimed. The
-commitment is the one the brief states: *no user is prevented from reading the card.*
+commitment is the one the brief states: _no user is prevented from reading the card._
 
 ---
 
 ## 13. Browser compatibility
 
-| Browser | Support level | Notes |
-| --- | --- | --- |
-| iOS Safari 16.4+ | **Full, primary target** | 16.4 is the baseline for reliable `dvh` and `Intl` behaviour **[A]** |
-| iOS Safari 15.x–16.3 | Full 3D, degraded units | `100vh` fallback; verify safe-area handling on iPhone 11/SE **[M]** |
-| Android Chrome 110+ | **Full, primary target** | |
-| Samsung Internet 21+ | Full, untested | **[M]** |
-| Firefox Android | Full, untested | **[M]** |
-| Desktop Chrome/Edge/Safari/Firefox (last 2) | Centred portrait frame | For testing and incidental desktop visitors |
+| Browser                                     | Support level                          | Notes                                                                                                                                                                                       |
+| ------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| iOS Safari 16.4+                            | **Full, primary target**               | 16.4 is the baseline for reliable `dvh` and `Intl` behaviour **[A]**                                                                                                                        |
+| iOS Safari 15.x–16.3                        | Full 3D, degraded units                | `100vh` fallback; verify safe-area handling on iPhone 11/SE **[M]**                                                                                                                         |
+| Android Chrome 110+                         | **Full, primary target**               |                                                                                                                                                                                             |
+| Samsung Internet 21+                        | Full, untested                         | **[M]**                                                                                                                                                                                     |
+| Firefox Android                             | Full, untested                         | **[M]**                                                                                                                                                                                     |
+| Desktop Chrome/Edge/Safari/Firefox (last 2) | Centred portrait frame                 | For testing and incidental desktop visitors                                                                                                                                                 |
 | In-app webviews (Facebook, Zalo, Instagram) | **Explicit risk — must be tested [M]** | QR codes are frequently opened from inside messaging apps. These webviews have inconsistent WebGL support and aggressive memory limits. The 2D fallback exists substantially for this case. |
-| IE / pre-WebGL | 2D fallback | |
+| IE / pre-WebGL                              | 2D fallback                            |                                                                                                                                                                                             |
 
 **Known platform constraints to design around:**
 
@@ -1357,38 +1364,37 @@ commitment is the one the brief states: *no user is prevented from reading the c
 
 ### 14.1 Mandatory — from the brief §18 **[R]**
 
-| # | Criterion | How it is verified |
-| --- | --- | --- |
-| A1 | The website opens directly into the experience | Manual: no button, modal, or gate between URL and world |
-| A2 | Scene 00 appears automatically with zero interaction | Manual on a cold cache, airplane-mode-off 4G |
-| A3 | `Chào bạn,` displays automatically | Manual + unit test on the scene config |
-| A4 | The first tap advances to Scene 01 | E2E test |
-| A5 | Exactly 8 valid story-advancing taps reach Scene 08 | E2E test asserting `sceneIndex` after each tap |
-| A6 | All 9 Vietnamese messages preserved exactly | **Automated snapshot test comparing `scenes.ts` strings against a frozen fixture, byte for byte, including diacritics and the `...`** |
-| A7 | Every scene has meaningful camera or environmental animation | Review against the §7 table; no scene may have a null camera delta |
-| A8 | Messages have synchronised entrance and exit animations | E2E: assert the outgoing message is removed before the incoming one mounts |
-| A9 | Rapid tapping cannot skip scenes | **Automated: dispatch 20 `ADVANCE` events in 200 ms, assert `sceneIndex` advanced by exactly 1** |
-| A10 | The user controls progression | No timer anywhere dispatches `ADVANCE`; enforced by a lint rule / code review |
-| A11 | Ambient animation continues between interactions | Manual + frame-delta assertion while `IDLE` |
-| A12 | The finale reveals automatically in two parts inside Scene 08 | E2E with fake timers |
-| A13 | The experience never auto-restarts | No transition from `COMPLETED` except `REPLAY` |
-| A14 | Replay works correctly | E2E: replay, then re-run A5; assert camera pose and env state match a fresh load |
-| A15 | Usable on iOS Safari and Android Chrome | Manual on real devices — **required, not optional** |
-| A16 | Reduced-motion preference respected | Manual with the OS setting on + automated check that the reduced profile is selected |
-| A17 | Audio is optional and non-blocking | E2E with audio fetch blocked; assert all 9 scenes still reachable |
-| A18 | Devices without reliable WebGL still get the complete story | E2E with WebGL stubbed to fail; assert all 9 messages reachable in the fallback |
-| A19 | Deployable with no backend | `npm run build` produces a static `dist/` that works from a plain file server |
+| #   | Criterion                                                     | How it is verified                                                                                                                    |
+| --- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| A1  | The website opens directly into the experience                | Manual: no button, modal, or gate between URL and world                                                                               |
+| A2  | Scene 00 appears automatically with zero interaction          | Manual on a cold cache, airplane-mode-off 4G                                                                                          |
+| A3  | `Chào bạn,` displays automatically                            | Manual + unit test on the scene config                                                                                                |
+| A4  | The first tap advances to Scene 01                            | E2E test                                                                                                                              |
+| A5  | Exactly 8 valid story-advancing taps reach Scene 08           | E2E test asserting `sceneIndex` after each tap                                                                                        |
+| A6  | All 9 Vietnamese messages preserved exactly                   | **Automated snapshot test comparing `scenes.ts` strings against a frozen fixture, byte for byte, including diacritics and the `...`** |
+| A7  | Every scene has meaningful camera or environmental animation  | Review against the §7 table; no scene may have a null camera delta                                                                    |
+| A8  | Messages have synchronised entrance and exit animations       | E2E: assert the outgoing message is removed before the incoming one mounts                                                            |
+| A9  | Rapid tapping cannot skip scenes                              | **Automated: dispatch 20 `ADVANCE` events in 200 ms, assert `sceneIndex` advanced by exactly 1**                                      |
+| A10 | The user controls progression                                 | No timer anywhere dispatches `ADVANCE`; enforced by a lint rule / code review                                                         |
+| A11 | Ambient animation continues between interactions              | Manual + frame-delta assertion while `IDLE`                                                                                           |
+| A12 | The finale reveals automatically in two parts inside Scene 08 | E2E with fake timers                                                                                                                  |
+| A13 | The experience never auto-restarts                            | No transition from `COMPLETED` except `REPLAY`                                                                                        |
+| A14 | Replay works correctly                                        | E2E: replay, then re-run A5; assert camera pose and env state match a fresh load                                                      |
+| A15 | Usable on iOS Safari and Android Chrome                       | Manual on real devices — **required, not optional**                                                                                   |
+| A16 | Reduced-motion preference respected                           | Manual with the OS setting on + automated check that the reduced profile is selected                                                  |
+| A17 | Audio is optional and non-blocking                            | E2E with audio fetch blocked; assert all 9 scenes still reachable                                                                     |
+| A18 | Devices without reliable WebGL still get the complete story   | E2E with WebGL stubbed to fail; assert all 9 messages reachable in the fallback                                                       |
+| A19 | Deployable with no backend                                    | `npm run build` produces a static `dist/` that works from a plain file server                                                         |
 
 ### 14.2 Additional engineering criteria **[D]**
 
-| # | Criterion |
-| --- | --- |
-| B1 | No React re-render occurs on a per-frame basis — verified with React DevTools profiler during a full playthrough |
-| B2 | Only `CameraDirector` writes to `camera.position`, `camera.quaternion`, and `camera.fov` — enforced structurally (§21) |
-| B3 | Unmounting the experience leaves zero live `requestAnimationFrame` loops, timers, or event listeners, and disposes all geometries/materials/textures (verified via `renderer.info`) |
-| B4 | `npm run build` emits no TypeScript errors with `strict: true` |
-| B5 | Initial compressed transfer for first meaningful frame is measured and reported; if it exceeds 2 MB the overage is explicitly justified **[M]** |
-| B6 | A performance trace from a real mid-range Android is captured and attached to the Phase 0 and Phase 8 reports **[M]** |
+| #   | Criterion                                                                                                                                                                           |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| B1  | No React re-render occurs on a per-frame basis — verified with React DevTools profiler during a full playthrough                                                                    |
+| B2  | Only `CameraDirector` writes to `camera.position`, `camera.quaternion`, and `camera.fov` — enforced structurally (§21)                                                              |
+| B3  | Unmounting the experience leaves zero live `requestAnimationFrame` loops, timers, or event listeners, and disposes all geometries/materials/textures (verified via `renderer.info`) |
+| B4  | `npm run build` emits no TypeScript errors with `strict: true`                                                                                                                      |
+| B5  | Initial compressed transfer for first meaningful frame is measured and reported; if it exceeds 2 MB the overage is explicitly justified **[M]**                                     |
+| B6  | A performance trace from a real mid-range Android is captured and attached to the Phase 0 and Phase 8 reports **[M]**                                                               |
 
 ---
-

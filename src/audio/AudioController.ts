@@ -18,8 +18,18 @@ export class AudioController {
   private el: HTMLAudioElement | null = null;
   private rampHandle: number | null = null;
   private listeners: Array<{ type: string; fn: EventListener }> = [];
-  /** Intent, applied to the element whenever it exists. Starts muted to match the element. */
+  /* Intent, applied to the element whenever it exists.
+   *
+   * Both of these exist for the same reason: every public method can be called
+   * before there is an element to call it on. `rampTo` used to simply return
+   * when `el` was null and forget the request, so the very first volume cue —
+   * dispatched at mount, before anything had created an element — was dropped
+   * on the floor and never re-applied. Mute had already been fixed this way;
+   * volume had not, and it is the one that decides whether anything is
+   * audible. */
   private intendedMuted = true;
+  private intendedVolume = 0;
+  private intendedFade = 0;
   /** Set permanently by an `error` event (missing file, decode failure). */
   private failed = false;
   /** True once a gesture has asked for playback. Page visibility resumes only
@@ -105,6 +115,7 @@ export class AudioController {
         if (typeof Audio === 'undefined') return;
         this.el = this.createElement();
       }
+      this.applyIntent(this.el);
       this.el.preload = 'auto';
       this.el.load();
     } catch {
@@ -155,6 +166,7 @@ export class AudioController {
         this.el = el;
       }
 
+      this.applyIntent(el);
       this.wantPlaying = true;
       if (!this.pageVisible) return;
 
@@ -181,14 +193,19 @@ export class AudioController {
   /** Tween the volume toward a target over `seconds`. */
   rampTo(volume: number, seconds: number): void {
     try {
+      // Recorded before the element check, so a cue that arrives early is
+      // honoured as soon as an element exists rather than lost.
+      this.intendedVolume = clamp01(volume);
+      this.intendedFade = Number.isFinite(seconds) ? Math.max(0, seconds) : 0;
+
       const el = this.el;
       if (el === null || this.disposed || this.failed) return;
 
       // Only one ramp at a time. A new one replaces any in-flight ramp.
       this.cancelRamp();
 
-      const target = clamp01(volume);
-      const durationMs = Number.isFinite(seconds) ? Math.max(0, seconds) * 1000 : 0;
+      const target = this.intendedVolume;
+      const durationMs = this.intendedFade * 1000;
       if (!(durationMs > 0) || typeof requestAnimationFrame !== 'function') {
         this.writeVolume(el, target);
         return;
@@ -221,6 +238,40 @@ export class AudioController {
     }
   }
 
+  /**
+   * Everything that decides whether a sound is coming out, in one object.
+   *
+   * Audio failures are quiet by design here — every call is wrapped, every
+   * rejection swallowed, because nothing about the story may depend on sound.
+   * That is correct and it also makes a silent track impossible to diagnose
+   * from the outside, which has already cost two rounds of guessing. This is
+   * the window into it; `Experience` exposes it as `window.__audio()` in
+   * development only.
+   */
+  describe(): Record<string, unknown> {
+    const el = this.el;
+    return {
+      hasElement: el !== null,
+      failed: this.failed,
+      disposed: this.disposed,
+      wantPlaying: this.wantPlaying,
+      pageVisible: this.pageVisible,
+      intendedMuted: this.intendedMuted,
+      intendedVolume: this.intendedVolume,
+      src: el?.currentSrc || this.src,
+      // 0 NOTHING, 1 METADATA, 2 CURRENT, 3 FUTURE, 4 ENOUGH
+      readyState: el?.readyState,
+      // 0 EMPTY, 1 IDLE, 2 LOADING, 3 NO_SOURCE
+      networkState: el?.networkState,
+      paused: el?.paused,
+      muted: el?.muted,
+      volume: el?.volume,
+      currentTime: el?.currentTime,
+      duration: el?.duration,
+      error: el?.error ? { code: el.error.code, message: el.error.message } : null,
+    };
+  }
+
   dispose(): void {
     try {
       this.disposed = true;
@@ -242,6 +293,23 @@ export class AudioController {
       el.load();
     } catch {
       // Ignore: teardown must never throw.
+    }
+  }
+
+  /**
+   * Brings a freshly created element up to the intent recorded so far.
+   *
+   * Without this, an element born `muted` with `volume = 0` keeps those values
+   * until something happens to set them again — and for volume nothing ever
+   * did, because the only writer was a React effect keyed on the scene, which
+   * had already fired while `el` was still null.
+   */
+  private applyIntent(el: HTMLAudioElement): void {
+    el.muted = this.intendedMuted;
+    if (this.intendedVolume > 0) {
+      // Jump straight to the intended level rather than fading: the fade
+      // belongs to the cue that set it, and that cue's time has already passed.
+      this.writeVolume(el, this.intendedVolume);
     }
   }
 

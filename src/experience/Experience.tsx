@@ -53,9 +53,31 @@ export function Experience(): ReactElement {
     if (!unlockedRef.current) {
       unlockedRef.current = true;
       audio.unlock();
+      /* Start the track on the tap, not when the camera arrives.
+       *
+       * The per-scene cue is applied by an effect keyed on sceneIndex, and
+       * sceneIndex does not change until the transition completes — so the
+       * music was waiting out the whole three-second camera move before its
+       * first cue with a non-zero volume even fired, and then fading in over
+       * another 2.5 s on top. Scene 01's config comment says "track starts
+       * here, post-gesture", and the gesture is this tap. */
+      const next = SCENES[1];
+      if (next) audio.rampTo(next.audio.targetVolume, next.audio.fade);
     }
     dispatch({ type: 'ADVANCE' });
   }, [audio, dispatch]);
+
+  /* Development-only window into the audio element. Every audio call here is
+   * deliberately wrapped and every rejection swallowed, so a silent track
+   * leaves no trace anywhere; this is how to see why. */
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const w = window as typeof window & { __audio?: () => unknown };
+    w.__audio = () => audio.describe();
+    return () => {
+      delete w.__audio;
+    };
+  }, [audio]);
 
   const audioAvailable = useAudioAvailable(audio);
   useEffect(() => {
