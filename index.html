@@ -16,13 +16,19 @@
       line is deliberately not used anywhere out here: it is the whole point of
       the piece and it should not arrive in a message preview before the person
       has walked there.
+
+      %OG_BASE% is substituted at build time (see vite.config.ts). It has to be
+      an absolute origin: Facebook's and Zalo's crawlers both ignore a relative
+      og:image, so a root-relative path here would have shipped a preview with
+      no picture — and this link gets forwarded far more than it gets typed.
     -->
     <meta property="og:type" content="website">
+    <meta property="og:url" content="%OG_BASE%/">
     <meta property="og:locale" content="vi_VN">
     <meta property="og:site_name" content="Một chuyến đi nhỏ đến hạnh phúc">
     <meta property="og:title" content="Chào bạn,">
     <meta property="og:description" content="Một lá thiệp Giáng sinh nhỏ, dành cho bạn. Chạm để đi tiếp.">
-    <meta property="og:image" content="/og/og-image.jpg">
+    <meta property="og:image" content="%OG_BASE%/og/og-image.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Rừng thông phủ tuyết trong đêm, phía xa là ánh đèn ấm của một ngôi làng.">
@@ -30,7 +36,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Chào bạn,">
     <meta name="twitter:description" content="Một lá thiệp Giáng sinh nhỏ, dành cho bạn. Chạm để đi tiếp.">
-    <meta name="twitter:image" content="/og/og-image.jpg">
+    <meta name="twitter:image" content="%OG_BASE%/og/og-image.jpg">
 
     <link rel="icon" href="/og/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/og/apple-touch-icon.png">
