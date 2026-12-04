@@ -1604,6 +1604,48 @@ cheap → reconsider the tier-gated bloom **[O]**.
 > **Gate:** Phase 1 does not start until 0.7 produces real numbers. Everything downstream is sized
 > by them.
 
+### Phase 0 results — measured 2026-12-05
+
+**Device: iPhone 14 Pro (A16), iOS Safari.** Prototype at 860 trees / 1400 snowflakes unless noted.
+Readings are median FPS / 1%-low FPS.
+
+| Reading | Result |
+| --- | --- |
+| 1. Forest travel, DPR 2, AA off | **59 / 59** |
+| 2. **Aerial finale frame** | **59 / 50-56** |
+| 3. DPR 1 / 1.5 / 2 | 59/59 · 59/56 · 59/56 |
+| 4. Antialias on, DPR 2 | 59 / 56 |
+| 5. Snow 600 / 1400 / 2500 | 59/59 · 59/56 · 59/56 |
+| 6. Trees 400 / 860 / 1400 | 59/56 · 59/56 · 59/56 |
+| 8. Does sprite glow read as emission? | **Yes** |
+| 9. Visible jank | Only at the prototype's path turnaround |
+
+**Interpretation — read this before trusting the numbers.**
+
+The A16 is **vsync-bound here, not GPU-bound**. DPR 1 and DPR 2 give the same median; antialias is
+free; 600 and 2500 snowflakes are indistinguishable; 400 and 1400 trees are indistinguishable. When
+every load lever moves the number by nothing, the device is idle, not saturated. So this run proves
+**substantial headroom on high-end iOS** and proves nothing whatsoever about the low-tier floor.
+
+| Conclusion | Status |
+| --- | --- |
+| **D8 confirmed — ship no bloom.** Sprite-based glow (`toneMapped:false` core + additive halo + hand-painted bounce) reads as real emission on a retina phone. This is the cheapest major win in the design. | **Settled** |
+| **The §8.12 aerial LOD preset is mandatory, not optional.** Even on an idle A16 the finale frame is the only reading whose 1%-low drops (59 → 50-56). It is the heaviest frame in the app and it is the closing shot. | **Settled** |
+| DPR, antialias, and particle-count tier values | **Still unmeasured** — needs the Android run |
+| Whether the far forest needs billboard cards at Low | **Still unmeasured** |
+| Phase 0 acceptance gate (≥50 FPS median on a real mid-range Android) | **NOT YET MET** |
+
+**Standing caveat for Phases 1-7.** Work proceeds on the §8/§9 budget as authored. If the Android
+run later falls short, the remedies are density and tier values — snowflake and mote counts, the
+far-forest billboard swap, DPR clamping — none of which touch the architecture. The exposure is
+polish effort, not a rewrite. Every number in §9.2 that is still a guess remains marked **[M]**.
+
+The prototype's turnaround jank (reading 9) was a defect in the prototype's own camera code, not a
+performance symptom: the ping-pong negated the curve tangent in a single frame, flipping the view
+180° instantly. Fixed with a cosine ping-pong (zero velocity at the turnaround) plus a
+frame-rate-independent damped look direction. The real experience never reverses along its path, so
+this code does not survive into Phase 4.
+
 ### Phase 1 — Foundation and architecture
 
 **Objective:** the skeleton, the data model, and the import boundaries — no visuals yet.

@@ -29,6 +29,9 @@ const AERIAL_POS = new THREE.Vector3(46, 78, 26);
 const AERIAL_LOOK = new THREE.Vector3(-2, 3, -118);
 const reusableLook = new THREE.Vector3();
 const reusableTangent = new THREE.Vector3();
+// Persistent, smoothed look direction. Without this the ping-pong turnaround
+// negates the tangent in a single frame, flipping the view 180 deg instantly.
+const smoothedDir = new THREE.Vector3(0, 0, -1);
 
 export function StressScene({ treeCount, snowCount, lanternCount, aerial }: StressSceneProps) {
   const camera = useThree((s) => s.camera);
@@ -53,20 +56,28 @@ export function StressScene({ treeCount, snowCount, lanternCount, aerial }: Stre
     }
 
     elapsed.current += delta;
-    // One 16 s cycle: 0 -> 1 over the first 8 s, then 1 -> 0 over the next 8 s.
     const phase = (elapsed.current / TOUR_SECONDS) % 1;
     const forward = phase < 0.5;
-    const t = forward ? phase * 2 : (1 - phase) * 2;
+
+    // Cosine ping-pong, not a linear triangle wave: velocity reaches zero at
+    // both ends, so the camera decelerates into the turnaround instead of
+    // reversing at full speed.
+    const t = 0.5 - 0.5 * Math.cos(phase * Math.PI * 2);
 
     curve.getPointAt(t, camera.position);
 
-    // Look along the tangent rather than at a sampled point further along the
-    // curve. A sampled look-ahead clamps to the same point as the camera at
-    // t = 0 and t = 1, which makes lookAt() degenerate and snaps the camera.
-    // The tangent is always unit length, so this can never degenerate.
+    // Look along the curve tangent. A sampled look-ahead point clamps onto the
+    // camera position itself at t = 0 and t = 1, which makes lookAt()
+    // degenerate; a unit tangent never can.
     curve.getTangentAt(t, reusableTangent);
     if (!forward) reusableTangent.negate();
-    reusableLook.copy(camera.position).add(reusableTangent);
+
+    // Damp the direction toward the tangent rather than assigning it. The
+    // tangent still flips sign in one frame at the turnaround; smoothing turns
+    // that discontinuity into a readable ~1 s arc. Frame-rate independent.
+    smoothedDir.lerp(reusableTangent, 1 - Math.exp(-delta * 3.5)).normalize();
+
+    reusableLook.copy(camera.position).add(smoothedDir);
     camera.up.set(0, 1, 0);
     camera.lookAt(reusableLook);
   });

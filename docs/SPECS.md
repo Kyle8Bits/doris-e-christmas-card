@@ -346,7 +346,7 @@ logged in development.
 
 | From | Event | To | Guard |
 | --- | --- | --- | --- |
-| `LOADING` | `ASSETS_READY` | `INTRO` | critical (L2) build complete |
+| `LOADING` | `ASSETS_READY` | `INTRO` | critical (L2) build complete **and `sceneIndex === 0`** (the cold-load case) |
 | `LOADING` | `FATAL` | `FALLBACK` | — |
 | `LOADING` | `TIMEOUT` | `FALLBACK` | elapsed > 8 s |
 | `INTRO` | `TIMELINE_DONE` | `IDLE` | — |
@@ -361,7 +361,8 @@ logged in development.
 | `COMPLETED` | `ADVANCE` | *(ignored)* | only the replay control responds |
 | `COMPLETED` | `REPLAY` | `INTRO` | full reset performed first |
 | any of `INTRO/IDLE/TRANSITIONING/FINALE/COMPLETED` | `WEBGL_LOST` | `RECOVERING` | — |
-| `RECOVERING` | `RESTORED` | `LOADING` | — |
+| `RECOVERING` | `RESTORED` | `LOADING` | `sceneIndex` preserved |
+| `LOADING` | `ASSETS_READY` | `IDLE` | **when `sceneIndex > 0`** — a mid-story WebGL recovery resumes at that scene instead of replaying the entrance. Without this rule the machine wedges permanently: `INTRO` only exits on `TIMELINE_DONE{sceneIndex: 0}`, which a restored scene 4 never emits. Matches §23.1: recovery re-seats, it does not restart. |
 | `RECOVERING` | `FATAL` | `FALLBACK` | — |
 
 > **Design note on the rapid-tap guard.** The guard is the state itself, not a debounce timer. While
