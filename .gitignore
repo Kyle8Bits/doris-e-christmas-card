@@ -53,3 +53,4 @@ dist-qr/
 
 # typescript incremental build info
 *.tsbuildinfo
+.vercel
