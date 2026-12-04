@@ -31,7 +31,6 @@ import {
 } from '../ui';
 import { AudioController } from '../audio/AudioController';
 import { useAudioAvailable } from '../audio/useAudioAvailable';
-import { AudioDebug } from '../audio/AudioDebug';
 import type { TextPart } from '../config/types';
 
 /** The earliest volume the track is authored to be heard at.
@@ -233,8 +232,6 @@ export function Experience(): ReactElement {
       </Canvas>
 
       <LoadingVeil visible={state.status === 'LOADING'} />
-      {/* Development only; stripped from production builds. */}
-      <AudioDebug audio={audio} />
 
       {showMessage
         ? isFinale
