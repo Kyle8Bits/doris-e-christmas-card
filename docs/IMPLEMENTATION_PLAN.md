@@ -35,56 +35,77 @@ Kept here rather than in a chat log so it survives. Update it as phases land.
 | Integration | Capability-gated router, error boundary to 2D, lighting controller, procedural sky, camera-following snow. |
 | 3b — village half | Bridge, frozen river, hills, mountain ring, 22 cottages with 79 lit windows, chimney smoke, snowmen, presents, village dressing, the 14 m Christmas tree with garland and star, 804 contact-shadow decals. Structural assertions in `geometry.test.ts`. |
 | 6 — environment layer | `channels.ts` (the mutable channels the world reads), `events.ts` (the frame-driven scheduler), `EnvironmentOrchestrator`, plus golden motes, the shooting star and the fireworks. Every authored `EnvEvent` type now reaches a handler. |
+| 7 — completion gate | `TransitionGate`: the single place that decides a transition is over, so the four `cameraTimelineAndEvents` scenes wait for their beat instead of settling on the camera alone. Event timings retuned against the real zone sizes. **Audio file still outstanding.** |
+| 8b — tiers and robustness | `FrameMonitor` (median, not mean), `QualityManager` (downgrade-only ratchet, never mid-transition), WebGL context-loss recovery, bundle budget gate, architectural boundary checker, CI workflow. |
 
-Measured: **400 KB gzipped** initial transfer against a 600 KB gate, plus 70 KB
-of fonts of which only the 21 KB Lora 400 is on the critical path. 140 tests
-passing, typecheck clean, `npm run build` clean.
+Measured: **412 KB** for everything that must arrive before Scene 00 — the
+HTML, the 388 KB gzipped entry chunk (304 KB Brotli, which is what a phone
+actually downloads), the stylesheet, and the one preloaded font face — against
+a 900 KB gate, with 487 KB of headroom. 166 tests passing.
+
+`npm run verify` runs the whole gate: typecheck, architectural boundaries, the
+test suite, the build, and the bundle budget. The same five steps run in CI on
+every push and pull request.
 
 ### Gaps outside any phase label
 
 1. ~~Fonts~~ — **done.** Lora 400/600 and Be Vietnam Pro 400, self-hosted and
-   subset to Latin + Vietnamese (70 KB total, 21 KB on the critical path). The
-   subset is verified against the nine canonical messages by
-   `scripts/subset_fonts.py`, so a dropped diacritic cannot ship silently. A
-   metric-matched `Lora Fallback` face computed from the real Lora and Georgia
-   tables stops `font-display: swap` reflowing the text, and the reveal waits on
+   subset to Latin + Vietnamese (70 KB total, 21 KB on the critical path).
+   `scripts/subset_fonts.py` verifies the subset against the nine canonical
+   messages, so a dropped diacritic cannot ship silently. A metric-matched
+   `Lora Fallback` face computed from the real Lora and Georgia tables stops
+   `font-display: swap` reflowing the text, and the reveal waits on
    `document.fonts.ready` behind a 1.2 s cap.
 2. ~~Keyboard and accessible advance~~ — **done.** Space/Enter/ArrowRight
    advance, `R` replays, on both renderers; a visually hidden but focusable
    `<button aria-label="Tiếp tục">` gives assistive technology the control the
    `aria-hidden` tap layer cannot. The 2D fallback also gained the soundtrack
    and its mute button, which it was missing.
-3. `src/lib/useCanvasResize.ts` is written but unreferenced.
-4. `src/prototype/` is retained as the measurement harness but is no longer
+3. ~~Lint and CI were never installed~~ — **partly done, and the gap was worse
+   than "not configured".** `package.json` had a `lint` script but no ESLint in
+   `devDependencies`, so it did not fail cleanly, it errored with "eslint is not
+   recognized" — and every claim in §21.5 and §17 about these invariants being
+   "enforced structurally, not by convention" was therefore false.
+
+   ESLint still cannot run here: typescript-eslint refuses to load against
+   TypeScript 7.0 (`typescript-eslint#10940`), and without a TS parser ESLint
+   cannot read a single file in the project. The choice was to downgrade a
+   compiler that builds cleanly in order to satisfy a linter, or to check the
+   invariants directly. `scripts/check-boundaries.mjs` does the latter: the
+   import boundaries, single ownership of the camera (criterion B2), the drei
+   camera-control ban, the runtime material-flag mutation ban, and `any`. It is
+   dependency-free, it runs in CI, and it was verified by planting one of each
+   violation and confirming all eight were caught. Switch back to
+   typescript-eslint when it supports TS 7, and keep these rules — a
+   general-purpose config will not give you them.
+4. `src/lib/useCanvasResize.ts` is written but unreferenced.
+5. `src/prototype/` is retained as the measurement harness but is no longer
    reachable from the app, so it will rot unless given a dev-only route.
-5. **`SceneConfig.completion` and `advanceLockout` have no consumer.** Both are
-   authored and neither is read. The visible consequence is small but real: a
-   scene whose condition is `cameraTimelineAndEvents` settles to `IDLE` when the
-   camera timeline finishes, not when its events do, so a user who taps the
-   instant the camera stops can cut off the end of a beat — about 1.8 s of it in
-   scene 04, where the shooting star is still crossing and the tree lights are
-   still coming up. Wiring it properly means moving ownership of the
-   `TIMELINE_DONE` emission to one place that knows about both layers, which is
-   a **Phase 7** task ("finale choreography … timed together"). It was
-   deliberately not bolted on with a `setTimeout`, because the plan forbids
-   timers as choreography and a timer here would be exactly that.
 6. **The scene 08 aerial LOD preset is recorded but not applied.** `events.ts`
-   sets `schedule.lodPreset = 'aerial'`; nothing consumes it yet. That is the
-   §8.12 risk-2 mitigation for the heaviest frame in the app, and it belongs to
-   Phase 8b.
+   sets `schedule.lodPreset = 'aerial'` and nothing consumes it. This is
+   deliberate rather than forgotten: §8.12 calls it mandatory, but the only
+   evidence for it is that the aerial frame was the one iPhone reading whose 1%
+   low dropped, and the preset changes how the finale — the emotional payoff —
+   looks. Building a speculative visual change to the last shot against no
+   measurement is the wrong order. It wants an Android trace first.
+7. `SceneConfig.advanceLockout` still has no consumer. It is authored ≤ the
+   camera duration on every scene, so it would add nothing beyond the gate and
+   the state machine's structural guard; it is kept in the config as the
+   belt-and-braces value the plan describes.
 
 ### Remaining phases
 
-- **7 — audio and finale.** The player is wired on both renderers and a missing
-  file is a fully handled state; the licensed track is supplied by the project
-  owner at `public/audio/ambient.m4a` (see `public/audio/README.md`). Also:
-  finale choreography timed as one piece, which is where gap 5 above gets
-  fixed, and replay-reset verification on a device.
-- **8b — tiers and robustness.** `QualityManager` with adaptive downgrade, the
-  aerial LOD preset from gap 6, WebGL context-loss recovery, visibility
-  pause/resume, disposal and leak verification, bundle-size gate in CI.
+- **7 (rest) — the audio file.** The player is wired on both renderers, a
+  missing file is a fully handled state, and the volume ramp across scenes 07-08
+  is in place. What is outstanding is the licensed track itself, at
+  `public/audio/ambient.m4a`; `public/audio/README.md` states the format, length,
+  loop and licensing requirements.
+- **8b (rest) — the aerial LOD preset** (gap 6), and leak verification. The
+  disposal paths are written but `renderer.info` returning to baseline across
+  twenty mount/unmount cycles needs a real WebGL context, so it is a device
+  check rather than a unit test.
 - **9 — devices and deployment.** Real Android and in-app webview passes,
-  accessibility pass, OG tags, deploy, then generate the QR against the
+  accessibility read-through, OG tags, deploy, then generate the QR against the
   production domain and physically scan the print.
 
 ### Open on the art direction
@@ -92,7 +113,16 @@ passing, typecheck clean, `npm run build` clean.
 - The three derived fog tones (`fogCool`, `fogMid`, `fogWarm`) are invented, not
   from the brief. They need approval on a real device — §8.11.
 - Every §9.2 tier value is still `[M]`. The Phase 0 gate is open until a
-  mid-range Android has been measured.
+  mid-range Android has been measured. In a development build,
+  `window.__frames()` now returns `{ tier, medianFps, worstFps, medianMs, dpr }`
+  from the live `FrameMonitor`, so that measurement can be read straight off the
+  console on the device instead of being inferred from a trace.
+- The scene 04 and scene 05 window staggers were retuned from the authored
+  values once the real zone sizes were known (41 street / 26 square / 12
+  background windows, not the ~70 evenly spread the config assumed). They are
+  now timed to land just behind their camera moves, and
+  `events.test.ts` fails if a future change pushes a held scene past
+  `MAX_EVENT_HOLD`.
 
 ### Timing note
 

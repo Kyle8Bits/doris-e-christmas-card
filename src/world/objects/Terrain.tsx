@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { C } from '../../config/palette';
 import { PATH_WIDTH, terrainHeight } from '../../config/world';
 import type { QualityTier } from '../../config/types';
+import { QUALITY } from '../../config/quality';
 import { getMaterial } from '../materials/registry';
 import { PINE_COUNT, distanceToPath, pinePlacements } from '../placement';
 import type { Placement } from '../placement';
@@ -221,7 +222,20 @@ function buildTerrain(quality: QualityTier): { near: THREE.BufferGeometry; apron
 }
 
 export function Terrain({ quality }: { quality: QualityTier }): ReactElement {
-  const { near, apron } = useMemo(() => buildTerrain(quality), [quality]);
+  /* Keyed on the far-band scale rather than on the tier itself.
+   *
+   * The terrain's vertex colours bake tree occlusion, so they depend on the
+   * tier only through `treeFarBandScale`, which is 1 at both high and balanced.
+   * Keying the memo on `quality` meant an adaptive downgrade from high to
+   * balanced regenerated 9,600 displaced vertices and re-ran the occlusion
+   * pass for an identical result - a few hundred milliseconds of blocking JS
+   * at the exact moment the device had just told us it was struggling. */
+  const occlusionKey = QUALITY[quality].treeFarBandScale;
+  const { near, apron } = useMemo(
+    () => buildTerrain(quality),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [occlusionKey],
+  );
 
   useEffect(() => {
     return () => {

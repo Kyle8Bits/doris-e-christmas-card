@@ -6,6 +6,8 @@ import { World } from './World';
 import { Lighting } from './Lighting';
 import { Sky } from './Sky';
 import { Snow } from './Snow';
+import { RendererHealth } from './RendererHealth';
+import { QualityManager } from '../perf/QualityManager';
 import { EnvironmentOrchestrator } from '../environment/EnvironmentOrchestrator';
 import { createChannels } from '../environment/channels';
 import { lanternPlacements, windowSlots } from '../world/placement';
@@ -139,6 +141,11 @@ export function Experience(): ReactElement {
             profile={state.motionProfile}
           />
           <Snow tier={state.tier} profile={state.motionProfile} state={channels.snow} />
+          {/* Neither renders anything. Both must live inside the Canvas: one
+              needs the renderer's own canvas element to hear a lost context,
+              the other needs the frame loop it is measuring. */}
+          <RendererHealth />
+          <QualityManager />
         </Suspense>
       </Canvas>
 

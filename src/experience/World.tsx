@@ -73,10 +73,19 @@ export function World({ channels }: { channels: EnvChannels }): ReactElement {
    * full journey ready is accurate. Phase 8b replaces this with per-zone
    * reporting from a frame-budgeted builder, at which point this becomes a
    * genuine gate rather than a statement of fact. */
+  const status = state.status;
   useEffect(() => {
+    // Keyed on status, not just on mount. A recovered WebGL context sends the
+    // machine back through LOADING, and this component is not remounted by
+    // that — losing a context destroys GPU resources, not the scene graph — so
+    // without re-reporting here the machine would sit in LOADING until its 8 s
+    // watchdog gave up and showed the 2D card, having just successfully
+    // recovered. Both dispatches are idempotent, so the extra calls on other
+    // status changes cost nothing.
+    if (status !== 'LOADING') return;
     dispatch({ type: 'SET_READY_THROUGH', sceneIndex: LAST_SCENE as SceneIndex });
     dispatch({ type: 'ASSETS_READY' });
-  }, [dispatch]);
+  }, [dispatch, status]);
 
   return (
     <>

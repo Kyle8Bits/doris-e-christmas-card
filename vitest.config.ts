@@ -24,5 +24,8 @@ export default defineConfig({
     globals: false,
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
     restoreMocks: true,
+    // Filters out Motion's AbortError rejections under happy-dom, and nothing
+    // else. See the file for why that is narrower than it could be.
+    setupFiles: ['test/setup.ts'],
   },
 })

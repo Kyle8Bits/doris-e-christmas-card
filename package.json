@@ -10,10 +10,12 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "lint": "eslint .",
+    "lint": "node scripts/check-boundaries.mjs",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "size": "node scripts/check-bundle-size.mjs",
+    "verify": "npm run typecheck && npm run lint && npm run test && npm run build && npm run size"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",

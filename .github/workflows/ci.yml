@@ -1,0 +1,51 @@
+name: CI
+
+# Everything that can be checked without a phone. The things that cannot —
+# frame rate on a real mid-range Android, whether the Vietnamese diacritics
+# render correctly on iOS, whether the camera moves are comfortable held at
+# reading distance — are deliberately absent rather than approximated with
+# emulator numbers that would read as passing.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      # Architectural invariants, not style: the import boundaries, single
+      # ownership of the camera, and the ban on mutating shader-affecting
+      # material flags at runtime. The plan specifies these as ESLint rules;
+      # typescript-eslint cannot load against TypeScript 7.0 yet, so they are
+      # checked directly instead. See the header of the script.
+      - name: Architectural boundaries
+        run: npm run lint
+
+      # Includes the content-integrity test: the nine Vietnamese messages
+      # compared byte for byte against a frozen fixture. If this step fails,
+      # scenes.ts is the bug, never the fixture.
+      - name: Test
+        run: npm run test
+
+      - name: Build
+        run: npm run build
+
+      # The budget that drifts without anyone noticing. One convenient drei
+      # import can add a hundred kilobytes to the chunk that has to arrive
+      # before the card shows anything.
+      - name: Bundle budget
+        run: npm run size
