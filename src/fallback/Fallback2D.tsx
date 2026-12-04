@@ -24,6 +24,7 @@ import { useAudioUnlock } from '../audio/useAudioUnlock';
 import { useAudioAvailable } from '../audio/useAudioAvailable';
 import { LAST_SCENE, initialState, reduce, type ExperienceState } from '../state/machine';
 import { AccessibleAdvanceButton } from '../ui/AccessibleAdvanceButton';
+import { AuthorSignature } from '../ui/AuthorSignature';
 import { FinaleMessage } from '../ui/FinaleMessage';
 import { MuteButton } from '../ui/MuteButton';
 import { MessageOverlay } from '../ui/MessageOverlay';
@@ -289,6 +290,7 @@ export default function Fallback2D(): ReactElement {
         available={audioAvailable}
         onToggle={() => dispatch({ type: 'TOGGLE_MUTE' })}
       />
+      <AuthorSignature visible={replayVisible} />
       {replayVisible ? <ReplayButton onReplay={onReplay} /> : null}
     </div>
   );

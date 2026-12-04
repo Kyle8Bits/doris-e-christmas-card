@@ -20,6 +20,7 @@ import { useVisibility } from '../lib/useVisibility';
 import { useKeyboardControls } from '../lib/useKeyboardControls';
 import {
   AccessibleAdvanceButton,
+  AuthorSignature,
   FinaleMessage,
   LoadingVeil,
   MessageOverlay,
@@ -264,6 +265,7 @@ export function Experience(): ReactElement {
         available={audioAvailable}
         onToggle={() => dispatch({ type: 'TOGGLE_MUTE' })}
       />
+      <AuthorSignature visible={state.status === 'COMPLETED'} />
       {state.status === 'COMPLETED' ? (
         <ReplayButton onReplay={onReplay} />
       ) : null}

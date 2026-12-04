@@ -83,6 +83,8 @@ export interface EnvChannels {
   smokeRate: Channel<number>;
   /** Frozen river sheen, 0..1. */
   riverShimmer: Channel<number>;
+  /** How far along the master path reads as travelled, 0..1. */
+  pathTrail: Channel<number>;
   snow: Channel<SnowState>;
   motes: Channel<MotesState>;
   shootingStar: Channel<ShootingStarState>;
@@ -97,6 +99,7 @@ export function createChannels(lanternCount: number, windowCount: number): EnvCh
     starLit: channel(0),
     smokeRate: channel(0),
     riverShimmer: channel(0),
+    pathTrail: channel(0),
     snow: channel<SnowState>({ density: 0, windX: 0 }),
     motes: channel<MotesState>({ density: 0, centre: [0, 2, 0], radius: 12 }),
     shootingStar: channel<ShootingStarState>({
@@ -134,6 +137,7 @@ export function resetChannels(c: EnvChannels): void {
   c.starLit.current = 0;
   c.smokeRate.current = 0;
   c.riverShimmer.current = 0;
+  c.pathTrail.current = 0;
   c.snow.current = { density: 0, windX: 0 };
   c.motes.current = { density: 0, centre: [0, 2, 0], radius: 12 };
   c.shootingStar.current = { progress: 1, from: [0, 0, 0], to: [0, 0, 0], visible: false };

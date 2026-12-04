@@ -35,6 +35,7 @@ export const SCENES: readonly SceneConfig[] = [
         mid: C.winterDeep,
         horizon: C.fogCool,
         starIntensity: 0.85,
+        aurora: 0.55,
       },
       hemi: { sky: C.winterMuted, ground: C.winterDeep, intensity: 0.55 },
       dir: { color: C.snow, intensity: 0.5, position: [-28, 34, 18] },
@@ -133,6 +134,7 @@ export const SCENES: readonly SceneConfig[] = [
         mid: C.winterDeep,
         horizon: C.fogCool,
         starIntensity: 0.7,
+        aurora: 0.5,
       },
       hemi: { sky: C.winterMuted, ground: C.winterDeep, intensity: 0.6 },
       dir: { color: C.snow, intensity: 0.55, position: [-24, 30, 10] },
@@ -149,6 +151,10 @@ export const SCENES: readonly SceneConfig[] = [
       fadeIn: 0.8,
     },
     events: [
+      // The road behind the viewer warms as they walk it. Ramped over the
+      // camera duration, so by Scene 08 the whole travelled path reads as one
+      // lit thread through a dark world - which is the thesis of the piece.
+      { type: "pathTrail", delay: 0, ramp: 3.0, to: 0.139 },
       { type: "snowfall", delay: 0, ramp: 1.5, density: 0.7, windX: -0.35 },
       {
         type: "lanterns",
@@ -223,6 +229,7 @@ export const SCENES: readonly SceneConfig[] = [
         mid: C.winterDeep,
         horizon: C.fogMid,
         starIntensity: 0.75,
+        aurora: 0.45,
       },
       hemi: { sky: C.winterMuted, ground: C.fogMid, intensity: 0.65 },
       dir: { color: C.snow, intensity: 0.62, position: [-18, 26, -4] },
@@ -239,6 +246,10 @@ export const SCENES: readonly SceneConfig[] = [
       fadeIn: 1.0,
     },
     events: [
+      // The road behind the viewer warms as they walk it. Ramped over the
+      // camera duration, so by Scene 08 the whole travelled path reads as one
+      // lit thread through a dark world - which is the thesis of the piece.
+      { type: "pathTrail", delay: 0, ramp: 3.0, to: 0.338 },
       { type: "snowfall", delay: 0, ramp: 1.5, density: 0.5, windX: -0.15 },
       { type: "riverShimmer", delay: 1.0, ramp: 2.2, to: 1.0 },
       {
@@ -310,6 +321,7 @@ export const SCENES: readonly SceneConfig[] = [
         mid: C.winterMuted,
         horizon: C.fogMid,
         starIntensity: 0.6,
+        aurora: 0.3,
       },
       hemi: { sky: C.winterMuted, ground: C.fogMid, intensity: 0.7 },
       dir: { color: C.snow, intensity: 0.72, position: [-10, 28, -30] },
@@ -323,6 +335,10 @@ export const SCENES: readonly SceneConfig[] = [
       fadeIn: 1.0,
     },
     events: [
+      // The road behind the viewer warms as they walk it. Ramped over the
+      // camera duration, so by Scene 08 the whole travelled path reads as one
+      // lit thread through a dark world - which is the thesis of the piece.
+      { type: "pathTrail", delay: 0, ramp: 3.2, to: 0.533 },
       { type: "snowfall", delay: 0, ramp: 2.0, density: 0.4, windX: -0.1 },
       // the road behind you lights up, receding into the distance
       {
@@ -392,6 +408,8 @@ export const SCENES: readonly SceneConfig[] = [
         mid: C.winterMuted,
         horizon: C.amber,
         starIntensity: 0.5,
+        aurora: 0.12,
+        villageGlow: 0.35,
       },
       hemi: { sky: C.winterMuted, ground: C.amber, intensity: 0.75 },
       dir: { color: C.cream, intensity: 0.7, position: [6, 24, -70] },
@@ -409,6 +427,10 @@ export const SCENES: readonly SceneConfig[] = [
       fadeIn: 1.2,
     },
     events: [
+      // The road behind the viewer warms as they walk it. Ramped over the
+      // camera duration, so by Scene 08 the whole travelled path reads as one
+      // lit thread through a dark world - which is the thesis of the piece.
+      { type: "pathTrail", delay: 0, ramp: 3.4, to: 0.652 },
       { type: "snowfall", delay: 0, ramp: 2.0, density: 0.32, windX: -0.08 },
       {
         type: "shootingStar",
@@ -519,6 +541,7 @@ export const SCENES: readonly SceneConfig[] = [
         mid: C.amber,
         horizon: C.amber,
         starIntensity: 0.35,
+        villageGlow: 0.6,
       },
       hemi: { sky: C.winterMuted, ground: C.amber, intensity: 0.8 },
       dir: { color: C.cream, intensity: 0.6, position: [12, 20, -140] },
@@ -535,6 +558,10 @@ export const SCENES: readonly SceneConfig[] = [
       fadeIn: 0.8,
     },
     events: [
+      // The road behind the viewer warms as they walk it. Ramped over the
+      // camera duration, so by Scene 08 the whole travelled path reads as one
+      // lit thread through a dark world - which is the thesis of the piece.
+      { type: "pathTrail", delay: 0, ramp: 3.0, to: 0.876 },
       { type: "snowfall", delay: 0, ramp: 1.5, density: 0.6, windX: 0.15 },
       {
         type: "lanterns",
@@ -636,6 +663,7 @@ export const SCENES: readonly SceneConfig[] = [
         mid: C.amber,
         horizon: C.fogWarm,
         starIntensity: 0.45,
+        villageGlow: 0.75,
       },
       hemi: { sky: C.winterMuted, ground: C.amber, intensity: 0.85 },
       dir: { color: C.cream, intensity: 0.5, position: [16, 22, -170] },
@@ -656,6 +684,10 @@ export const SCENES: readonly SceneConfig[] = [
       fadeIn: 0.6,
     },
     events: [
+      // The road behind the viewer warms as they walk it. Ramped over the
+      // camera duration, so by Scene 08 the whole travelled path reads as one
+      // lit thread through a dark world - which is the thesis of the piece.
+      { type: "pathTrail", delay: 0, ramp: 2.6, to: 1.0 },
       { type: "snowfall", delay: 0, ramp: 1.5, density: 0.65, windX: 0.1 },
       {
         type: "lanterns",
@@ -725,6 +757,7 @@ export const SCENES: readonly SceneConfig[] = [
         mid: C.winterDeep,
         horizon: C.fogWarm,
         starIntensity: 0.95,
+        villageGlow: 0.7,
       },
       hemi: { sky: C.winterDeep, ground: C.amber, intensity: 0.7 },
       dir: { color: C.cream, intensity: 0.42, position: [20, 30, -200] },
@@ -819,6 +852,7 @@ export const SCENES: readonly SceneConfig[] = [
         mid: C.winterDeep,
         horizon: C.gold,
         starIntensity: 0.9,
+        villageGlow: 0.9,
       },
       hemi: { sky: C.winterDeep, ground: C.amber, intensity: 0.8 },
       dir: { color: C.cream, intensity: 0.55, position: [60, 70, -40] },

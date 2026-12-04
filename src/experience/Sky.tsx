@@ -2,6 +2,7 @@ import { useMemo, useRef, type ReactElement } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { SCENES } from '../config/scenes';
+import { C } from '../config/palette';
 import { useExperience } from '../state/useExperience';
 
 /**
@@ -31,7 +32,14 @@ uniform vec3 uTop;
 uniform vec3 uMid;
 uniform vec3 uHorizon;
 uniform float uStars;
+uniform float uAurora;
+uniform float uVillage;
 uniform float uTime;
+uniform vec3 uAuroraCool;
+uniform vec3 uAuroraViolet;
+uniform vec3 uGold;
+uniform vec3 uAmber;
+uniform vec3 uCream;
 varying vec3 vWorld;
 
 float hash(vec2 p) {
@@ -46,6 +54,41 @@ void main() {
   // low and tight or the whole sky reads as a flat wash.
   vec3 col = mix(uHorizon, uMid, smoothstep(0.42, 0.62, h));
   col = mix(col, uTop, smoothstep(0.60, 0.95, h));
+
+  // Aurora: three soft curtains in the upper-middle sky. Gated and faded in from
+  // dir.y 0.08 upward, so nothing near the fog line is touched. The horizon stop
+  // must keep matching fogColor exactly, and this keeps the seam clean.
+  float ay = dir.y;
+  if (uAurora > 0.001 && ay > 0.08) {
+    float warp = sin(dir.x * 2.1 + uTime * 0.07) * 0.035 + sin(dir.z * 3.3 - uTime * 0.05) * 0.025;
+    float c1 = 1.0 - smoothstep(0.0, 0.06, abs(ay - (0.30 + warp)));
+    float c2 = 1.0 - smoothstep(0.0, 0.05, abs(ay - (0.42 - warp * 0.8)));
+    float c3 = 1.0 - smoothstep(0.0, 0.04, abs(ay - (0.22 + warp * 0.5)));
+    // Slow streaks along azimuth give the curtains structure without a noise octave.
+    float ray = 0.7 + 0.3 * sin(dir.x * 11.0 + uTime * 0.21 + warp * 20.0);
+    float band = (0.9 * c1 + 0.6 * c2 + 0.4 * c3) * ray;
+    // Violet creeps in toward the upper edge, cold green-cyan below it.
+    vec3 aCol = mix(uAuroraCool, uAuroraViolet, smoothstep(0.36, 0.48, ay));
+    float fadeH = smoothstep(0.08, 0.26, ay);
+    // Additive, and the starfield is added after this so stars still read through.
+    col += aCol * band * fadeH * uAurora * 0.10;
+  }
+
+  // Village glow: a warm lobe low toward -Z, where the village square sits. The
+  // sky sphere is centred on the world origin, so vWorld is already a world
+  // direction and the horizontal bearing is just -dir.z. The cosine is taken
+  // without acos/atan, and the lobe is gated to dir.y > 0 so the horizon stop
+  // is never warmed.
+  if (uVillage > 0.001 && ay > 0.0) {
+    float az = -dir.z * inversesqrt(max(dir.x * dir.x + dir.z * dir.z, 1e-4));
+    float side = smoothstep(-0.2, 1.0, az);
+    float low = 1.0 - smoothstep(0.0, 0.42, ay);
+    float rise = smoothstep(0.0, 0.04, ay);
+    // Light pollution is whitest at the horizon and warms as it climbs.
+    vec3 warm = mix(uGold, uAmber, smoothstep(0.05, 0.3, ay));
+    warm = mix(uCream, warm, smoothstep(0.0, 0.1, ay));
+    col += warm * (low * low * side * rise * uVillage * 0.24);
+  }
 
   // Procedural stars, denser higher up, twinkling slowly.
   if (uStars > 0.001 && dir.y > 0.02) {
@@ -76,6 +119,13 @@ export function Sky(): ReactElement {
       uMid: { value: new THREE.Color(s.mid) },
       uHorizon: { value: new THREE.Color(s.horizon) },
       uStars: { value: s.starIntensity },
+      uAurora: { value: s.aurora ?? 0 },
+      uVillage: { value: s.villageGlow ?? 0 },
+      uAuroraCool: { value: new THREE.Color('#6FB5A8') },
+      uAuroraViolet: { value: new THREE.Color('#8A7BB8') },
+      uGold: { value: new THREE.Color(C.gold) },
+      uAmber: { value: new THREE.Color(C.amber) },
+      uCream: { value: new THREE.Color(C.cream) },
       uTime: { value: 0 },
     };
   }, []);
@@ -90,6 +140,8 @@ export function Sky(): ReactElement {
     uniforms.uMid.value.lerp(scratch.set(s.mid), k);
     uniforms.uHorizon.value.lerp(scratch.set(s.horizon), k);
     uniforms.uStars.value += (s.starIntensity - uniforms.uStars.value) * k;
+    uniforms.uAurora.value += ((s.aurora ?? 0) - uniforms.uAurora.value) * k;
+    uniforms.uVillage.value += ((s.villageGlow ?? 0) - uniforms.uVillage.value) * k;
   });
 
   const matRef = useRef<THREE.ShaderMaterial>(null);

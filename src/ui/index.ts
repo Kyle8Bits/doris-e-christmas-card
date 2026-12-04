@@ -13,6 +13,8 @@ export type { ProgressDotsProps } from './ProgressDots';
 export { MuteButton } from './MuteButton';
 export type { MuteButtonProps } from './MuteButton';
 export { ReplayButton } from './ReplayButton';
+export { AuthorSignature } from './AuthorSignature';
+export type { AuthorSignatureProps } from './AuthorSignature';
 export type { ReplayButtonProps } from './ReplayButton';
 export { LoadingVeil } from './LoadingVeil';
 export type { LoadingVeilProps } from './LoadingVeil';

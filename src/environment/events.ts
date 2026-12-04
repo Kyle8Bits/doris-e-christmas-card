@@ -94,7 +94,7 @@ function windowIndices(zone: CottageZone | 'all'): readonly number[] {
  * 103 tracks a scene would all be stepped every frame to the same effect. */
 
 type ArrayChannel = 'lanternLit' | 'windowLit';
-type ScalarChannel = 'treeLights' | 'starLit' | 'smokeRate' | 'riverShimmer';
+type ScalarChannel = 'treeLights' | 'starLit' | 'smokeRate' | 'riverShimmer' | 'pathTrail';
 
 interface ArrayTrack {
   readonly kind: 'array';
@@ -255,6 +255,16 @@ export function compile(
           kind: 'scalar',
           channel: 'starLit',
           from: channels.starLit.current,
+          delay: event.delay,
+          ramp: reduced ? REDUCED_RAMP : event.ramp,
+          to: event.to,
+        });
+        break;
+      case 'pathTrail':
+        tracks.push({
+          kind: 'scalar',
+          channel: 'pathTrail',
+          from: channels.pathTrail.current,
           delay: event.delay,
           ramp: reduced ? REDUCED_RAMP : event.ramp,
           to: event.to,

@@ -80,7 +80,20 @@ export interface LightingSpec {
   readonly fogColor: Hex;
   readonly fogNear: number;
   readonly fogFar: number;
-  readonly sky: { readonly top: Hex; readonly mid: Hex; readonly horizon: Hex; readonly starIntensity: number };
+  readonly sky: {
+    readonly top: Hex;
+    readonly mid: Hex;
+    readonly horizon: Hex;
+    readonly starIntensity: number;
+    /** Aurora band brightness, 0..1. Belongs to the cold act and fades out as
+     *  the world warms, so it reinforces the cool-to-warm arc instead of
+     *  competing with it. Omitted means none. */
+    readonly aurora?: number;
+    /** Warm glow lobe low on the sky toward the village, 0..1. The visual
+     *  promise that the second half pays off: the warm place is visible
+     *  before it is reached. Omitted means none. */
+    readonly villageGlow?: number;
+  };
   readonly hemi: { readonly sky: Hex; readonly ground: Hex; readonly intensity: number };
   readonly dir:  { readonly color: Hex; readonly intensity: number; readonly position: Vec3T };
   readonly villageLight: { readonly intensity: number };  // the one PointLight
@@ -99,6 +112,11 @@ export type EnvEvent =
   | { readonly type: 'snowfall';     readonly delay: number; readonly ramp: number; readonly density: number; readonly windX: number }
   | { readonly type: 'motes';        readonly delay: number; readonly ramp: number; readonly density: number; readonly centre: Vec3T; readonly radius: number }
   | { readonly type: 'riverShimmer'; readonly delay: number; readonly ramp: number; readonly to: number }
+  /** How much of the path reads as already travelled, 0..1 along the master
+   *  curve. Ramped over the camera duration so the road lights up behind the
+   *  viewer as they walk it, which is what makes the Scene 08 aerial show a
+   *  journey rather than just a road. */
+  | { readonly type: 'pathTrail'; readonly delay: number; readonly ramp: number; readonly to: number }
   | { readonly type: 'chimneySmoke'; readonly delay: number; readonly ramp: number; readonly rate: number }
   | { readonly type: 'lodSwap';      readonly delay: number; readonly preset: 'near' | 'aerial' };
 

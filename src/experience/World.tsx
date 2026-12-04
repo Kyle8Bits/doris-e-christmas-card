@@ -93,7 +93,7 @@ export function World({ channels }: { channels: EnvChannels }): ReactElement {
       <Terrain quality={quality} />
       <Mountains />
       <Hills />
-      <SnowPath />
+      <SnowPath trail={channels.pathTrail} />
 
       {/* The river crossing: scenes 02 and 03 are built on this. */}
       <FrozenRiver quality={quality} shimmer={channels.riverShimmer} />
