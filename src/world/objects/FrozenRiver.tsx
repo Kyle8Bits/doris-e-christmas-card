@@ -6,6 +6,7 @@ import { C } from '../../config/palette';
 import { QUALITY } from '../../config/quality';
 import { LANDMARKS } from '../../config/world';
 import type { QualityTier } from '../../config/types';
+import type { Channel } from '../../environment/channels';
 import { getMaterial } from '../materials/registry';
 import { mulberry32 } from '../placement';
 
@@ -81,6 +82,7 @@ void main() {
 const SHEEN_FRAG = /* glsl */ `
 uniform float uTime;
 uniform vec3 uColour;
+uniform float uIntensity;
 varying vec2 vUv;
 void main() {
   float a = 0.5 + 0.5 * sin(vUv.x * 46.0 + uTime * 0.35 + 2.0 * sin(vUv.y * 9.0 - uTime * 0.2));
@@ -88,12 +90,15 @@ void main() {
   float glint = pow(a * b, 10.0);
   float edgeX = smoothstep(0.0, 0.15, vUv.x) * (1.0 - smoothstep(0.85, 1.0, vUv.x));
   float edgeY = smoothstep(0.0, 0.2, vUv.y) * (1.0 - smoothstep(0.8, 1.0, vUv.y));
-  gl_FragColor = vec4(uColour, glint * edgeX * edgeY * 0.5);
+  // a and b are already the two sine bands above, hence the name alpha.
+  float alpha = glint * edgeX * edgeY * 0.5 * uIntensity;
+  if (alpha < 0.004) discard;
+  gl_FragColor = vec4(uColour, alpha);
 }
 `;
 
 /* Only mounted on tiers with riverSheen, so its useFrame never runs elsewhere. */
-function RiverSheen(): ReactElement {
+function RiverSheen({ intensity }: { intensity: Channel<number> }): ReactElement {
   const geometry = useMemo(() => {
     const g = new THREE.PlaneGeometry(SHEEN_W, SHEEN_D);
     g.rotateX(-Math.PI / 2);
@@ -109,6 +114,11 @@ function RiverSheen(): ReactElement {
         uniforms: {
           uTime: { value: 0 },
           uColour: { value: new THREE.Color(C.cream) },
+          // Ramped by the environment layer from scene 02's riverShimmer
+          // event: the ice is dull until the camera is on the bridge, then the
+          // sheen comes up under it. A constant would make the one scene that
+          // is about the frozen river look the same as every other.
+          uIntensity: { value: 0 },
         },
         transparent: true,
         blending: THREE.AdditiveBlending,
@@ -129,12 +139,19 @@ function RiverSheen(): ReactElement {
 
   useFrame((state) => {
     material.uniforms.uTime.value = state.clock.elapsedTime;
+    material.uniforms.uIntensity.value = intensity.current;
   });
 
   return <mesh geometry={geometry} material={material} />;
 }
 
-export function FrozenRiver({ quality }: { quality: QualityTier }): ReactElement {
+export function FrozenRiver({
+  quality,
+  shimmer,
+}: {
+  quality: QualityTier;
+  shimmer: Channel<number>;
+}): ReactElement {
   const ice = useMemo(() => buildIce(), []);
   const crackGeo = useMemo(() => new THREE.BoxGeometry(0.06, 0.03, 1.0), []);
 
@@ -172,7 +189,7 @@ export function FrozenRiver({ quality }: { quality: QualityTier }): ReactElement
         ref={cracksRef}
         args={[crackGeo, getMaterial('emitterCold'), CRACK_COUNT]}
       />
-      {QUALITY[quality].riverSheen && <RiverSheen />}
+      {QUALITY[quality].riverSheen && <RiverSheen intensity={shimmer} />}
     </group>
   );
 }

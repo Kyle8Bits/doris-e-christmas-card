@@ -6,6 +6,9 @@ import { World } from './World';
 import { Lighting } from './Lighting';
 import { Sky } from './Sky';
 import { Snow } from './Snow';
+import { EnvironmentOrchestrator } from '../environment/EnvironmentOrchestrator';
+import { createChannels } from '../environment/channels';
+import { lanternPlacements, windowSlots } from '../world/placement';
 import { LAST_SCENE } from '../state/machine';
 import { SCENES } from '../config/scenes';
 import { useExperience } from '../state/useExperience';
@@ -23,17 +26,19 @@ import {
   TapLayer,
 } from '../ui';
 import { AudioController } from '../audio/AudioController';
-import type { EnvEvent, TextPart } from '../config/types';
-
-/** The snowfall event authored on a scene, if any. */
-const snowOf = (events: readonly EnvEvent[]): { density: number; windX: number } => {
-  const e = events.find((ev): ev is Extract<EnvEvent, { type: 'snowfall' }> => ev.type === 'snowfall');
-  return e ? { density: e.density, windX: e.windX } : { density: 0.5, windX: 0 };
-};
+import type { TextPart } from '../config/types';
 
 export function Experience(): ReactElement {
   const { state, dispatch, settings, scene } = useExperience();
   const visible = useVisibility();
+
+  /* The environment channels: created once, never replaced, so the imperative
+   * layer can hold references into them. Sized from the placement data, so a
+   * channel is always exactly as long as the thing it drives. */
+  const channels = useMemo(
+    () => createChannels(lanternPlacements().length, windowSlots().length),
+    [],
+  );
 
   const audio = useMemo(() => new AudioController('/audio/ambient.m4a'), []);
   useEffect(() => () => audio.dispose(), [audio]);
@@ -59,8 +64,6 @@ export function Experience(): ReactElement {
     const cue = scene.audio;
     audio.rampTo(cue.targetVolume, cue.fade);
   }, [audio, scene]);
-
-  const snow = snowOf(scene.events);
 
   /* The message belongs to the scene being travelled TO, and it is mounted
    * while the camera is still moving.
@@ -129,13 +132,13 @@ export function Experience(): ReactElement {
           <CameraRig />
           <Sky />
           <Lighting />
-          <World />
-          <Snow
+          <World channels={channels} />
+          <EnvironmentOrchestrator
+            channels={channels}
             tier={state.tier}
             profile={state.motionProfile}
-            density={snow.density}
-            windX={snow.windX}
           />
+          <Snow tier={state.tier} profile={state.motionProfile} state={channels.snow} />
         </Suspense>
       </Canvas>
 

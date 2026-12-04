@@ -1,4 +1,4 @@
-import { useEffect, useMemo, type ReactElement } from 'react';
+import { useEffect, type ReactElement } from 'react';
 import {
   Bridge,
   ChimneySmoke,
@@ -16,7 +16,7 @@ import {
   Terrain,
   VillageProps,
 } from '../world';
-import { lanternPlacements, windowSlots } from '../world/placement';
+import type { EnvChannels } from '../environment/channels';
 import { useExperience } from '../state/useExperience';
 import { LAST_SCENE } from '../state/machine';
 import type { SceneIndex } from '../config/types';
@@ -33,43 +33,29 @@ import type { SceneIndex } from '../config/types';
  * is a Phase 8b fill-rate task, to be done against a real device measurement
  * rather than guessed at here.
  */
-export function World(): ReactElement {
+export function World({ channels }: { channels: EnvChannels }): ReactElement {
   const { state, dispatch, refs } = useExperience();
   const quality = state.tier;
 
   /* ── the illumination channels ──
    *
-   * These are plain mutable refs, not React state. The environment layer writes
-   * into them and the instanced meshes read them inside useFrame, so a
-   * sequential light-up of 24 lanterns or 79 windows never passes through a
-   * render. That is what keeps the "no React state updates per frame" rule
-   * true during the two scenes that are most visually busy.
+   * Owned by the experience and written by the environment orchestrator; this
+   * component only hands each world object the channel it reads.
    *
-   * They are created with useMemo rather than in an effect so they exist on the
-   * first render: creating them in an effect would mount the lit objects one
-   * render late, which showed up as the lanterns popping in a frame after the
-   * forest.
+   * They are plain mutable boxes, not React state. Lighting 24 lanterns one
+   * after another, or 79 windows, costs zero renders: the orchestrator mutates
+   * the array and the instanced meshes read it inside useFrame. That is what
+   * lets the sequential light-up in scenes 03 and 05 run through a camera
+   * transition without competing with it.
    *
-   * Until Phase 6 installs the orchestrator, everything is simply lit, so the
-   * village and the tree are visible and can be art-directed. The authored
-   * events in scenes.ts are already typed and waiting for a consumer. */
-  const lit = useMemo(
-    () => ({
-      lanterns: { current: new Float32Array(lanternPlacements().length).fill(1) },
-      windows: { current: new Float32Array(windowSlots().length).fill(1) },
-      treeLights: { current: 1 },
-      star: { current: 1 },
-      smokeRate: { current: 1 },
-    }),
-    [],
-  );
-
+   * They are also published on SharedRefs so the imperative layer can reach
+   * them without prop-drilling through the scene graph. */
   useEffect(() => {
-    refs.lanternLit = lit.lanterns;
-    refs.windowLit = lit.windows;
-    refs.treeLights = lit.treeLights;
-    refs.starLit = lit.star;
-    refs.smokeRate = lit.smokeRate;
+    refs.lanternLit = channels.lanternLit;
+    refs.windowLit = channels.windowLit;
+    refs.treeLights = channels.treeLights;
+    refs.starLit = channels.starLit;
+    refs.smokeRate = channels.smokeRate;
     return () => {
       refs.lanternLit = null;
       refs.windowLit = null;
@@ -77,7 +63,7 @@ export function World(): ReactElement {
       refs.starLit = null;
       refs.smokeRate = null;
     };
-  }, [refs, lit]);
+  }, [refs, channels]);
 
   /* ── readiness ──
    *
@@ -101,7 +87,7 @@ export function World(): ReactElement {
       <SnowPath />
 
       {/* The river crossing: scenes 02 and 03 are built on this. */}
-      <FrozenRiver quality={quality} />
+      <FrozenRiver quality={quality} shimmer={channels.riverShimmer} />
       <Bridge />
 
       {/* The forest half. */}
@@ -109,17 +95,17 @@ export function World(): ReactElement {
 
       {/* The village half. */}
       <VillageProps />
-      <Cottages quality={quality} litRef={lit.windows} />
+      <Cottages quality={quality} litRef={channels.windowLit} />
       <Snowmen />
       <Presents />
-      <ChristmasTree quality={quality} lightsRef={lit.treeLights} starRef={lit.star} />
+      <ChristmasTree quality={quality} lightsRef={channels.treeLights} starRef={channels.starLit} />
 
       {/* Blended layers last. Contact decals multiply onto the ground and are
           the only thing standing in for a shadow map, so they must be drawn
           after the terrain they darken. */}
       <ContactShadows quality={quality} />
-      <Lanterns quality={quality} litRef={lit.lanterns} />
-      <ChimneySmoke quality={quality} rateRef={lit.smokeRate} />
+      <Lanterns quality={quality} litRef={channels.lanternLit} />
+      <ChimneySmoke quality={quality} rateRef={channels.smokeRate} />
     </>
   );
 }

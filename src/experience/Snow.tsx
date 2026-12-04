@@ -4,6 +4,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { flakeTexture } from '../world/materials/halo';
 import { QUALITY } from '../config/quality';
 import type { MotionProfile, QualityTier } from '../config/types';
+import type { Channel, SnowState } from '../environment/channels';
 
 /**
  * Snowfall. Every flake's motion lives in the vertex shader, so the CPU cost is
@@ -18,17 +19,36 @@ import type { MotionProfile, QualityTier } from '../config/types';
  * The emission box follows the camera on a grid snap so the field never runs
  * out ahead of a 200 m journey, and snapping rather than tracking continuously
  * keeps flakes from appearing to swim with the camera.
+ *
+ * DENSITY IS A UNIFORM, NOT A BUFFER LENGTH. The buffer is allocated once at
+ * the tier's full budget and `uFill` hides the tail of it. An earlier version
+ * sized the buffer to `budget * density` and rebuilt it whenever density
+ * changed, which was survivable only while density was a constant per scene:
+ * once the environment layer began ramping it over seconds, that memo would
+ * have reallocated three buffers and relinked nothing-changed geometry on every
+ * single frame of every transition. Sizing a GPU buffer from an animated value
+ * is the bug; the fix is to animate a uniform instead.
  */
 const VERT = /* glsl */ `
 uniform float uTime;
 uniform float uSize;
 uniform float uBox;
 uniform float uWind;
+uniform float uFill;
 uniform vec3 uOrigin;
 attribute float aSpeed;
 attribute float aPhase;
+attribute float aIndex;
 #include <fog_pars_vertex>
 void main() {
+  // Above the fill line this flake does not exist. Collapsing it to a
+  // degenerate point outside clip space is the cheapest way to drop a vertex:
+  // no branchy fragment work, and nothing is rasterised.
+  if (aIndex > uFill) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    gl_PointSize = 0.0;
+    return;
+  }
   float span = uBox;
   float fall = mod(position.y - uTime * aSpeed * 2.2, span);
   float sway = sin(uTime * 0.5 + aPhase) * 0.6 + uWind * uTime * 0.8;
@@ -61,33 +81,53 @@ void main() {
 export interface SnowProps {
   tier: QualityTier;
   profile: MotionProfile;
-  /** 0..1, from the scene's snowfall event. */
-  density: number;
-  windX: number;
+  /** Density (0..1 of the tier budget) and lateral wind, ramped by the
+   *  environment layer from each scene's authored snowfall event. */
+  state: Channel<SnowState>;
   box?: number;
   size?: number;
 }
 
-export function Snow({ tier, profile, density, windX, box = 70, size = 7 }: SnowProps): ReactElement | null {
+/** Deterministic, so the visual-regression screenshots are comparable. */
+function hash01(i: number): number {
+  let h = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b);
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+
+export function Snow({
+  tier,
+  profile,
+  state,
+  box = 70,
+  size = 7,
+}: SnowProps): ReactElement {
   const camera = useThree((s) => s.camera);
   const budget = QUALITY[tier].snowNear;
-  const count = Math.max(0, Math.round(budget * density));
 
   const { geometry, material } = useMemo(() => {
-    const pos = new Float32Array(count * 3);
-    const speed = new Float32Array(count);
-    const phase = new Float32Array(count);
-    for (let i = 0; i < count; i++) {
-      pos[i * 3] = (Math.random() - 0.5) * box;
-      pos[i * 3 + 1] = Math.random() * box;
-      pos[i * 3 + 2] = (Math.random() - 0.5) * box;
-      speed[i] = 0.5 + Math.random();
-      phase[i] = Math.random() * Math.PI * 2;
+    const pos = new Float32Array(budget * 3);
+    const speed = new Float32Array(budget);
+    const phase = new Float32Array(budget);
+    const index = new Float32Array(budget);
+    for (let i = 0; i < budget; i++) {
+      pos[i * 3] = (hash01(i * 4 + 1) - 0.5) * box;
+      pos[i * 3 + 1] = hash01(i * 4 + 2) * box;
+      pos[i * 3 + 2] = (hash01(i * 4 + 3) - 0.5) * box;
+      speed[i] = 0.5 + hash01(i * 4 + 4);
+      phase[i] = hash01(i * 4 + 5) * Math.PI * 2;
+      // Normalised position in the buffer. The flakes are already in a
+      // random spatial order, so hiding the tail thins the field evenly
+      // rather than emptying one corner of it.
+      index[i] = budget > 1 ? i / (budget - 1) : 0;
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     geo.setAttribute('aSpeed', new THREE.BufferAttribute(speed, 1));
     geo.setAttribute('aPhase', new THREE.BufferAttribute(phase, 1));
+    geo.setAttribute('aIndex', new THREE.BufferAttribute(index, 1));
     // Instance-independent: the shader wraps everything, so a fixed, generous
     // sphere stops three from culling the field when the camera looks up.
     geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), box * 1.5);
@@ -100,7 +140,8 @@ export function Snow({ tier, profile, density, windX, box = 70, size = 7 }: Snow
         uTime: { value: 0 },
         uSize: { value: size },
         uBox: { value: box },
-        uWind: { value: windX },
+        uWind: { value: 0 },
+        uFill: { value: 0 },
         uOrigin: { value: new THREE.Vector3() },
         uMap: { value: flakeTexture() },
         uColor: { value: new THREE.Color('#F6F1E7') },
@@ -111,17 +152,25 @@ export function Snow({ tier, profile, density, windX, box = 70, size = 7 }: Snow
       depthWrite: false,
     });
     return { geometry: geo, material: mat };
-  }, [count, box, size, windX]);
+  }, [budget, box, size]);
 
-  useEffect(() => () => {
-    geometry.dispose();
-    material.dispose();
-  }, [geometry, material]);
+  useEffect(
+    () => () => {
+      geometry.dispose();
+      material.dispose();
+    },
+    [geometry, material],
+  );
 
   useFrame((_, delta) => {
     // Reduced motion keeps snow present but still: the world should look like
     // winter, not like nothing is there.
     if (profile !== 'reduced') material.uniforms.uTime!.value += delta;
+
+    const snow = state.current;
+    material.uniforms.uFill!.value = snow.density;
+    material.uniforms.uWind!.value = snow.windX;
+
     const origin = material.uniforms.uOrigin!.value as THREE.Vector3;
     const snap = box * 0.5;
     origin.set(
@@ -131,6 +180,5 @@ export function Snow({ tier, profile, density, windX, box = 70, size = 7 }: Snow
     );
   });
 
-  if (count === 0) return null;
   return <points geometry={geometry} material={material} frustumCulled={false} />;
 }

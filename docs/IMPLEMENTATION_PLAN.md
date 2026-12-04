@@ -30,47 +30,69 @@ Kept here rather than in a chat log so it survives. Update it as phases land.
 | 2 — state machine | Pure reducer, rapid-tap guard is the absence of an edge. |
 | 3a — forest half | Terrain, snow path, instanced pines, lanterns, shared material registry, procedural halo textures. |
 | 4 — camera | Tween engine replacing GSAP, ambient oscillators and generators, fingerprint tripwire. |
-| 5 — UI | Message overlay with phrase staggering, two-part finale, tap layer, controls. **Fonts not installed — see gaps.** |
+| 5 — UI | Message overlay with phrase staggering, two-part finale, tap layer, controls, self-hosted Vietnamese-subset fonts, keyboard and an accessible advance control. |
 | 8a — 2D fallback | Shares the machine, the config and the overlay. Acceptance test A18 passing. |
 | Integration | Capability-gated router, error boundary to 2D, lighting controller, procedural sky, camera-following snow. |
+| 3b — village half | Bridge, frozen river, hills, mountain ring, 22 cottages with 79 lit windows, chimney smoke, snowmen, presents, village dressing, the 14 m Christmas tree with garland and star, 804 contact-shadow decals. Structural assertions in `geometry.test.ts`. |
+| 6 — environment layer | `channels.ts` (the mutable channels the world reads), `events.ts` (the frame-driven scheduler), `EnvironmentOrchestrator`, plus golden motes, the shooting star and the fireworks. Every authored `EnvEvent` type now reaches a handler. |
 
-Measured: **387 KB gzipped** initial transfer against a 600 KB gate. 58 tests
+Measured: **400 KB gzipped** initial transfer against a 600 KB gate, plus 70 KB
+of fonts of which only the 21 KB Lora 400 is on the critical path. 140 tests
 passing, typecheck clean, `npm run build` clean.
 
-### Gaps outside any phase label — fix these first
+### Gaps outside any phase label
 
-1. **Fonts are entirely absent.** `public/fonts/` is empty and there is no
-   `@font-face` anywhere, so `font-family: Lora, Georgia, serif` currently
-   renders in **Georgia**. All of §10.1 is unimplemented: no subsetting, no
-   preload, no metric-matched fallback. This is visible on screen today and it
-   affects every screenshot taken from here on.
-2. **No keyboard interaction and no accessible advance control.** §5.4 wants
-   Space/Enter/ArrowRight to advance and `R` to replay; §12.4 wants a
-   visually-hidden focusable button so assistive tech can advance the story.
-   Neither exists — the component was dropped when the UI work was handed out.
+1. ~~Fonts~~ — **done.** Lora 400/600 and Be Vietnam Pro 400, self-hosted and
+   subset to Latin + Vietnamese (70 KB total, 21 KB on the critical path). The
+   subset is verified against the nine canonical messages by
+   `scripts/subset_fonts.py`, so a dropped diacritic cannot ship silently. A
+   metric-matched `Lora Fallback` face computed from the real Lora and Georgia
+   tables stops `font-display: swap` reflowing the text, and the reveal waits on
+   `document.fonts.ready` behind a 1.2 s cap.
+2. ~~Keyboard and accessible advance~~ — **done.** Space/Enter/ArrowRight
+   advance, `R` replays, on both renderers; a visually hidden but focusable
+   `<button aria-label="Tiếp tục">` gives assistive technology the control the
+   `aria-hidden` tap layer cannot. The 2D fallback also gained the soundtrack
+   and its mute button, which it was missing.
 3. `src/lib/useCanvasResize.ts` is written but unreferenced.
 4. `src/prototype/` is retained as the measurement harness but is no longer
    reachable from the app, so it will rot unless given a dev-only route.
+5. **`SceneConfig.completion` and `advanceLockout` have no consumer.** Both are
+   authored and neither is read. The visible consequence is small but real: a
+   scene whose condition is `cameraTimelineAndEvents` settles to `IDLE` when the
+   camera timeline finishes, not when its events do, so a user who taps the
+   instant the camera stops can cut off the end of a beat — about 1.8 s of it in
+   scene 04, where the shooting star is still crossing and the tree lights are
+   still coming up. Wiring it properly means moving ownership of the
+   `TIMELINE_DONE` emission to one place that knows about both layers, which is
+   a **Phase 7** task ("finale choreography … timed together"). It was
+   deliberately not bolted on with a `setTimeout`, because the plan forbids
+   timers as choreography and a timer here would be exactly that.
+6. **The scene 08 aerial LOD preset is recorded but not applied.** `events.ts`
+   sets `schedule.lodPreset = 'aerial'`; nothing consumes it yet. That is the
+   §8.12 risk-2 mitigation for the heaviest frame in the app, and it belongs to
+   Phase 8b.
 
 ### Remaining phases
 
-- **3b — the rest of the world.** Bridge, frozen river, hills, distant
-  mountains, cottages with lit windows, chimney smoke, snowmen, presents, the
-  big Christmas tree and its star, contact-shadow decals, village props. The
-  largest remaining block, and the reason scenes 04–08 currently travel the
-  same forest geometry.
-- **6 — environment layer.** `EnvironmentOrchestrator` to play the typed events
-  already authored in `scenes.ts`: sequential lantern illumination (scene 03's
-  look-back beat), window illumination, golden motes, the shooting star,
-  fireworks, progressive tree lights, tree sway.
-- **7 — audio and finale.** System is wired; the licensed track is supplied by
-  the project owner. Plus finale choreography polish and replay-reset checks.
-- **8b — tiers and robustness.** `QualityManager` with adaptive downgrade,
-  WebGL context-loss recovery, visibility pause/resume, disposal and leak
-  verification, bundle-size gate in CI.
+- **7 — audio and finale.** The player is wired on both renderers and a missing
+  file is a fully handled state; the licensed track is supplied by the project
+  owner at `public/audio/ambient.m4a` (see `public/audio/README.md`). Also:
+  finale choreography timed as one piece, which is where gap 5 above gets
+  fixed, and replay-reset verification on a device.
+- **8b — tiers and robustness.** `QualityManager` with adaptive downgrade, the
+  aerial LOD preset from gap 6, WebGL context-loss recovery, visibility
+  pause/resume, disposal and leak verification, bundle-size gate in CI.
 - **9 — devices and deployment.** Real Android and in-app webview passes,
   accessibility pass, OG tags, deploy, then generate the QR against the
   production domain and physically scan the print.
+
+### Open on the art direction
+
+- The three derived fog tones (`fogCool`, `fogMid`, `fogWarm`) are invented, not
+  from the brief. They need approval on a real device — §8.11.
+- Every §9.2 tier value is still `[M]`. The Phase 0 gate is open until a
+  mid-range Android has been measured.
 
 ### Timing note
 
