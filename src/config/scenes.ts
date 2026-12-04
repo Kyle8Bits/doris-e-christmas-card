@@ -40,7 +40,7 @@ export const SCENES: readonly SceneConfig[] = [
   text: {
     parts: [{
       phrases: ['Chào bạn,'],
-      reveal: 'phraseFade', delay: 2.4, stagger: 0, duration: 0.9, scaleRem: 2.0,
+      reveal: 'phraseFade', delay: 1.5, stagger: 0, duration: 0.9, scaleRem: 2.0,
     }],
     exit: 'fadeOut', holdBeforeHint: 2.2, anchor: 'centre',
   },
@@ -77,7 +77,7 @@ export const SCENES: readonly SceneConfig[] = [
   text: {
     parts: [{
       phrases: ['tuy tôi không biết bạn là ai...'],
-      reveal: 'phraseRise', delay: 1.5, stagger: 0, duration: 0.95, scaleRem: 1.7,
+      reveal: 'phraseRise', delay: 0.95, stagger: 0, duration: 0.95, scaleRem: 1.7,
     }],
     exit: 'fadeOut', holdBeforeHint: 2.0, anchor: 'lower',
   },
@@ -119,7 +119,7 @@ export const SCENES: readonly SceneConfig[] = [
         'Cũng chẳng biết một năm vừa qua,',
         'cuộc sống đã dịu dàng với bạn hay chưa.',
       ],
-      reveal: 'phraseFade', delay: 1.8, stagger: 0.42, duration: 1.0, scaleRem: 1.45,
+      reveal: 'phraseFade', delay: 1.15, stagger: 0.42, duration: 1.0, scaleRem: 1.45,
     }],
     exit: 'fadeOut', holdBeforeHint: 3.0, anchor: 'lower',
   },
@@ -161,7 +161,7 @@ export const SCENES: readonly SceneConfig[] = [
         'hy vọng bạn vẫn tự hào về bản thân',
         'vì đã đi được đến hôm nay.',
       ],
-      reveal: 'phraseRise', delay: 2.2, stagger: 0.34, duration: 0.95, scaleRem: 1.45,
+      reveal: 'phraseRise', delay: 1.4, stagger: 0.34, duration: 0.95, scaleRem: 1.45,
     }],
     exit: 'riseOut', holdBeforeHint: 3.5, anchor: 'upper',
   },
@@ -208,7 +208,7 @@ export const SCENES: readonly SceneConfig[] = [
         'Mong những điều bạn đang chờ đợi sẽ đến,',
         'những điều khiến bạn muộn phiền sẽ dần qua đi.',
       ],
-      reveal: 'phraseFade', delay: 2.1, stagger: 0.40, duration: 1.0, scaleRem: 1.45,
+      reveal: 'phraseFade', delay: 1.35, stagger: 0.40, duration: 1.0, scaleRem: 1.45,
     }],
     exit: 'fadeOut', holdBeforeHint: 3.0, anchor: 'lower',
   },
@@ -251,7 +251,7 @@ export const SCENES: readonly SceneConfig[] = [
         'khiến mình bất giác mỉm cười',
         'và cảm thấy cuộc sống thật đáng yêu.',
       ],
-      reveal: 'phraseRise', delay: 1.6, stagger: 0.32, duration: 0.9, scaleRem: 1.35,
+      reveal: 'phraseRise', delay: 1.05, stagger: 0.32, duration: 0.9, scaleRem: 1.35,
     }],
     exit: 'fadeOut', holdBeforeHint: 2.6, anchor: 'lower',
   },
@@ -302,7 +302,7 @@ export const SCENES: readonly SceneConfig[] = [
   text: {
     parts: [{
       phrases: ['Mọi người hay chúc giáng sinh vui vẻ'],
-      reveal: 'maskWipe', delay: 1.9, stagger: 0, duration: 1.2, scaleRem: 1.75,
+      reveal: 'maskWipe', delay: 1.2, stagger: 0, duration: 1.2, scaleRem: 1.75,
     }],
     exit: 'fadeOut', holdBeforeHint: 3.2, anchor: 'lower',   // low: clears the tree
   },
@@ -344,7 +344,7 @@ export const SCENES: readonly SceneConfig[] = [
   text: {
     parts: [{
       phrases: ['có người thì chúc mừng năm mới'],
-      reveal: 'phraseRise', delay: 2.0, stagger: 0, duration: 1.1, scaleRem: 1.75,
+      reveal: 'phraseRise', delay: 1.3, stagger: 0, duration: 1.1, scaleRem: 1.75,
     }],
     exit: 'fadeOut', holdBeforeHint: 4.0, anchor: 'lower',
   },
@@ -390,7 +390,7 @@ export const SCENES: readonly SceneConfig[] = [
     parts: [
       {
         phrases: ['Nhưng mình chúc bạn,'],
-        reveal: 'phraseFade', delay: 3.4, stagger: 0, duration: 1.1,
+        reveal: 'phraseFade', delay: 2.2, stagger: 0, duration: 1.1,
         emphasis: 'normal', scaleRem: 1.6,
       },
       {

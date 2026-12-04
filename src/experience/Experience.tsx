@@ -7,6 +7,7 @@ import { Lighting } from './Lighting';
 import { Sky } from './Sky';
 import { Snow } from './Snow';
 import { LAST_SCENE } from '../state/machine';
+import { SCENES } from '../config/scenes';
 import { useExperience } from '../state/useExperience';
 import { useVisibility } from '../lib/useVisibility';
 import {
@@ -58,8 +59,27 @@ export function Experience(): ReactElement {
   }, [audio, scene]);
 
   const snow = snowOf(scene.events);
-  const isFinale = state.sceneIndex === LAST_SCENE;
-  const showMessage = state.status === 'IDLE' || state.status === 'FINALE' || state.status === 'COMPLETED';
+
+  /* The message belongs to the scene being travelled TO, and it is mounted
+   * while the camera is still moving.
+   *
+   * An earlier version rendered nothing during TRANSITIONING, so the overlay
+   * only mounted once the camera timeline finished and the authored delay then
+   * ran on top of it. The real wait from tap to first word was the camera
+   * duration plus the delay - about 4 s on scene 01 against an authored 0.95 s.
+   * That also contradicted docs/IMPLEMENTATION_PLAN.md 21.2, which puts the
+   * entrance at 0.82 of the transition precisely so the words arrive with the
+   * view rather than after it.
+   *
+   * Mounting the incoming scene here makes the authored delay mean what it
+   * says: seconds from the tap. */
+  const activeIndex =
+    state.status === 'TRANSITIONING' && state.pendingTarget !== null
+      ? state.pendingTarget
+      : state.sceneIndex;
+  const activeScene = SCENES[activeIndex] ?? scene;
+  const isFinale = activeIndex === LAST_SCENE;
+  const showMessage = state.status !== 'LOADING';
   const tapEnabled = state.status === 'IDLE' && state.sceneIndex < LAST_SCENE;
 
   const onRevealed = useCallback(() => {
@@ -109,7 +129,7 @@ export function Experience(): ReactElement {
         ? isFinale
           ? (
             <FinaleMessage
-              parts={scene.text.parts as readonly [TextPart, TextPart]}
+              parts={activeScene.text.parts as readonly [TextPart, TextPart]}
               profile={state.motionProfile}
               onStage={(stage) => dispatch({ type: 'FINALE_STAGE', stage })}
               onDone={() => dispatch({ type: 'FINALE_DONE' })}
@@ -117,11 +137,11 @@ export function Experience(): ReactElement {
           )
           : (
             <MessageOverlay
-              part={scene.text.parts[0]}
-              identity={`s${scene.id}`}
-              anchor={scene.text.anchor}
+              part={activeScene.text.parts[0]}
+              identity={`s${activeScene.id}`}
+              anchor={activeScene.text.anchor}
               profile={state.motionProfile}
-              exit={scene.text.exit}
+              exit={activeScene.text.exit}
               onRevealed={onRevealed}
             />
           )

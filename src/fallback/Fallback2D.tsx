@@ -53,8 +53,16 @@ const SNOW_COUNT = 40;
 export default function Fallback2D(): ReactElement {
   const [state, dispatch] = useReducer(reduce, START_STATE);
   const { status, sceneIndex, motionProfile } = state;
+  /* `scene` is where the plate currently is; `activeScene` is where the story
+   * currently is. They differ only during a transition, when sceneIndex still
+   * points at the outgoing scene and pendingTarget holds the incoming one. The
+   * message belongs to the incoming scene and mounts while the plate is still
+   * cross-fading, so its authored delay is measured from the tap. */
   const scene: SceneConfig = SCENES[sceneIndex];
-  const isFinale = sceneIndex === LAST_SCENE;
+  const activeIndex =
+    status === 'TRANSITIONING' && state.pendingTarget !== null ? state.pendingTarget : sceneIndex;
+  const activeScene: SceneConfig = SCENES[activeIndex] ?? scene;
+  const isFinale = activeIndex === LAST_SCENE;
 
   /* ── motion preference, live ── */
   const liveProfile = useReducedMotion();
@@ -165,7 +173,10 @@ export default function Fallback2D(): ReactElement {
   /* ── derived UI rules, mirroring the 3D path ── */
   const tapEnabled = status === 'IDLE' && sceneIndex < LAST_SCENE;
   const hintVisible = status === 'IDLE' && sceneIndex < LAST_SCENE;
-  const showMessage = status !== 'TRANSITIONING';
+  /* Same correction as the 3D path: the incoming scene's message mounts while
+   * the plate is still cross-fading, so the authored delay is measured from the
+   * tap rather than from the moment the transition ends. */
+  const showMessage = status !== 'LOADING';
   const replayVisible = isFinale && status === 'COMPLETED';
 
   return (
@@ -188,7 +199,7 @@ export default function Fallback2D(): ReactElement {
             ? (
               <FinaleMessage
                 key="s8"
-                parts={scene.text.parts as readonly [TextPart, TextPart]}
+                parts={activeScene.text.parts as readonly [TextPart, TextPart]}
                 profile={motionProfile}
                 onStage={onStage}
                 onDone={onDone}
@@ -196,12 +207,12 @@ export default function Fallback2D(): ReactElement {
             )
             : (
               <MessageOverlay
-                key={`s${scene.id}`}
-                part={scene.text.parts[0]}
-                identity={`s${scene.id}`}
-                anchor={scene.text.anchor}
+                key={`s${activeScene.id}`}
+                part={activeScene.text.parts[0]}
+                identity={`s${activeScene.id}`}
+                anchor={activeScene.text.anchor}
                 profile={motionProfile}
-                exit={scene.text.exit}
+                exit={activeScene.text.exit}
                 onRevealed={onRevealed}
               />
             )

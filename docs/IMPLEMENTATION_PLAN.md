@@ -17,6 +17,73 @@ continuous across the pair (the spec holds sections 1–14, this file holds 15�
 
 ---
 
+## Build status — 2026-12-05
+
+Kept here rather than in a chat log so it survives. Update it as phases land.
+
+### Done
+
+| Phase | State |
+| --- | --- |
+| 0 — feasibility prototype | Built and measured. **Gate still open**: iPhone 14 Pro was vsync-bound (59 FPS at every setting), which proves headroom on high-end iOS and nothing about the mid-range Android floor. See "Phase 0 results". |
+| 1 — foundation | `src/config` extracted verbatim from §19 so the nine Vietnamese messages cannot drift. Fixture + byte-equality test. |
+| 2 — state machine | Pure reducer, rapid-tap guard is the absence of an edge. |
+| 3a — forest half | Terrain, snow path, instanced pines, lanterns, shared material registry, procedural halo textures. |
+| 4 — camera | Tween engine replacing GSAP, ambient oscillators and generators, fingerprint tripwire. |
+| 5 — UI | Message overlay with phrase staggering, two-part finale, tap layer, controls. **Fonts not installed — see gaps.** |
+| 8a — 2D fallback | Shares the machine, the config and the overlay. Acceptance test A18 passing. |
+| Integration | Capability-gated router, error boundary to 2D, lighting controller, procedural sky, camera-following snow. |
+
+Measured: **387 KB gzipped** initial transfer against a 600 KB gate. 58 tests
+passing, typecheck clean, `npm run build` clean.
+
+### Gaps outside any phase label — fix these first
+
+1. **Fonts are entirely absent.** `public/fonts/` is empty and there is no
+   `@font-face` anywhere, so `font-family: Lora, Georgia, serif` currently
+   renders in **Georgia**. All of §10.1 is unimplemented: no subsetting, no
+   preload, no metric-matched fallback. This is visible on screen today and it
+   affects every screenshot taken from here on.
+2. **No keyboard interaction and no accessible advance control.** §5.4 wants
+   Space/Enter/ArrowRight to advance and `R` to replay; §12.4 wants a
+   visually-hidden focusable button so assistive tech can advance the story.
+   Neither exists — the component was dropped when the UI work was handed out.
+3. `src/lib/useCanvasResize.ts` is written but unreferenced.
+4. `src/prototype/` is retained as the measurement harness but is no longer
+   reachable from the app, so it will rot unless given a dev-only route.
+
+### Remaining phases
+
+- **3b — the rest of the world.** Bridge, frozen river, hills, distant
+  mountains, cottages with lit windows, chimney smoke, snowmen, presents, the
+  big Christmas tree and its star, contact-shadow decals, village props. The
+  largest remaining block, and the reason scenes 04–08 currently travel the
+  same forest geometry.
+- **6 — environment layer.** `EnvironmentOrchestrator` to play the typed events
+  already authored in `scenes.ts`: sequential lantern illumination (scene 03's
+  look-back beat), window illumination, golden motes, the shooting star,
+  fireworks, progressive tree lights, tree sway.
+- **7 — audio and finale.** System is wired; the licensed track is supplied by
+  the project owner. Plus finale choreography polish and replay-reset checks.
+- **8b — tiers and robustness.** `QualityManager` with adaptive downgrade,
+  WebGL context-loss recovery, visibility pause/resume, disposal and leak
+  verification, bundle-size gate in CI.
+- **9 — devices and deployment.** Real Android and in-app webview passes,
+  accessibility pass, OG tags, deploy, then generate the QR against the
+  production domain and physically scan the print.
+
+### Timing note
+
+The authored `text.parts[].delay` means **seconds from the tap**. That only
+became true once the message overlay was mounted during the transition rather
+than after it; before that the real wait was the camera duration plus the delay
+(about 4 s on scene 01 against an authored 0.95 s). Add ~0.32 s for the outgoing
+message's exit, because the overlay's `AnimatePresence` runs in `mode="wait"`.
+Current delays are ~36% below the original authored values at the owner's
+request.
+
+---
+
 ## 15. Recommended stack and dependency versions
 
 All versions below were **checked against the npm registry on 2026-12-04** and chosen to be mutually
@@ -690,7 +757,7 @@ export const SCENES: readonly SceneConfig[] = [
   text: {
     parts: [{
       phrases: ['Chào bạn,'],
-      reveal: 'phraseFade', delay: 2.4, stagger: 0, duration: 0.9, scaleRem: 2.0,
+      reveal: 'phraseFade', delay: 1.5, stagger: 0, duration: 0.9, scaleRem: 2.0,
     }],
     exit: 'fadeOut', holdBeforeHint: 2.2, anchor: 'centre',
   },
@@ -727,7 +794,7 @@ export const SCENES: readonly SceneConfig[] = [
   text: {
     parts: [{
       phrases: ['tuy tôi không biết bạn là ai...'],
-      reveal: 'phraseRise', delay: 1.5, stagger: 0, duration: 0.95, scaleRem: 1.7,
+      reveal: 'phraseRise', delay: 0.95, stagger: 0, duration: 0.95, scaleRem: 1.7,
     }],
     exit: 'fadeOut', holdBeforeHint: 2.0, anchor: 'lower',
   },
@@ -769,7 +836,7 @@ export const SCENES: readonly SceneConfig[] = [
         'Cũng chẳng biết một năm vừa qua,',
         'cuộc sống đã dịu dàng với bạn hay chưa.',
       ],
-      reveal: 'phraseFade', delay: 1.8, stagger: 0.42, duration: 1.0, scaleRem: 1.45,
+      reveal: 'phraseFade', delay: 1.15, stagger: 0.42, duration: 1.0, scaleRem: 1.45,
     }],
     exit: 'fadeOut', holdBeforeHint: 3.0, anchor: 'lower',
   },
@@ -811,7 +878,7 @@ export const SCENES: readonly SceneConfig[] = [
         'hy vọng bạn vẫn tự hào về bản thân',
         'vì đã đi được đến hôm nay.',
       ],
-      reveal: 'phraseRise', delay: 2.2, stagger: 0.34, duration: 0.95, scaleRem: 1.45,
+      reveal: 'phraseRise', delay: 1.4, stagger: 0.34, duration: 0.95, scaleRem: 1.45,
     }],
     exit: 'riseOut', holdBeforeHint: 3.5, anchor: 'upper',
   },
@@ -858,7 +925,7 @@ export const SCENES: readonly SceneConfig[] = [
         'Mong những điều bạn đang chờ đợi sẽ đến,',
         'những điều khiến bạn muộn phiền sẽ dần qua đi.',
       ],
-      reveal: 'phraseFade', delay: 2.1, stagger: 0.40, duration: 1.0, scaleRem: 1.45,
+      reveal: 'phraseFade', delay: 1.35, stagger: 0.40, duration: 1.0, scaleRem: 1.45,
     }],
     exit: 'fadeOut', holdBeforeHint: 3.0, anchor: 'lower',
   },
@@ -901,7 +968,7 @@ export const SCENES: readonly SceneConfig[] = [
         'khiến mình bất giác mỉm cười',
         'và cảm thấy cuộc sống thật đáng yêu.',
       ],
-      reveal: 'phraseRise', delay: 1.6, stagger: 0.32, duration: 0.9, scaleRem: 1.35,
+      reveal: 'phraseRise', delay: 1.05, stagger: 0.32, duration: 0.9, scaleRem: 1.35,
     }],
     exit: 'fadeOut', holdBeforeHint: 2.6, anchor: 'lower',
   },
@@ -947,7 +1014,7 @@ export const SCENES: readonly SceneConfig[] = [
   text: {
     parts: [{
       phrases: ['Mọi người hay chúc giáng sinh vui vẻ'],
-      reveal: 'maskWipe', delay: 1.9, stagger: 0, duration: 1.2, scaleRem: 1.75,
+      reveal: 'maskWipe', delay: 1.2, stagger: 0, duration: 1.2, scaleRem: 1.75,
     }],
     exit: 'fadeOut', holdBeforeHint: 3.2, anchor: 'lower',   // low: clears the tree
   },
@@ -989,7 +1056,7 @@ export const SCENES: readonly SceneConfig[] = [
   text: {
     parts: [{
       phrases: ['có người thì chúc mừng năm mới'],
-      reveal: 'phraseRise', delay: 2.0, stagger: 0, duration: 1.1, scaleRem: 1.75,
+      reveal: 'phraseRise', delay: 1.3, stagger: 0, duration: 1.1, scaleRem: 1.75,
     }],
     exit: 'fadeOut', holdBeforeHint: 4.0, anchor: 'lower',
   },
@@ -1035,7 +1102,7 @@ export const SCENES: readonly SceneConfig[] = [
     parts: [
       {
         phrases: ['Nhưng mình chúc bạn,'],
-        reveal: 'phraseFade', delay: 3.4, stagger: 0, duration: 1.1,
+        reveal: 'phraseFade', delay: 2.2, stagger: 0, duration: 1.1,
         emphasis: 'normal', scaleRem: 1.6,
       },
       {
