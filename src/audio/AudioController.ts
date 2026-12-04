@@ -272,6 +272,36 @@ export class AudioController {
     };
   }
 
+  /**
+   * Undoes `dispose`, so the controller can be used again.
+   *
+   * This exists for React StrictMode, which in development mounts, immediately
+   * simulates an unmount, and mounts again, to surface effects that are not
+   * cleanup-safe. The cleanup here disposes the controller — correctly — but
+   * the controller itself is held in a `useMemo` with no dependencies, so the
+   * same instance survives into the second mount already disposed. Every later
+   * `prefetch` and `unlock` then returned at the `disposed` guard, no element
+   * was ever created, and the card was silent on every device in development
+   * while being perfectly fine in a production build.
+   *
+   * The alternative fixes were worse. Dropping the `disposed` guard would let
+   * a genuinely unmounted controller resurrect itself and play over whatever
+   * replaced the experience. Not disposing at all would leak the element and
+   * its listeners. Pairing an explicit revive with the dispose keeps both
+   * properties: terminal on a real unmount, recoverable on a remount.
+   *
+   * Called from the same effect that registers the disposal, which is declared
+   * before the effect that prefetches, so ordering does the rest.
+   */
+  revive(): void {
+    if (!this.disposed) return;
+    this.disposed = false;
+    this.failed = false;
+    this.fetched = false;
+    this.wantPlaying = false;
+    this.setAvailable(true);
+  }
+
   dispose(): void {
     try {
       this.disposed = true;

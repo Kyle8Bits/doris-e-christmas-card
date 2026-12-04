@@ -291,3 +291,42 @@ describe('describe()', () => {
     expect(d.paused).toBe(false);
   });
 });
+
+describe('React StrictMode', () => {
+  it('survives the simulated unmount that runs cleanup right after mount', () => {
+    // This is the bug that made the card silent on every device in
+    // development while a production build was fine. StrictMode mounts, runs
+    // the effect cleanup, and mounts again; the controller lives in a useMemo
+    // with no dependencies, so the same instance comes back disposed and every
+    // later call bailed at the `disposed` guard. The readout said `el N` — no
+    // element had ever been created.
+    const audio = new AudioController('/audio/ambient.m4a');
+    audio.setMuted(false);
+    audio.rampTo(0.45, 0);
+
+    // First mount, then StrictMode's cleanup.
+    audio.dispose();
+    // Second mount.
+    audio.revive();
+
+    audio.prefetch();
+    audio.unlock();
+
+    const el = made[made.length - 1];
+    expect(made.length).toBeGreaterThan(0);
+    expect(el.playCalls).toBe(1);
+    expect(el.muted).toBe(false);
+    expect(el.volume).toBeCloseTo(0.45);
+    expect(audio.describe().hasElement).toBe(true);
+  });
+
+  it('stays terminal without an explicit revive', () => {
+    // The guard still has to hold for a genuine unmount, or a disposed
+    // controller could resurrect and play over whatever replaced the card.
+    const audio = new AudioController('/audio/ambient.m4a');
+    audio.dispose();
+    audio.prefetch();
+    audio.unlock();
+    expect(made).toHaveLength(0);
+  });
+});

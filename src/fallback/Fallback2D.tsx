@@ -77,7 +77,14 @@ export default function Fallback2D(): ReactElement {
    * QR scans actually land, so it carries the same soundtrack on the same
    * terms. A missing or blocked track stays a fully handled state. */
   const audio = useMemo(() => new AudioController('/audio/ambient.m4a'), []);
-  useEffect(() => () => audio.dispose(), [audio]);
+  useEffect(() => {
+    // Paired on purpose: StrictMode runs this cleanup once immediately after
+    // mount, and without the revive the controller spends the rest of the
+    // session disposed. Declared before the prefetch effect so the order works
+    // out on the second mount.
+    audio.revive();
+    return () => audio.dispose();
+  }, [audio]);
   const audioAvailable = useAudioAvailable(audio);
   useEffect(() => {
     audio.setMuted(state.isMuted);

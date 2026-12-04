@@ -46,7 +46,14 @@ export function Experience(): ReactElement {
   );
 
   const audio = useMemo(() => new AudioController('/audio/ambient.m4a'), []);
-  useEffect(() => () => audio.dispose(), [audio]);
+  useEffect(() => {
+    // Paired on purpose: StrictMode runs this cleanup once immediately after
+    // mount, and without the revive the controller spends the rest of the
+    // session disposed. Declared before the prefetch effect so the order works
+    // out on the second mount.
+    audio.revive();
+    return () => audio.dispose();
+  }, [audio]);
 
   /* Audio must be unlocked inside the gesture task, so this cannot live in an
    * effect. It is the one imperative call made straight from the tap handler. */

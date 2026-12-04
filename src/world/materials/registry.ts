@@ -118,6 +118,12 @@ function create(key: MaterialKey): THREE.Material {
         blending: THREE.MultiplyBlending,
         transparent: true,
         depthWrite: false,
+        // Required by MultiplyBlending since three r152, and three logs a
+        // console.error every frame without it. That is not only noise: an
+        // error call inside the render loop is genuinely expensive, and with
+        // the browser devtools open it was firing once per frame for the whole
+        // session.
+        premultipliedAlpha: true,
       });
   }
 }
