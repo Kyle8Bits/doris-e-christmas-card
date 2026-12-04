@@ -20,6 +20,7 @@ import { useReducedMotion } from '../lib/useReducedMotion';
 import { useVisibility } from '../lib/useVisibility';
 import { useKeyboardControls } from '../lib/useKeyboardControls';
 import { AudioController } from '../audio/AudioController';
+import { useAudioAvailable } from '../audio/useAudioAvailable';
 import { LAST_SCENE, initialState, reduce, type ExperienceState } from '../state/machine';
 import { AccessibleAdvanceButton } from '../ui/AccessibleAdvanceButton';
 import { FinaleMessage } from '../ui/FinaleMessage';
@@ -76,6 +77,7 @@ export default function Fallback2D(): ReactElement {
    * terms. A missing or blocked track stays a fully handled state. */
   const audio = useMemo(() => new AudioController('/audio/ambient.m4a'), []);
   useEffect(() => () => audio.dispose(), [audio]);
+  const audioAvailable = useAudioAvailable(audio);
   useEffect(() => {
     audio.setMuted(state.isMuted);
   }, [audio, state.isMuted]);
@@ -272,7 +274,7 @@ export default function Fallback2D(): ReactElement {
       <AccessibleAdvanceButton enabled={tapEnabled} onAdvance={onAdvance} />
       <MuteButton
         muted={state.isMuted}
-        available={audio.available}
+        available={audioAvailable}
         onToggle={() => dispatch({ type: 'TOGGLE_MUTE' })}
       />
       {replayVisible ? <ReplayButton onReplay={onReplay} /> : null}

@@ -29,6 +29,8 @@ export class AudioController {
   private pageVisible = true;
   private isAvailable = false;
   private disposed = false;
+  /** Observers of `available`. See `onAvailabilityChange`. */
+  private watchers = new Set<(available: boolean) => void>();
 
   constructor(src: string) {
     this.src = src;
@@ -37,6 +39,37 @@ export class AudioController {
   /** True only after `canplay` fires, and never after a failure. */
   get available(): boolean {
     return this.isAvailable;
+  }
+
+  /**
+   * Subscribe to changes in `available`. Returns an unsubscribe function.
+   *
+   * Reading the getter during render is not enough on its own: it flips inside
+   * a `canplay` listener, which React knows nothing about, so the mute control
+   * only appeared when some unrelated state change happened to re-render the
+   * tree. That worked by accident — scene 00 settling from INTRO to IDLE
+   * happens a few seconds in and did the job — but it meant the control's
+   * appearance depended on a coincidence rather than on the audio being ready.
+   */
+  onAvailabilityChange(fn: (available: boolean) => void): () => void {
+    this.watchers.add(fn);
+    return () => {
+      this.watchers.delete(fn);
+    };
+  }
+
+  private setAvailable(available: boolean): void {
+    if (this.isAvailable === available) return;
+    this.isAvailable = available;
+    // Iterate a copy: a watcher that unsubscribes while being notified must not
+    // corrupt this iteration.
+    for (const fn of [...this.watchers]) {
+      try {
+        fn(available);
+      } catch {
+        // A broken observer must not take audio down with it.
+      }
+    }
   }
 
   /**
@@ -179,7 +212,8 @@ export class AudioController {
   dispose(): void {
     try {
       this.disposed = true;
-      this.isAvailable = false;
+      this.setAvailable(false);
+      this.watchers.clear();
       this.wantPlaying = false;
       this.cancelRamp();
 
@@ -209,12 +243,12 @@ export class AudioController {
     el.src = this.src;
 
     this.listen(el, 'canplay', () => {
-      this.isAvailable = !this.failed && !this.disposed;
+      this.setAvailable(!this.failed && !this.disposed);
     });
     this.listen(el, 'error', () => {
       // Missing file or decode failure. Permanent, and not a story event.
       this.failed = true;
-      this.isAvailable = false;
+      this.setAvailable(false);
       this.cancelRamp();
     });
     this.listen(el, 'pause', () => {

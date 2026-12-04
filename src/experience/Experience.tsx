@@ -28,6 +28,7 @@ import {
   TapLayer,
 } from '../ui';
 import { AudioController } from '../audio/AudioController';
+import { useAudioAvailable } from '../audio/useAudioAvailable';
 import type { TextPart } from '../config/types';
 
 export function Experience(): ReactElement {
@@ -56,6 +57,7 @@ export function Experience(): ReactElement {
     dispatch({ type: 'ADVANCE' });
   }, [audio, dispatch]);
 
+  const audioAvailable = useAudioAvailable(audio);
   useEffect(() => {
     audio.setMuted(state.isMuted);
   }, [audio, state.isMuted]);
@@ -206,7 +208,7 @@ export function Experience(): ReactElement {
       <AccessibleAdvanceButton enabled={tapEnabled} onAdvance={onAdvance} />
       <MuteButton
         muted={state.isMuted}
-        available={audio.available}
+        available={audioAvailable}
         onToggle={() => dispatch({ type: 'TOGGLE_MUTE' })}
       />
       {state.status === 'COMPLETED' ? (
