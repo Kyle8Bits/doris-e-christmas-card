@@ -1,0 +1,143 @@
+import { Suspense, useCallback, useEffect, useMemo, useRef, type ReactElement } from 'react';
+import * as THREE from 'three';
+import { Canvas } from '@react-three/fiber';
+import { CameraRig } from '../camera/CameraRig';
+import { World } from './World';
+import { Lighting } from './Lighting';
+import { Sky } from './Sky';
+import { Snow } from './Snow';
+import { LAST_SCENE } from '../state/machine';
+import { useExperience } from '../state/useExperience';
+import { useVisibility } from '../lib/useVisibility';
+import {
+  FinaleMessage,
+  LoadingVeil,
+  MessageOverlay,
+  MuteButton,
+  ProgressDots,
+  ReplayButton,
+  TapHint,
+  TapLayer,
+} from '../ui';
+import { AudioController } from '../audio/AudioController';
+import type { EnvEvent, TextPart } from '../config/types';
+
+/** The snowfall event authored on a scene, if any. */
+const snowOf = (events: readonly EnvEvent[]): { density: number; windX: number } => {
+  const e = events.find((ev): ev is Extract<EnvEvent, { type: 'snowfall' }> => ev.type === 'snowfall');
+  return e ? { density: e.density, windX: e.windX } : { density: 0.5, windX: 0 };
+};
+
+export function Experience(): ReactElement {
+  const { state, dispatch, settings, scene } = useExperience();
+  const visible = useVisibility();
+
+  const audio = useMemo(() => new AudioController('/audio/ambient.m4a'), []);
+  useEffect(() => () => audio.dispose(), [audio]);
+
+  /* Audio must be unlocked inside the gesture task, so this cannot live in an
+   * effect. It is the one imperative call made straight from the tap handler. */
+  const unlockedRef = useRef(false);
+  const onAdvance = useCallback(() => {
+    if (!unlockedRef.current) {
+      unlockedRef.current = true;
+      audio.unlock();
+    }
+    dispatch({ type: 'ADVANCE' });
+  }, [audio, dispatch]);
+
+  useEffect(() => {
+    audio.setMuted(state.isMuted);
+  }, [audio, state.isMuted]);
+
+  /* The crescendo: one volume ramp across the last two scenes, which is how the
+   * brief's "subtle musical crescendo" is delivered without a second stem. */
+  useEffect(() => {
+    const cue = scene.audio;
+    audio.rampTo(cue.targetVolume, cue.fade);
+  }, [audio, scene]);
+
+  const snow = snowOf(scene.events);
+  const isFinale = state.sceneIndex === LAST_SCENE;
+  const showMessage = state.status === 'IDLE' || state.status === 'FINALE' || state.status === 'COMPLETED';
+  const tapEnabled = state.status === 'IDLE' && state.sceneIndex < LAST_SCENE;
+
+  const onRevealed = useCallback(() => {
+    // Only the opening needs a nudge; every other scene is settled by the
+    // camera director's own timeline completion.
+    if (state.status === 'INTRO') {
+      dispatch({ type: 'TIMELINE_DONE', sceneIndex: state.sceneIndex });
+    }
+  }, [dispatch, state.status, state.sceneIndex]);
+
+  return (
+    <div className="no-tap" style={{ position: 'fixed', inset: 0, overflow: 'hidden' }}>
+      <Canvas
+        dpr={[1, settings.maxDpr]}
+        frameloop={visible ? 'always' : 'never'}
+        gl={{
+          antialias: settings.antialias,
+          powerPreference: 'high-performance',
+          failIfMajorPerformanceCaveat: false,
+        }}
+        onCreated={({ gl }) => {
+          gl.toneMapping = THREE.ACESFilmicToneMapping;
+          gl.toneMappingExposure = scene.lighting.exposure;
+          gl.outputColorSpace = THREE.SRGBColorSpace;
+          gl.shadowMap.enabled = false;
+        }}
+        onPointerMissed={undefined}
+        style={{ position: 'absolute', inset: 0 }}
+      >
+        <Suspense fallback={null}>
+          <CameraRig />
+          <Sky />
+          <Lighting />
+          <World />
+          <Snow
+            tier={state.tier}
+            profile={state.motionProfile}
+            density={snow.density}
+            windX={snow.windX}
+          />
+        </Suspense>
+      </Canvas>
+
+      <LoadingVeil visible={state.status === 'LOADING'} />
+
+      {showMessage
+        ? isFinale
+          ? (
+            <FinaleMessage
+              parts={scene.text.parts as readonly [TextPart, TextPart]}
+              profile={state.motionProfile}
+              onStage={(stage) => dispatch({ type: 'FINALE_STAGE', stage })}
+              onDone={() => dispatch({ type: 'FINALE_DONE' })}
+            />
+          )
+          : (
+            <MessageOverlay
+              part={scene.text.parts[0]}
+              identity={`s${scene.id}`}
+              anchor={scene.text.anchor}
+              profile={state.motionProfile}
+              exit={scene.text.exit}
+              onRevealed={onRevealed}
+            />
+          )
+        : null}
+
+      <ProgressDots total={LAST_SCENE + 1} current={state.sceneIndex} />
+      <TapHint visible={tapEnabled} />
+      <TapLayer onAdvance={onAdvance} enabled={tapEnabled} />
+      <MuteButton
+        muted={state.isMuted}
+        available={audio.available}
+        onToggle={() => dispatch({ type: 'TOGGLE_MUTE' })}
+      />
+      {state.status === 'COMPLETED' ? (
+        <ReplayButton onReplay={() => dispatch({ type: 'REPLAY' })} />
+      ) : null}
+    </div>
+  );
+}

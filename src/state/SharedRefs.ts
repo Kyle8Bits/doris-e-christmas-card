@@ -30,6 +30,13 @@ export interface SharedRefs {
   tier: QualityTier;
   /** Highest scene index whose geometry is built. */
   readyThrough: SceneIndex;
+  /** Per-lantern illumination, 0..1. Written by the environment layer, read
+   *  inside useFrame by the instanced lanterns, so the sequential light-up in
+   *  scenes 03 and 05 never passes through React state. Null until the world
+   *  mounts, and null in the 2D fallback. */
+  lanternLit: { current: Float32Array } | null;
+  /** Per-window illumination, same contract. Phase 3b. */
+  windowLit: { current: Float32Array } | null;
 }
 
 /**
@@ -50,6 +57,8 @@ export function createSharedRefs(): SharedRefs {
     envClock: 0,
     tier: 'balanced',
     readyThrough: 0,
+    lanternLit: null,
+    windowLit: null,
   };
 }
 
