@@ -20,6 +20,7 @@ import { useReducedMotion } from '../lib/useReducedMotion';
 import { useVisibility } from '../lib/useVisibility';
 import { useKeyboardControls } from '../lib/useKeyboardControls';
 import { AudioController } from '../audio/AudioController';
+import { AudioDebug } from '../audio/AudioDebug';
 import { useAudioAvailable } from '../audio/useAudioAvailable';
 import { LAST_SCENE, initialState, reduce, type ExperienceState } from '../state/machine';
 import { AccessibleAdvanceButton } from '../ui/AccessibleAdvanceButton';
@@ -267,6 +268,7 @@ export default function Fallback2D(): ReactElement {
           : null}
       </AnimatePresence>
 
+      <AudioDebug audio={audio} />
       <ProgressDots total={LAST_SCENE + 1} current={sceneIndex} />
       <TapHint visible={hintVisible} />
       <TapLayer enabled={tapEnabled} onAdvance={onAdvance} />

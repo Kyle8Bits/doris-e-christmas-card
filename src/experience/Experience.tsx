@@ -7,6 +7,7 @@ import { Lighting } from './Lighting';
 import { Sky } from './Sky';
 import { Snow } from './Snow';
 import { RendererHealth } from './RendererHealth';
+
 import { QualityManager } from '../perf/QualityManager';
 import { EnvironmentOrchestrator } from '../environment/EnvironmentOrchestrator';
 import { createChannels } from '../environment/channels';
@@ -29,6 +30,7 @@ import {
 } from '../ui';
 import { AudioController } from '../audio/AudioController';
 import { useAudioAvailable } from '../audio/useAudioAvailable';
+import { AudioDebug } from '../audio/AudioDebug';
 import type { TextPart } from '../config/types';
 
 export function Experience(): ReactElement {
@@ -202,6 +204,8 @@ export function Experience(): ReactElement {
       </Canvas>
 
       <LoadingVeil visible={state.status === 'LOADING'} />
+      {/* Development only; stripped from production builds. */}
+      <AudioDebug audio={audio} />
 
       {showMessage
         ? isFinale
