@@ -14,6 +14,7 @@ import { SCENES } from '../config/scenes';
 import type { EnvEvent, MotionProfile, SceneConfig } from '../config/types';
 import { createChannels, resetChannels, type EnvChannels } from './channels';
 import { compile, isComplete, step, type EnvSchedule } from './events';
+import { MAX_EVENT_HOLD } from '../state/TransitionGate';
 import { lanternPlacements, windowSlots } from '../world/placement';
 
 const LANTERNS = lanternPlacements().length;
@@ -52,12 +53,19 @@ describe('nothing happens before its authored delay', () => {
     expect(c.fireworks.current.active).toBe(false);
   });
 
-  it('holds scene 00 lanterns dark until their 1.6 s delay', () => {
+  it('holds scene 00 lanterns dark until their authored delay', () => {
+    // The delay is read from the config rather than written out here. An
+    // earlier version hard-coded 1.6 s and then failed when the opening was
+    // retuned to 1.0 s, which told us nothing about the code under test.
+    const event = SCENES[0].events.find(
+      (e): e is Extract<EnvEvent, { type: 'lanterns' }> => e.type === 'lanterns',
+    );
+    expect(event).toBeTruthy();
     const c = fresh();
     const s = schedule(SCENES[0], 'full', c);
-    advance(s, c, 1.5);
+    advance(s, c, event!.delay - 0.1);
     expect(Math.max(...c.lanternLit.current)).toBe(0);
-    advance(s, c, 0.4);
+    advance(s, c, 0.5);
     expect(Math.max(...c.lanternLit.current)).toBeGreaterThan(0);
   });
 });
@@ -279,5 +287,42 @@ describe('the schedule is driven by frames, not by wall time', () => {
     const s = schedule(SCENES[3], 'full', c);
     step(s, c, -5);
     expect(s.elapsed).toBe(0);
+  });
+});
+
+describe('authored event timings fit the scenes they belong to', () => {
+  it('never needs the gate cap to truncate a held scene', () => {
+    // The four scenes authored as `cameraTimelineAndEvents` hold the next tap
+    // until their events finish. MAX_EVENT_HOLD caps that wait, so an event
+    // tuned too long does not make the card feel unresponsive — but a scene
+    // that relies on the cap has a beat being cut off, which is a quieter kind
+    // of wrong.
+    //
+    // This assertion is the reason the staggers are what they are. The window
+    // sequences were first authored against a guess of ~70 evenly spread
+    // windows; the real zones hold 41 / 26 / 12, which pushed scene 04's
+    // events out to 9.2 s under a 3.4 s camera move. Changing a stagger
+    // without re-checking this is exactly the mistake it catches.
+    for (const scene of SCENES) {
+      if (scene.completion.kind !== 'cameraTimelineAndEvents') continue;
+      const s = compile(scene, 'full', fresh());
+      const hold = s.duration - scene.camera.duration;
+      expect(
+        s.duration,
+        `scene ${scene.id} holds the tap for ${hold.toFixed(2)} s past its camera`,
+      ).toBeLessThanOrEqual(scene.camera.duration + MAX_EVENT_HOLD);
+      expect(s.gateAt).toBe(s.duration);
+    }
+  });
+
+  it('reports a gate deadline no later than the cap for every scene', () => {
+    // Including scene 08, whose looping fireworks mean its authored duration
+    // legitimately exceeds the cap. The gate is not what settles that scene —
+    // its condition is `minDwell` and the finale overlay reports completion —
+    // but the deadline must still be bounded in case it ever is.
+    for (const scene of SCENES) {
+      const s = compile(scene, 'full', fresh());
+      expect(s.gateAt).toBeLessThanOrEqual(scene.camera.duration + MAX_EVENT_HOLD);
+    }
   });
 });

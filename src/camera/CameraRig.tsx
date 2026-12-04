@@ -11,7 +11,7 @@ import { CameraDirector } from './CameraDirector';
  * never used, and this component's camera is the only one the director drives.
  */
 export function CameraRig(): ReactElement | null {
-  const { refs, bus } = useExperience();
+  const { refs } = useExperience();
   const cameraRef = useRef<THREE.PerspectiveCamera>(null);
   const directorRef = useRef<CameraDirector | null>(null);
 
@@ -23,8 +23,13 @@ export function CameraRig(): ReactElement | null {
     const camera = cameraRef.current;
     if (camera === null) return undefined;
 
+    // Reports to the transition gate rather than emitting TIMELINE_DONE
+    // itself. For most scenes the gate passes it straight through; for the four
+    // authored as 'cameraTimelineAndEvents' it also waits on the environment
+    // layer, so a tap cannot land early and skip the beat the scene exists to
+    // show.
     const director = new CameraDirector(camera, (sceneIndex) => {
-      bus.emit({ type: 'TIMELINE_DONE', sceneIndex });
+      refs.transitionGate.settle('camera', sceneIndex);
     });
     directorRef.current = director;
     refs.cameraDirector = director;
@@ -34,7 +39,7 @@ export function CameraRig(): ReactElement | null {
       if (refs.cameraDirector === director) refs.cameraDirector = null;
       directorRef.current = null;
     };
-  }, [refs, bus]);
+  }, [refs]);
 
   // Priority -1 is the only negative priority in the app, and it is deliberate.
   // It must run before every other per-frame system and before the render, so

@@ -61,6 +61,10 @@ export function EnvironmentOrchestrator({
         schedule.current = null;
         resetChannels(channels);
       },
+      isBusy() {
+        const live = schedule.current;
+        return live !== null && live.elapsed < live.gateAt;
+      },
     };
     refs.environment = handle;
     return () => {
@@ -77,6 +81,22 @@ export function EnvironmentOrchestrator({
 
     const live = schedule.current;
     if (live) step(live, channels, dt);
+
+    /* The events half of the transition gate.
+     *
+     * Only this component can answer for that contributor, so it polls rather
+     * than being called. Three of the four branches settle immediately, and
+     * that is deliberate: a gate left waiting on a schedule that is missing,
+     * or that belongs to a scene the story has already left, would hold the
+     * card unresponsive forever. The only branch that waits is the one where
+     * this scene's own events are still running, and even that is bounded by
+     * gateAt. */
+    const waiting = refs.transitionGate.pendingEvents();
+    if (waiting !== null) {
+      if (live === null || live.sceneId !== waiting || live.elapsed >= live.gateAt) {
+        refs.transitionGate.settle('events', waiting);
+      }
+    }
   }, -0.5);
 
   return (

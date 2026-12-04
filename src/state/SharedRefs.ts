@@ -1,4 +1,5 @@
 import type { ExperienceEvent } from './machine';
+import { createTransitionGate, type TransitionGate } from './TransitionGate';
 import type { MotionProfile, QualityTier, SceneConfig, SceneIndex } from '../config/types';
 
 /**
@@ -17,9 +18,17 @@ export interface CameraDirectorHandle {
 export interface EnvironmentHandle {
   schedule(scene: SceneConfig, profile: MotionProfile): void;
   reset(): void;
+  /** True while the current scene's authored events are still playing, up to
+   *  the gate deadline. The transition gate is driven by the orchestrator
+   *  reporting in rather than by polling this; it is here for diagnostics. */
+  isBusy(): boolean;
 }
 
 export interface SharedRefs {
+  /** Decides when a transition is done, when both the camera and the
+   *  environment have a say. Created with the refs and never replaced, so the
+   *  camera rig and the orchestrator can both hold it. */
+  readonly transitionGate: TransitionGate;
   /** Installed by CameraRig once the canvas exists. Null in the 2D fallback. */
   cameraDirector: CameraDirectorHandle | null;
   /** Installed by EnvironmentOrchestrator. Null in the 2D fallback. */
@@ -58,8 +67,9 @@ export interface SharedRefs {
  * current value without subscribing to it, and React state is only ever
  * mirrored into these fields by the provider's effects.
  */
-export function createSharedRefs(): SharedRefs {
+export function createSharedRefs(emit: (event: ExperienceEvent) => void): SharedRefs {
   return {
+    transitionGate: createTransitionGate(emit),
     cameraDirector: null,
     environment: null,
     envClock: 0,

@@ -22,6 +22,7 @@
 
 import type { EnvEvent, MotionProfile, SceneConfig, Vec3T } from '../config/types';
 import type { EnvChannels, SnowState } from './channels';
+import { MAX_EVENT_HOLD } from '../state/TransitionGate';
 import { lanternPlacements, windowSlots } from '../world/placement';
 import type { CottageZone } from '../world/placement';
 
@@ -202,6 +203,12 @@ export interface EnvSchedule {
   elapsed: number;
   /** When every track has finished its authored motion. */
   readonly duration: number;
+  /** When the transition gate should stop waiting on this scene's events: the
+   *  authored duration, capped at the camera's own duration plus
+   *  MAX_EVENT_HOLD. The cap never binds for the scenes as authored - a test
+   *  asserts that - but a mistuned event must not be able to make the card
+   *  ignore taps for six seconds. */
+  readonly gateAt: number;
   /** Set once lodSwap has been requested, for the Phase 8b consumer. */
   lodPreset: 'near' | 'aerial' | null;
 }
@@ -337,7 +344,8 @@ export function compile(
   }
 
   const duration = tracks.reduce((max, t) => Math.max(max, trackEnd(t)), 0);
-  return { sceneId: scene.id, tracks, elapsed: 0, duration, lodPreset: null };
+  const gateAt = Math.min(duration, scene.camera.duration + MAX_EVENT_HOLD);
+  return { sceneId: scene.id, tracks, elapsed: 0, duration, gateAt, lodPreset: null };
 }
 
 function arrayTrack(

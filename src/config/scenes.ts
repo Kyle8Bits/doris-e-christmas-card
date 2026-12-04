@@ -33,7 +33,11 @@ export const SCENES: readonly SceneConfig[] = [
   },
   events: [
     { type: 'snowfall', delay: 0, ramp: 3.0, density: 0.55, windX: -0.25 },
-    { type: 'lanterns', zone: 'forest', delay: 1.6, stagger: 0.28, ramp: 1.2, to: 1.0 },
+    // 10 forest lanterns at 0.28 s apart is 2.52 s of sequencing. The stagger
+    // IS the beat ("lanterns ignite one after the other"), so it stays; the
+    // delay comes forward instead, so the whole opening settles at 5.0 s
+    // against a 4.5 s camera rather than holding the first tap to 5.6 s.
+    { type: 'lanterns', zone: 'forest', delay: 1.0, stagger: 0.28, ramp: 1.2, to: 1.0 },
     // brief §8: "subtle atmospheric particles" — deliberately very sparse here
     { type: 'motes', delay: 2.0, ramp: 3.0, density: 0.08, centre: [0, 2, 8], radius: 12 },
   ],
@@ -166,7 +170,11 @@ export const SCENES: readonly SceneConfig[] = [
     exit: 'riseOut', holdBeforeHint: 3.5, anchor: 'upper',
   },
   audio: { targetVolume: 0.55, fade: 2.0 },
-  completion: { kind: 'cameraTimeline' }, advanceLockout: 2.8,
+  /* Changed from 'cameraTimeline'. The lanterns lighting up back down the
+   * travelled path are the first emotional turn of the piece, and they finish
+   * 0.5 s after the camera settles. Letting a tap land in that half second
+   * would skip the one thing this scene exists to show. */
+  completion: { kind: 'cameraTimelineAndEvents' }, advanceLockout: 2.8,
   fallbackPlate: 'ridge-lookback',
 },
 
@@ -195,12 +203,21 @@ export const SCENES: readonly SceneConfig[] = [
   events: [
     { type: 'snowfall', delay: 0, ramp: 2.0, density: 0.32, windX: -0.08 },
     { type: 'shootingStar', delay: 1.9, duration: 1.6, from: [60, 95, -60], to: [-55, 45, -160] },
-    { type: 'windows', zone: 'street', delay: 1.4, stagger: 0.16, ramp: 1.4, to: 1.0 },
-    { type: 'windows', zone: 'square', delay: 2.2, stagger: 0.14, ramp: 1.4, to: 1.0 },
-    { type: 'windows', zone: 'background', delay: 2.8, stagger: 0.10, ramp: 1.2, to: 0.8 },
-    { type: 'treeLights', delay: 3.0, ramp: 1.8, to: 0.7 },
+    /* The window staggers here were authored before the village existed, against
+     * a guess of ~70 windows spread evenly. The real zones hold 41 / 26 / 12,
+     * so the original 0.16 s street stagger ran 6.4 s of sequencing under a
+     * 3.4 s camera move, and the whole scene's events finished at 9.2 s. This
+     * scene holds the tap until its events are done, so that was 5.8 s of a
+     * dead-feeling card after the text had already been read.
+     *
+     * At this distance the windows are a few pixels each, so a fast ripple
+     * reads better than a slow one anyway. Everything now lands by ~3.8 s. */
+    { type: 'windows', zone: 'street', delay: 1.0, stagger: 0.045, ramp: 1.0, to: 1.0 },
+    { type: 'windows', zone: 'square', delay: 1.6, stagger: 0.045, ramp: 1.0, to: 1.0 },
+    { type: 'windows', zone: 'background', delay: 2.0, stagger: 0.05, ramp: 1.0, to: 0.8 },
+    { type: 'treeLights', delay: 2.2, ramp: 1.4, to: 0.7 },
     { type: 'chimneySmoke', delay: 1.0, ramp: 2.5, rate: 1.0 },
-    { type: 'motes', delay: 1.6, ramp: 2.4, density: 0.30, centre: [0, 6, -150], radius: 40 },
+    { type: 'motes', delay: 1.6, ramp: 1.8, density: 0.30, centre: [0, 6, -150], radius: 40 },
   ],
   text: {
     parts: [{
@@ -240,7 +257,12 @@ export const SCENES: readonly SceneConfig[] = [
   events: [
     { type: 'snowfall', delay: 0, ramp: 1.5, density: 0.60, windX: 0.15 },
     { type: 'lanterns', zone: 'street', delay: 0.2, stagger: 0.18, ramp: 0.9, to: 1.0 },
-    { type: 'windows', zone: 'street', delay: 0.5, stagger: 0.22, ramp: 1.0, to: 1.0 },
+    /* 41 street windows. At the authored 0.22 s stagger this ran for 9.0 s under
+     * a 3.0 s camera move, so the recipient would have tapped onward with most
+     * of the street still dark - and "cottage windows illuminate one by one as
+     * the camera passes" is the entire content of this scene. 0.055 s finishes
+     * the sweep at 3.4 s, just behind the camera, which is where it belongs. */
+    { type: 'windows', zone: 'street', delay: 0.3, stagger: 0.055, ramp: 0.9, to: 1.0 },
     { type: 'motes', delay: 0.8, ramp: 2.0, density: 0.55, centre: [0, 3, -180], radius: 34 },
     { type: 'chimneySmoke', delay: 0, ramp: 1.0, rate: 1.0 },
   ],
