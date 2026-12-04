@@ -22,6 +22,11 @@ export class AudioController {
   private intendedMuted = true;
   /** Set permanently by an `error` event (missing file, decode failure). */
   private failed = false;
+  /** True once a gesture has asked for playback. Page visibility resumes only
+   *  what was actually playing, so a card nobody has tapped stays silent when
+   *  the tab comes back. */
+  private wantPlaying = false;
+  private pageVisible = true;
   private isAvailable = false;
   private disposed = false;
 
@@ -35,8 +40,64 @@ export class AudioController {
   }
 
   /**
+   * Starts fetching the track without playing it.
+   *
+   * Safe to call before any gesture: creating an element and loading it is not
+   * playback, and autoplay policy only governs the latter. Worth doing because
+   * the alternative is paying for 867 KB at the moment of the first tap, which
+   * is when the music is supposed to begin — the recipient would tap and then
+   * wait. Call it from an idle callback once Scene 00 is on screen, so it never
+   * competes with the critical path.
+   *
+   * iOS Safari ignores preload hints on a cellular connection, so on exactly
+   * the connection where this matters most it may do nothing. That is a reason
+   * to try, not a reason to skip it.
+   */
+  prefetch(): void {
+    try {
+      if (this.disposed || this.failed) return;
+      if (this.el === null) {
+        if (typeof Audio === 'undefined') return;
+        this.el = this.createElement();
+      }
+      this.el.preload = 'auto';
+      this.el.load();
+    } catch {
+      // Audio is optional.
+    }
+  }
+
+  /**
+   * Pauses while the page is hidden, and resumes only if it was playing and the
+   * listener had not muted it.
+   *
+   * Without this, switching apps leaves the music playing over whatever the
+   * person switched to, which is the kind of thing that gets a link closed
+   * rather than finished.
+   */
+  setPageVisible(visible: boolean): void {
+    try {
+      this.pageVisible = visible;
+      const el = this.el;
+      if (el === null || this.disposed || this.failed) return;
+      if (!visible) {
+        el.pause();
+        return;
+      }
+      if (this.wantPlaying) {
+        // Not inside a gesture, so this can be refused. A refusal is fine: the
+        // next tap unlocks it again.
+        Promise.resolve(el.play()).catch(() => {});
+      }
+    } catch {
+      // Audio is optional.
+    }
+  }
+
+  /**
    * Must be called synchronously inside a user-gesture handler. The element is
-   * created here, lazily, so no network or audio work happens before a gesture.
+   * created here if prefetch has not already done so, so nothing touches the
+   * network before either a gesture or an explicit prefetch.
    */
   unlock(): void {
     try {
@@ -48,6 +109,9 @@ export class AudioController {
         el = this.createElement();
         this.el = el;
       }
+
+      this.wantPlaying = true;
+      if (!this.pageVisible) return;
 
       // No await before this call. Mobile autoplay honours play() only inside
       // the gesture task. The element starts muted, so the call is permitted.
@@ -99,6 +163,11 @@ export class AudioController {
     }
   }
 
+  /**
+   * Returns the track to its beginning. Part of the replay reset: without it a
+   * second run opens on whatever bar of the music the first run happened to end
+   * on, which for a piece that builds toward the finale is the wrong half.
+   */
   seekToStart(): void {
     try {
       if (this.el !== null) this.el.currentTime = 0;
@@ -111,6 +180,7 @@ export class AudioController {
     try {
       this.disposed = true;
       this.isAvailable = false;
+      this.wantPlaying = false;
       this.cancelRamp();
 
       const el = this.el;

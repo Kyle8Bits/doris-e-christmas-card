@@ -46,6 +46,9 @@ pnpm-debug.log*
 public/audio/*
 !public/audio/.gitkeep
 !public/audio/README.md
+# the as-supplied master, kept so scripts/prepare-audio.mjs can be re-run
+# without compounding a re-encode. Outside public/ so it is never served.
+audio-src/
 
 # typescript incremental build info
 *.tsbuildinfo

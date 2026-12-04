@@ -17,6 +17,7 @@ import { C } from '../config/palette';
 import { SCENES } from '../config/scenes';
 import type { SceneConfig, SceneIndex, TextPart } from '../config/types';
 import { useReducedMotion } from '../lib/useReducedMotion';
+import { useVisibility } from '../lib/useVisibility';
 import { useKeyboardControls } from '../lib/useKeyboardControls';
 import { AudioController } from '../audio/AudioController';
 import { LAST_SCENE, initialState, reduce, type ExperienceState } from '../state/machine';
@@ -81,6 +82,17 @@ export default function Fallback2D(): ReactElement {
   useEffect(() => {
     audio.rampTo(activeScene.audio.targetVolume, activeScene.audio.fade);
   }, [audio, activeScene]);
+  /* Same contract as the 3D path: fetch once the opening is up, pause while
+   * hidden, and start from the top on replay. */
+  useEffect(() => {
+    if (status === 'LOADING') return undefined;
+    const timer = window.setTimeout(() => audio.prefetch(), 1200);
+    return () => window.clearTimeout(timer);
+  }, [audio, status]);
+  const pageVisible = useVisibility();
+  useEffect(() => {
+    audio.setPageVisible(pageVisible);
+  }, [audio, pageVisible]);
 
   /* ── motion preference, live ── */
   const liveProfile = useReducedMotion();
@@ -180,8 +192,9 @@ export default function Fallback2D(): ReactElement {
   /* ── replay: cancel any pending tap timer first, so it cannot fire into the new run ── */
   const onReplay = useCallback((): void => {
     cancelPending();
+    audio.seekToStart();
     dispatch({ type: 'REPLAY' });
-  }, [cancelPending]);
+  }, [audio, cancelPending]);
 
   /* ── keyboard: the same contract as the 3D path ── */
   useKeyboardControls({

@@ -60,6 +60,30 @@ export function Experience(): ReactElement {
     audio.setMuted(state.isMuted);
   }, [audio, state.isMuted]);
 
+  /* Start fetching the track once the opening is on screen and the main thread
+   * has nothing better to do. Loading is not playback, so this needs no
+   * gesture; doing it here means the first tap starts the music instead of
+   * starting the download. */
+  useEffect(() => {
+    if (state.status === 'LOADING') return undefined;
+    const idle = window.requestIdleCallback?.bind(window);
+    if (idle) {
+      const handle = idle(() => audio.prefetch(), { timeout: 2500 });
+      return () => window.cancelIdleCallback?.(handle);
+    }
+    // Safari has no requestIdleCallback. A timeout is a watchdog here, not
+    // choreography: nothing about the story depends on when this fires.
+    const timer = window.setTimeout(() => audio.prefetch(), 1200);
+    return () => window.clearTimeout(timer);
+  }, [audio, state.status]);
+
+  /* Pause while the page is hidden. The render loop is already gated on this;
+   * leaving the music playing over whatever the person switched to is how a
+   * link gets closed rather than finished. */
+  useEffect(() => {
+    audio.setPageVisible(visible);
+  }, [audio, visible]);
+
   /* The crescendo: one volume ramp across the last two scenes, which is how the
    * brief's "subtle musical crescendo" is delivered without a second stem. */
   useEffect(() => {
@@ -90,8 +114,11 @@ export function Experience(): ReactElement {
   const tapEnabled = state.status === 'IDLE' && state.sceneIndex < LAST_SCENE;
 
   const onReplay = useCallback(() => {
+    // Part of the replay reset, alongside the camera, the environment channels
+    // and the message overlay: the music starts from the top too.
+    audio.seekToStart();
     dispatch({ type: 'REPLAY' });
-  }, [dispatch]);
+  }, [audio, dispatch]);
 
   /* Space / Enter / ArrowRight advance, R replays. Routed through the same
    * onAdvance as a tap, so the audio unlock still happens inside a genuine

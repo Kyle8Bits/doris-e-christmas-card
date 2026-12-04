@@ -48,7 +48,12 @@ export const SCENES: readonly SceneConfig[] = [
     }],
     exit: 'fadeOut', holdBeforeHint: 2.2, anchor: 'centre',
   },
-  audio: { targetVolume: 0.0, fade: 0.0 },        // silent until the first tap
+  /* Silent until the first tap. The fade is 1.2 s rather than 0 because this
+   * cue is also what replay applies: at 0 the music would cut dead the instant
+   * the replay control was pressed, which reads as a fault rather than as the
+   * piece starting again. On a first load the volume is already 0, so the fade
+   * costs nothing. */
+  audio: { targetVolume: 0.0, fade: 1.2 },
   completion: { kind: 'cameraTimelineAndEvents' }, advanceLockout: 3.0,
   fallbackPlate: 'forest-entrance',
 },
