@@ -15,8 +15,8 @@ import { patronusPlacements } from '../placement';
 /* Distance band over which a creature manifests. It is wide on purpose: the
  * point is that you see it standing there as you come down the road, not that
  * it appears when you arrive. */
-const FADE_FAR = 58;
-const FADE_NEAR = 34;
+const FADE_FAR = 72;
+const FADE_NEAR = 44;
 
 /** How far the head drops to graze, radians. */
 const GRAZE_PITCH = 0.95;
@@ -57,6 +57,7 @@ interface Built {
   noticeRange: number;
   position: readonly [number, number, number];
   rotationY: number;
+  scale: number;
 }
 
 /**
@@ -83,13 +84,14 @@ export function Patronuses({ quality }: { quality: QualityTier }): ReactElement 
           material: createPatronusMaterial(p.seed),
           pool: createPatronusPoolMaterial(),
           // Wide enough to read as spill rather than a disc under the feet.
-          poolSize: parts.length * 2.6,
+          poolSize: parts.length * p.scale * 2.6,
           // Spread by seed so the five never graze in step.
           phase: ((p.seed % 997) / 997) * p.grazePeriod,
           grazePeriod: p.grazePeriod,
           noticeRange: p.noticeRange,
           position: p.position,
           rotationY: p.rotationY,
+          scale: p.scale,
         };
       }),
     [],
@@ -187,7 +189,7 @@ export function Patronuses({ quality }: { quality: QualityTier }): ReactElement 
     const b = built[bestIndex]!;
     // At the chest rather than the feet, so the snow brightens under the body
     // and the legs cast the spill outward.
-    _headWorld.set(0, b.parts.height * 0.55, 0).add(group.position);
+    _headWorld.set(0, b.parts.height * b.scale * 0.55, 0).add(group.position);
     lamp.position.copy(_headWorld);
     // Falls off with distance as well as presence, so walking away dims it
     // rather than switching it off.
@@ -206,6 +208,7 @@ export function Patronuses({ quality }: { quality: QualityTier }): ReactElement 
           }}
           position={b.position as unknown as [number, number, number]}
           rotation={[0, b.rotationY, 0]}
+          scale={b.scale}
         >
           <mesh geometry={b.parts.body} material={b.material} />
           <group

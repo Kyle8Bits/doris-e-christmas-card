@@ -712,46 +712,72 @@ export function contactShadowPlacements(tier: QualityTier): ShadowDecal[] {
 
 /* ────────────────────────── patronuses ──────────────────────────
  *
- * Five creatures of light standing beside the road, grazing and lifting their
- * heads to watch whoever passes.
+ * Five creatures of light, each placed so that it is in frame when the camera
+ * has STOPPED, not glimpsed while it sweeps past.
  *
- * The positions are measured, not composed. A portrait phone at these FOVs has
- * a half-horizontal field of only 12-17 degrees, which is a far narrower window
- * than it feels like when authoring from above: the first five spots chosen by
- * eye put three of the five animals outside every frame of the whole story, and
- * the doe at the bottom of the river channel. So the camera path of each scene
- * was sampled instead and scored for on-axis angle and a reading distance of
- * 10-32 m, and these are what came back.
+ * The first attempt scored positions along each camera path, which is why a
+ * rabbit ended up sitting on the road the camera drives down and a bear ended
+ * up behind a cottage. These were found instead by sampling only the settled
+ * end pose of each scene and rejecting a candidate unless it is:
+ *   - inside the frame, which on a portrait phone is a half-horizontal field of
+ *     only 12-17 degrees and far narrower than it feels when authoring;
+ *   - 10-52 m away, banded per species so each subtends a readable angle;
+ *   - at least 3.5 m clear of the camera route, this scene's and the next;
+ *   - unoccluded, by line of sight sampled against the terrain, every cottage
+ *     and every pine.
  *
- * Which animal landed in which scene then fell out of the geometry rather than
- * being arranged: the doe sits in Scene 03, the look-back, which is the
- * emotional turning point of the piece; the stag in Scene 04, which is the one
- * about hoping for what is still coming.
+ * Two findings shaped the result. Scene 04 looks straight down the route Scene
+ * 05 will drive, so nothing close to it is ever both framed and off-route - the
+ * stag stands 35 m out instead, which it can carry because it is the tallest.
+ * And Scenes 02 and 03 look at the same stretch of river from opposite ends, so
+ * the only spot either can show is the ice; rather than stand two animals two
+ * metres apart there, the doe takes it alone and is seen twice - once crossing,
+ * once looking back from the ridge. That is better than two creatures.
+ *
+ * Scale is 1.5x life. A Patronus is an apparition rather than an animal, it is
+ * oversized on screen in the films, and at these distances life-size would make
+ * the rabbit 19 px tall: a blob, not a creature.
  */
 export type PatronusSpecies = 'rabbit' | 'fox' | 'doe' | 'stag' | 'bear';
 
 export interface PatronusPlacement {
   species: PatronusSpecies;
   position: Vec3T;
-  /** Body heading. Parallel to the road, so a traveller sees the animal
-   *  broadside and the head turn toward them reads as a turn. */
+  /** Body heading. Set three-quarter to the viewer, so the silhouette reads and
+   *  the head turn is a turn rather than a creature already facing front. */
   rotationY: number;
+  scale: number;
   /** Seconds between grazes, so the five are never in step. */
   grazePeriod: number;
-  /** Distance at which it stops grazing and watches, in metres. */
+  /** Distance at which it stops grazing and watches, in metres. Always wider
+   *  than the measured viewing distance, so it is already watching by the time
+   *  the camera settles. */
   noticeRange: number;
   seed: number;
 }
 
-/** Authored as (species, path u, lateral offset); the rest is derived. */
-const PATRONUS_SPOTS: readonly (readonly [PatronusSpecies, number, number, number, number])[] = [
-  // species,  u,     side,  grazePeriod, noticeRange
-  ['rabbit',   0.160, -5.0,  5.5,  22],
-  ['fox',      0.300,  6.0,  6.5,  24],
-  ['doe',      0.360,  5.0,  7.5,  28],
-  ['stag',     0.475,  5.0,  9.0,  30],
-  ['bear',     0.870,  5.0,  8.0,  26],
+/** species, position, the settled eye that frames it, graze period, notice range. */
+const PATRONUS_SPOTS: readonly (readonly [
+  PatronusSpecies,
+  Vec3T,
+  Vec3T,
+  number,
+  number,
+])[] = [
+  // Scene 00, dead centre at 20 m: the first creature, seen before any tap.
+  ['fox', [0.0, 0.0, -5.0], [0.0, 1.8, 15.0], 6.5, 26],
+  // Scene 01, 16 m, off to the right of the forest path.
+  ['rabbit', [5.5, 0.0, -37.9], [7.0, 1.55, -22.0], 5.5, 22],
+  // Scene 03, standing on the frozen river. Also in frame during Scene 02.
+  ['doe', [2.1, -2.2, -73.5], [-3.2, 11.4, -99.0], 7.5, 34],
+  // Scene 04, 35 m out across the descent - the tallest, so it carries.
+  ['stag', [3.8, 0.0, -158.7], [-1.0, 9.2, -124.0], 9.0, 42],
+  // Scene 05, 16 m, on the village approach.
+  ['bear', [0.0, 0.0, -187.0], [0.0, 1.7, -171.0], 8.0, 24],
 ];
+
+/** Three-quarter rather than broadside or head-on. */
+const THREE_QUARTER = 1.15;
 
 let patronusCache: PatronusPlacement[] | null = null;
 
@@ -759,24 +785,14 @@ export function patronusPlacements(): PatronusPlacement[] {
   if (patronusCache) return patronusCache;
   const rng = mulberry32(PROP_SEED ^ 0x9e37);
 
-  patronusCache = PATRONUS_SPOTS.map(([species, u, side, grazePeriod, noticeRange]) => {
-    const here = pathPointAt(u);
-    const ahead = pathPointAt(Math.min(1, u + 0.002));
-    const back = pathPointAt(Math.max(0, u - 0.002));
-    const tx = ahead[0] - back[0];
-    const tz = ahead[2] - back[2];
-    const len = Math.hypot(tx, tz) || 1;
-    const x = here[0] + (-tz / len) * side;
-    const z = here[2] + (tx / len) * side;
-
-    return {
-      species,
-      position: [x, terrainHeight(x, z), z] as Vec3T,
-      rotationY: Math.atan2(tx, tz),
-      grazePeriod,
-      noticeRange,
-      seed: Math.floor(rng() * 0x7fffffff),
-    };
-  });
+  patronusCache = PATRONUS_SPOTS.map(([species, position, eye, grazePeriod, noticeRange]) => ({
+    species,
+    position,
+    rotationY: Math.atan2(eye[0] - position[0], eye[2] - position[2]) + THREE_QUARTER,
+    scale: 1.5,
+    grazePeriod,
+    noticeRange,
+    seed: Math.floor(rng() * 0x7fffffff),
+  }));
   return patronusCache;
 }
