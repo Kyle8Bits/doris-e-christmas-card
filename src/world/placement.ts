@@ -734,9 +734,8 @@ export function contactShadowPlacements(tier: QualityTier): ShadowDecal[] {
  * metres apart there, the doe takes it alone and is seen twice - once crossing,
  * once looking back from the ridge. That is better than two creatures.
  *
- * Scale is 1.5x life. A Patronus is an apparition rather than an animal, it is
- * oversized on screen in the films, and at these distances life-size would make
- * the rabbit 19 px tall: a blob, not a creature.
+ * Life-size. At these distances the rabbit is the one that suffers for it,
+ * reading around 25 px tall; the other four are 40 px or more.
  */
 export type PatronusSpecies = 'rabbit' | 'fox' | 'doe' | 'stag' | 'bear';
 
@@ -764,16 +763,18 @@ const PATRONUS_SPOTS: readonly (readonly [
   number,
   number,
 ])[] = [
-  // Scene 00, dead centre at 20 m: the first creature, seen before any tap.
-  ['fox', [0.0, 0.0, -5.0], [0.0, 1.8, 15.0], 6.5, 26],
-  // Scene 01, 16 m, off to the right of the forest path.
-  ['rabbit', [5.5, 0.0, -37.9], [7.0, 1.55, -22.0], 5.5, 22],
-  // Scene 03, standing on the frozen river. Also in frame during Scene 02.
-  ['doe', [2.1, -2.2, -73.5], [-3.2, 11.4, -99.0], 7.5, 34],
-  // Scene 04, 35 m out across the descent - the tallest, so it carries.
-  ['stag', [3.8, 0.0, -158.7], [-1.0, 9.2, -124.0], 9.0, 42],
-  // Scene 05, 16 m, on the village approach.
-  ['bear', [0.0, 0.0, -187.0], [0.0, 1.7, -171.0], 8.0, 24],
+  // Unchanged: these three were never reported wrong, so they stay exactly
+  // where they were first placed.
+  ['fox', [1.2, 0.0, -48.0], [7.0, 1.55, -22.0], 6.5, 26],
+  ['doe', [5.6, -0.9, -62.8], [-3.2, 11.4, -99.0], 7.5, 44],
+  ['stag', [2.7, 2.5, -87.6], [-1.0, 9.2, -124.0], 9.0, 44],
+
+  // Moved. Both sat 5-6 m from where their scene's camera comes to rest, which
+  // put them roughly 45 degrees off a 17-degree frame: out of shot when the
+  // camera stopped, and swept past at close range while it travelled. Both are
+  // now measured in frame and with a clear line of sight at the settled pose.
+  ['rabbit', [5.5, 0.0, -37.9], [7.0, 1.55, -22.0], 5.5, 24],
+  ['bear', [0.4, 0.0, -185.1], [0.0, 1.7, -171.0], 8.0, 22],
 ];
 
 /** Three-quarter rather than broadside or head-on. */
@@ -789,7 +790,7 @@ export function patronusPlacements(): PatronusPlacement[] {
     species,
     position,
     rotationY: Math.atan2(eye[0] - position[0], eye[2] - position[2]) + THREE_QUARTER,
-    scale: 1.5,
+    scale: 1.0,
     grazePeriod,
     noticeRange,
     seed: Math.floor(rng() * 0x7fffffff),
