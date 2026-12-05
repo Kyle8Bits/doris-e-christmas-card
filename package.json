@@ -17,6 +17,7 @@
     "size": "node scripts/check-bundle-size.mjs",
     "verify": "npm run typecheck && npm run lint && npm run test && npm run build && npm run size",
     "qr": "node scripts/make-qr.mjs",
+    "qr:pdf": "node scripts/make-qr-pdf.mjs",
     "og": "node scripts/make-og-image.mjs",
     "audio": "node scripts/prepare-audio.mjs"
   },
