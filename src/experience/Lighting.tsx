@@ -8,12 +8,16 @@ import { lerpColorInto } from '../lib/lerpColor';
 /**
  * The lighting layer. Sole owner of every light, and of fog colour and range.
  *
- * Exactly three lights, for the reasons in docs/SPECS.md 8.5:
+ * Four lights, for the reasons in docs/SPECS.md 8.5:
  *   - a HemisphereLight, which gives snow a believable up-lit fill for free;
  *   - one DirectionalLight, the moon early and the village spill later, whose
  *     animated position is the main cinematic lever;
  *   - one PointLight at the village, ramped 0 -> 2.6 across scenes 04-08. It is
- *     the emotional payoff: the village physically warms the snow around it.
+ *     the emotional payoff: the village physically warms the snow around it;
+ *   - one blue PointLight owned by Patronuses, which follows whichever creature
+ *     is nearest. It lives there rather than here because its position is
+ *     driven by their positions, but it obeys the same rule as the village
+ *     light: mounted from frame zero at intensity 0, at every quality tier.
  *
  * The PointLight is mounted from frame zero at intensity 0 rather than being
  * added at scene 04. Changing the light *count* mid-experience re-links every

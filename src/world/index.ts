@@ -11,6 +11,7 @@ export { ChimneySmoke } from './objects/ChimneySmoke';
 export { ChristmasTree } from './objects/ChristmasTree';
 export { Snowmen } from './objects/Snowmen';
 export { Presents } from './objects/Presents';
+export { Patronuses } from './objects/Patronuses';
 export { VillageProps } from './objects/VillageProps';
 export { ContactShadows } from './objects/ContactShadows';
 

@@ -709,3 +709,74 @@ export function contactShadowPlacements(tier: QualityTier): ShadowDecal[] {
   decalCache.set(tier, out);
   return out;
 }
+
+/* ────────────────────────── patronuses ──────────────────────────
+ *
+ * Five creatures of light standing beside the road, grazing and lifting their
+ * heads to watch whoever passes.
+ *
+ * The positions are measured, not composed. A portrait phone at these FOVs has
+ * a half-horizontal field of only 12-17 degrees, which is a far narrower window
+ * than it feels like when authoring from above: the first five spots chosen by
+ * eye put three of the five animals outside every frame of the whole story, and
+ * the doe at the bottom of the river channel. So the camera path of each scene
+ * was sampled instead and scored for on-axis angle and a reading distance of
+ * 10-32 m, and these are what came back.
+ *
+ * Which animal landed in which scene then fell out of the geometry rather than
+ * being arranged: the doe sits in Scene 03, the look-back, which is the
+ * emotional turning point of the piece; the stag in Scene 04, which is the one
+ * about hoping for what is still coming.
+ */
+export type PatronusSpecies = 'rabbit' | 'fox' | 'doe' | 'stag' | 'bear';
+
+export interface PatronusPlacement {
+  species: PatronusSpecies;
+  position: Vec3T;
+  /** Body heading. Parallel to the road, so a traveller sees the animal
+   *  broadside and the head turn toward them reads as a turn. */
+  rotationY: number;
+  /** Seconds between grazes, so the five are never in step. */
+  grazePeriod: number;
+  /** Distance at which it stops grazing and watches, in metres. */
+  noticeRange: number;
+  seed: number;
+}
+
+/** Authored as (species, path u, lateral offset); the rest is derived. */
+const PATRONUS_SPOTS: readonly (readonly [PatronusSpecies, number, number, number, number])[] = [
+  // species,  u,     side,  grazePeriod, noticeRange
+  ['rabbit',   0.160, -5.0,  5.5,  22],
+  ['fox',      0.300,  6.0,  6.5,  24],
+  ['doe',      0.360,  5.0,  7.5,  28],
+  ['stag',     0.475,  5.0,  9.0,  30],
+  ['bear',     0.870,  5.0,  8.0,  26],
+];
+
+let patronusCache: PatronusPlacement[] | null = null;
+
+export function patronusPlacements(): PatronusPlacement[] {
+  if (patronusCache) return patronusCache;
+  const rng = mulberry32(PROP_SEED ^ 0x9e37);
+
+  patronusCache = PATRONUS_SPOTS.map(([species, u, side, grazePeriod, noticeRange]) => {
+    const here = pathPointAt(u);
+    const ahead = pathPointAt(Math.min(1, u + 0.002));
+    const back = pathPointAt(Math.max(0, u - 0.002));
+    const tx = ahead[0] - back[0];
+    const tz = ahead[2] - back[2];
+    const len = Math.hypot(tx, tz) || 1;
+    const x = here[0] + (-tz / len) * side;
+    const z = here[2] + (tx / len) * side;
+
+    return {
+      species,
+      position: [x, terrainHeight(x, z), z] as Vec3T,
+      rotationY: Math.atan2(tx, tz),
+      grazePeriod,
+      noticeRange,
+      seed: Math.floor(rng() * 0x7fffffff),
+    };
+  });
+  return patronusCache;
+}

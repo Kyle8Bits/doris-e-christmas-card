@@ -9,6 +9,7 @@ import {
   Hills,
   Lanterns,
   Mountains,
+  Patronuses,
   PineForest,
   Presents,
   Snowmen,
@@ -94,6 +95,11 @@ export function World({ channels }: { channels: EnvChannels }): ReactElement {
       <Mountains />
       <Hills />
       <SnowPath trail={channels.pathTrail} />
+
+      {/* Five creatures of light beside the road. Mounted unconditionally,
+          light included: the tier changes what they draw, never how many
+          lights the scene has. */}
+      <Patronuses quality={quality} />
 
       {/* The river crossing: scenes 02 and 03 are built on this. */}
       <FrozenRiver quality={quality} shimmer={channels.riverShimmer} />

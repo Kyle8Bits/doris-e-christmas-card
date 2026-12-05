@@ -6,7 +6,7 @@ export interface AuthorSignatureProps {
   visible: boolean;
 }
 
-const SIGNATURE = 'by Kyle8Bit';
+const SIGNATURE = 'by Kyle8Bits';
 
 /**
  * Quiet author line under the finale. It is attribution, not story, so it is
