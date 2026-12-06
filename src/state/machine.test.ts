@@ -37,7 +37,7 @@ describe('happy path', () => {
 
     s = reduce(s, { type: 'FINALE_DONE' });
     expect(s.status).toBe('COMPLETED');
-    expect(s.finaleStage).toBe(2);
+    expect(s.finaleStage).toBe(4);
   });
 });
 
@@ -87,7 +87,7 @@ describe('scene bounds and no-op states', () => {
   it('ADVANCE in INTRO, FINALE and COMPLETED returns the same reference', () => {
     const intro = at({ status: 'INTRO' });
     const finale = at({ status: 'FINALE', sceneIndex: LAST_SCENE, finaleStage: 1 });
-    const completed = at({ status: 'COMPLETED', sceneIndex: LAST_SCENE, finaleStage: 2 });
+    const completed = at({ status: 'COMPLETED', sceneIndex: LAST_SCENE, finaleStage: 4 });
 
     expect(reduce(intro, { type: 'ADVANCE' })).toBe(intro);
     expect(reduce(finale, { type: 'ADVANCE' })).toBe(finale);
@@ -101,7 +101,7 @@ describe('REPLAY', () => {
       status: 'COMPLETED',
       sceneIndex: LAST_SCENE,
       pendingTarget: null,
-      finaleStage: 2,
+      finaleStage: 4,
       error: { code: 'RENDER_ERROR', message: 'stale' },
       isMuted: false,
       tier: 'high',
@@ -183,7 +183,7 @@ describe('unchanged events return the identical reference', () => {
   it('returns the input state for no-op pairs', () => {
     const idle = at({ status: 'IDLE', readyThrough: 8 });
     const intro = at({ status: 'INTRO' });
-    const completed = at({ status: 'COMPLETED', sceneIndex: LAST_SCENE, finaleStage: 2 });
+    const completed = at({ status: 'COMPLETED', sceneIndex: LAST_SCENE, finaleStage: 4 });
     const transitioning = at({ status: 'TRANSITIONING', sceneIndex: 0, pendingTarget: 1, readyThrough: 8 });
     const finale = at({ status: 'FINALE', sceneIndex: LAST_SCENE, finaleStage: 1 });
     const fallback = at({ status: 'FALLBACK', error: { code: 'BUILD_FAILED', message: 'x' } });

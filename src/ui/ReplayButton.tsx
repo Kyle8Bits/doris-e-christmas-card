@@ -12,7 +12,7 @@ export function ReplayButton({ onReplay }: ReplayButtonProps): ReactElement {
   return (
     <button
       type="button"
-      aria-label="Xem lại"
+      aria-label="Replay"
       onClick={onReplay}
       // Stops pointer events from being treated as a scene advance. See controls.ts.
       onPointerDown={stopPointer}

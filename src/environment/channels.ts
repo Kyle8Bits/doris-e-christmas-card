@@ -63,6 +63,25 @@ export interface SnowState {
   windX: number;
 }
 
+/** V2 character visibility and animation triggers. Written by the event
+ *  scheduler, read by character components in useFrame. */
+export interface CharacterState {
+  santaVisible: boolean;
+  santaWaving: boolean;
+  santaDeparting: boolean;
+  santaPosition: Vec3T;
+  reindeerVisible: boolean;
+  reindeerWalking: boolean;
+  reindeerTrotting: boolean;
+  reindeerFlying: boolean;
+  reindeerPosition: Vec3T;
+  reindeerTarget: Vec3T;
+  sleighVisible: boolean;
+  sleighFlying: boolean;
+  sleighDeparting: boolean;
+  footprintsVisible: number;
+}
+
 /**
  * Every channel the environment layer owns, created once per experience.
  *
@@ -89,6 +108,14 @@ export interface EnvChannels {
   motes: Channel<MotesState>;
   shootingStar: Channel<ShootingStarState>;
   fireworks: Channel<FireworksState>;
+  // V2 channels
+  auroraIntensity: Channel<number>;
+  ornamentSparkle: Channel<number>;
+  magicRibbon: Channel<number>;
+  sleighTrail: Channel<number>;
+  celebrationFade: Channel<number>;
+  festiveLights: Channel<number>;
+  characters: Channel<CharacterState>;
 }
 
 export function createChannels(lanternCount: number, windowCount: number): EnvChannels {
@@ -118,6 +145,21 @@ export function createChannels(lanternCount: number, windowCount: number): EnvCh
       maxInterval: 0,
       generation: 0,
     }),
+    // V2 channels
+    auroraIntensity: channel(0),
+    ornamentSparkle: channel(0),
+    magicRibbon: channel(0),
+    sleighTrail: channel(0),
+    celebrationFade: channel(1),
+    festiveLights: channel(0),
+    characters: channel<CharacterState>({
+      santaVisible: false, santaWaving: false, santaDeparting: false,
+      santaPosition: [3, 1.5, -178] as Vec3T,
+      reindeerVisible: false, reindeerWalking: false, reindeerTrotting: false, reindeerFlying: false,
+      reindeerPosition: [5, 0, -80] as Vec3T, reindeerTarget: [0, 0, -170] as Vec3T,
+      sleighVisible: false, sleighFlying: false, sleighDeparting: false,
+      footprintsVisible: 0,
+    }),
   };
 }
 
@@ -146,5 +188,20 @@ export function resetChannels(c: EnvChannels): void {
     active: false,
     minInterval: 0,
     maxInterval: 0,
+  };
+  // V2 channels
+  c.auroraIntensity.current = 0;
+  c.ornamentSparkle.current = 0;
+  c.magicRibbon.current = 0;
+  c.sleighTrail.current = 0;
+  c.celebrationFade.current = 1;
+  c.festiveLights.current = 0;
+  c.characters.current = {
+    santaVisible: false, santaWaving: false, santaDeparting: false,
+    santaPosition: [3, 1.5, -178],
+    reindeerVisible: false, reindeerWalking: false, reindeerTrotting: false, reindeerFlying: false,
+    reindeerPosition: [5, 0, -80], reindeerTarget: [0, 0, -170],
+    sleighVisible: false, sleighFlying: false, sleighDeparting: false,
+    footprintsVisible: 0,
   };
 }

@@ -217,3 +217,71 @@ export function VillageRow(props: SilhouetteProps): ReactElement {
 export function BigTree(props: SilhouetteProps): ReactElement {
   return <Silhouette {...props} paths={[{ d: BIG_TREE_D }]} />;
 }
+
+/* ─────────── V2 figures ───────────
+ *
+ * Unlike the scenery above, these are single figures, not full-bleed strips.
+ * Each has its own viewBox and keeps its proportions (`xMidYMax meet`), so the
+ * caller sizes the box and anchors it to the ground line. */
+
+interface FigureProps extends SilhouetteProps {
+  readonly viewBox: string;
+  readonly children: ReactElement | readonly ReactElement[];
+}
+
+function Figure({ className, style, viewBox, children }: FigureProps): ReactElement {
+  return (
+    <svg
+      className={className}
+      style={{ display: 'block', ...style }}
+      viewBox={viewBox}
+      preserveAspectRatio="xMidYMax meet"
+      width="100%"
+      height="100%"
+      fill="currentColor"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {children}
+    </svg>
+  );
+}
+
+/** Reindeer in side profile, facing right: body, neck, head, antlers, four legs. */
+export function ReindeerSilhouette(props: SilhouetteProps): ReactElement {
+  return (
+    <Figure {...props} viewBox="0 0 200 160">
+      <ellipse cx="92" cy="74" rx="54" ry="26" />
+      <path d="M130 66L152 40L162 46L146 76Z" />
+      <ellipse cx="160" cy="46" rx="20" ry="14" />
+      <path d="M170 40L186 24L184 34L192 30L176 52Z" />
+      <path d="M150 34L144 10L150 10L156 26L160 6L166 8L162 30Z" />
+      <path d="M70 90H80V150H70Z M86 90H96V150H86Z M116 90H126V150H116Z M132 90H142V150H132Z" />
+    </Figure>
+  );
+}
+
+/** A sleigh in profile: a curved basket on two runners, with a raised dashboard. */
+export function SleighSilhouette(props: SilhouetteProps): ReactElement {
+  return (
+    <Figure {...props} viewBox="0 0 240 120">
+      <path d="M24 48H216Q226 48 220 60L200 92Q196 98 186 98H50Q40 98 36 92L16 60Q12 48 24 48Z" />
+      <path d="M0 106H240V112H0Z" />
+      <path d="M52 100L44 116H50L58 100Z M188 100L196 116H190L182 100Z" />
+      <path d="M200 48L204 18H212L210 48Z" />
+    </Figure>
+  );
+}
+
+/** Santa, standing in the sleigh: hat with pom, face, beard, and a coat body. */
+export function SantaSilhouette(props: SilhouetteProps): ReactElement {
+  return (
+    <Figure {...props} viewBox="0 0 80 140">
+      <circle cx="40" cy="12" r="7" />
+      <path d="M24 26L40 0L56 26Z" />
+      <ellipse cx="40" cy="34" rx="15" ry="16" />
+      <path d="M24 38Q40 72 56 38Q52 62 40 66Q28 62 24 38Z" />
+      <path d="M20 52H60L66 136H14Z" />
+    </Figure>
+  );
+}

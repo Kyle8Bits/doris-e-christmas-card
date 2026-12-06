@@ -14,6 +14,14 @@ export const C = {
   cream:       '#F4DFB1',
   pine:        '#164B35',
   red:         '#A62938',
+  // V2 expanded palette
+  lavender:      '#8B7AC8',
+  twilight:      '#7065A8',
+  auroraTeal:    '#70C4B5',
+  crimson:       '#B52B3E',
+  festiveGreen:  '#26734D',
+  ornamentGold:  '#EBC65B',
+  winterSky:     '#8AC9E8',
   // derived darks — NOT in the brief; see §8.11. Must be approved on-device.
   fogCool:     '#0E1E30',
   fogMid:      '#1B3148',

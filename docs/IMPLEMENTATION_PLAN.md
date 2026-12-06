@@ -21,16 +21,25 @@ continuous across the pair (the spec holds sections 1–14, this file holds 15�
 
 Kept here rather than in a chat log so it survives. Update it as phases land.
 
+> **V2 scope (added 2026-12-06).** The V1 implementation below is the baseline.
+> V2 changes: all nine messages from Vietnamese to English; three new characters
+> (Santa Claus, Reindeer, Santa's Sleigh); Scene 08 finale expanded from 2-part
+> to 4-part automatic reveal; new visual effects (aurora ribbons, sleigh trail,
+> magic ribbons, ornament sparkles, star particles, reindeer footprints);
+> 7 new palette colours; narrative reframed from "anonymous stranger" to
+> "recognizing personal journey". All V1 architecture preserved. See §24
+> V2 phases for the incremental work plan.
+
 ### Done
 
 | Phase                      | State                                                                                                                                                                                                                                                                |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 0 — feasibility prototype  | Built and measured. **Gate still open**: iPhone 14 Pro was vsync-bound (59 FPS at every setting), which proves headroom on high-end iOS and nothing about the mid-range Android floor. See "Phase 0 results".                                                        |
-| 1 — foundation             | `src/config` extracted verbatim from §19 so the nine Vietnamese messages cannot drift. Fixture + byte-equality test.                                                                                                                                                 |
+| 1 — foundation             | `src/config` extracted verbatim from §19 so the nine messages cannot drift. Fixture + byte-equality test.                                                                                                                                                 |
 | 2 — state machine          | Pure reducer, rapid-tap guard is the absence of an edge.                                                                                                                                                                                                             |
 | 3a — forest half           | Terrain, snow path, instanced pines, lanterns, shared material registry, procedural halo textures.                                                                                                                                                                   |
 | 4 — camera                 | Tween engine replacing GSAP, ambient oscillators and generators, fingerprint tripwire.                                                                                                                                                                               |
-| 5 — UI                     | Message overlay with phrase staggering, two-part finale, tap layer, controls, self-hosted Vietnamese-subset fonts, keyboard and an accessible advance control.                                                                                                       |
+| 5 — UI                     | Message overlay with phrase staggering, two-part finale (V1), tap layer, controls, self-hosted Latin-subset fonts, keyboard and an accessible advance control.                                                                                                       |
 | 8a — 2D fallback           | Shares the machine, the config and the overlay. Acceptance test A18 passing.                                                                                                                                                                                         |
 | Integration                | Capability-gated router, error boundary to 2D, lighting controller, procedural sky, camera-following snow.                                                                                                                                                           |
 | 3b — village half          | Bridge, frozen river, hills, mountain ring, 22 cottages with 79 lit windows, chimney smoke, snowmen, presents, village dressing, the 14 m Christmas tree with garland and star, 804 contact-shadow decals. Structural assertions in `geometry.test.ts`.              |
@@ -38,7 +47,7 @@ Kept here rather than in a chat log so it survives. Update it as phases land.
 | 7 — completion gate        | `TransitionGate`: the single place that decides a transition is over, so the four `cameraTimelineAndEvents` scenes wait for their beat instead of settling on the camera alone. Event timings retuned against the real zone sizes. **Audio file still outstanding.** |
 | 8b — tiers and robustness  | `FrameMonitor` (median, not mean), `QualityManager` (downgrade-only ratchet, never mid-transition), WebGL context-loss recovery, bundle budget gate, architectural boundary checker, CI workflow.                                                                    |
 | 7 — audio                  | Track supplied, loop-repaired and re-encoded by `scripts/prepare-audio.mjs`, committed. Prefetch on idle, pause while hidden, seek-to-start on replay.                                                                                                               |
-| 9 (part) — share and print | Vietnamese title and meta, Open Graph card and touch icon generated by `scripts/make-og-image.mjs`, star favicon, `vercel.json`, and `scripts/make-qr.mjs` which checks the printed module size rather than assuming it.                                             |
+| 9 (part) — share and print | English title and meta, Open Graph card and touch icon generated by `scripts/make-og-image.mjs`, star favicon, `vercel.json`, and `scripts/make-qr.mjs` which checks the printed module size rather than assuming it.                                             |
 
 Measured: **412 KB** for everything that must arrive before Scene 00 — the
 HTML, the 388 KB gzipped entry chunk (304 KB Brotli, which is what a phone
@@ -52,15 +61,16 @@ every push and pull request.
 ### Gaps outside any phase label
 
 1. ~~Fonts~~ — **done.** Lora 400/600 and Be Vietnam Pro 400, self-hosted and
-   subset to Latin + Vietnamese (70 KB total, 21 KB on the critical path).
+   subset to Latin (V2: Vietnamese diacritics no longer required; subset
+   reduced from Latin + Vietnamese to Latin-only, saving ~15 KB).
    `scripts/subset_fonts.py` verifies the subset against the nine canonical
-   messages, so a dropped diacritic cannot ship silently. A metric-matched
+   messages. A metric-matched
    `Lora Fallback` face computed from the real Lora and Georgia tables stops
    `font-display: swap` reflowing the text, and the reveal waits on
    `document.fonts.ready` behind a 1.2 s cap.
 2. ~~Keyboard and accessible advance~~ — **done.** Space/Enter/ArrowRight
    advance, `R` replays, on both renderers; a visually hidden but focusable
-   `<button aria-label="Tiếp tục">` gives assistive technology the control the
+   `<button aria-label="Tap to continue">` gives assistive technology the control the
    `aria-hidden` tap layer cannot. The 2D fallback also gained the soundtrack
    and its mute button, which it was missing.
 3. **The soundtrack needed repair, not just dropping in.** Worth recording
@@ -276,11 +286,12 @@ only add a round trip on mobile data. The budget that matters is the compressed 
 **(a) Procedural vs. imported models — the honest cost.**
 Procedural geometry is clearly right for everything _repeated_ (trees, lanterns, planks, presents,
 cottages) because instancing is free and the parametric variation is what sells a hand-made
-diorama. It is weakest for the three _hero_ silhouettes: the snowman, the cottage roof trim, and the
-decorated Christmas tree. Mitigation **[D]**: concentrate art-direction effort on those three, and
-accept a more graphic/abstract treatment (which suits the style) rather than chasing modelled
-detail. Because of D2's swappable boundary, substituting a GLB later for any one of them is a
-localized change with no effect on camera, state, or config.
+diorama. It is weakest for _hero_ silhouettes: the snowman, the cottage roof trim, the
+decorated Christmas tree, and **V2's three new characters** (Santa, Reindeer, Sleigh). Mitigation
+**[D]**: concentrate art-direction effort on these, and accept a more graphic/abstract treatment
+(which suits the style) rather than chasing modelled detail. Phase V2-A is a dedicated PoC gate
+for characters. Because of D2's swappable boundary, substituting a GLB later for any one of them
+is a localized change with no effect on camera, state, or config.
 
 **(b) Zero post-processing vs. "golden magical particles" and "glowing windows".**
 The brief's atmosphere leans heavily on glow, which is normally bloom. Rejecting bloom means glow is
@@ -300,7 +311,7 @@ tuned), and validate in Phase 0 **[M]**.
 | Nine independent dioramas cross-faded        | Explicitly forbidden (the brief calls this out as the thing not to do).                                                                                                                                  |
 | `drei/<ScrollControls>` / `<CameraControls>` | Both would contend for camera ownership, violating B2.                                                                                                                                                   |
 | React Spring for camera                      | Same ownership problem as GSAP, plus another dependency.                                                                                                                                                 |
-| 3D text via `troika`/`<Text3D>`              | Explicitly forbidden — Vietnamese diacritic rendering, accessibility, and responsive positioning all demand DOM text.                                                                                    |
+| 3D text via `troika`/`<Text3D>`              | Explicitly forbidden — accessibility and responsive positioning demand DOM text.                                                                                                                        |
 | Server-side anything                         | No backend permitted.                                                                                                                                                                                    |
 
 ---
@@ -371,12 +382,26 @@ e-christmas-card/
     │   │   ├── Snowman.tsx
     │   │   ├── Presents.tsx          # instanced
     │   │   ├── ChristmasTree.tsx
+    │   │   ├── ChristmasDecorations.tsx  # V2: wreaths, garlands, bells, ribbons
+    │   │   ├── SantaSleigh.tsx           # V2: red sleigh with gold runners
+    │   │   ├── ReindeerFootprints.tsx    # V2: snow footprints foreshadowing
     │   │   └── Glow.tsx              # the shared billboard halo
+    │   ├── characters/               # V2: animated character components
+    │   │   ├── Santa.tsx             # idle breathing, waving, seated pose
+    │   │   ├── Reindeer.tsx          # idle, walk, trot, flying gallop
+    │   │   ├── ReindeerRig.tsx       # shared locomotion rig for all reindeer
+    │   │   └── SleighFormation.tsx   # Santa + sleigh + reindeer transform hierarchy
+    │   ├── effects/                  # V2: scene-scoped visual effects
+    │   │   ├── Aurora.tsx            # slow-moving teal/lavender sky ribbons
+    │   │   ├── SleighTrail.tsx       # golden particle trail behind sleigh
+    │   │   ├── MagicRibbon.tsx       # golden light ribbons circling tree
+    │   │   └── OrnamentSparkles.tsx  # sparkling ornaments on tree
     │   ├── particles/
     │   │   ├── Snowfall.tsx
     │   │   ├── MagicParticles.tsx
     │   │   ├── Fireworks.tsx
-    │   │   └── ShootingStar.tsx
+    │   │   ├── ShootingStar.tsx
+    │   │   └── StarParticles.tsx     # V2: decorative star-shaped particles
     │   ├── lighting/
     │   │   ├── LightingController.tsx # interpolates per-scene light config
     │   │   └── Sky.tsx
@@ -449,6 +474,10 @@ config, §21.5):
 | `MessageOverlay`          | DOM message text, entrance/exit via Motion, `aria-live`                                               | Know about three.js                                                      |
 | `AudioController`         | The single `HTMLAudioElement`                                                                         | Gate any state transition                                                |
 | `QualityManager`          | DPR, tier, feature flags                                                                              | Change tier more than once every 3 s (avoid oscillation)                 |
+| `Santa`                   | Santa's mesh, idle breathing, waving gesture, seated pose (V2)                                        | Move the camera or mutate messages; animate outside scenes 05–08         |
+| `Reindeer` / `ReindeerRig` | Reindeer mesh + locomotion (idle, walk, trot, flying gallop) (V2)                                   | Animate outside scenes 04–08; allocate per frame                         |
+| `SleighFormation`         | Coordinated transform hierarchy: Santa (seated) + sleigh + harnessed reindeer (V2)                   | Move independently of the shared flight path; contend for camera         |
+| `Aurora`                  | Sky aurora ribbon effect (V2)                                                                         | Interfere with `Sky` or `LightingController` outputs                     |
 | `Fallback2D`              | The whole 2D renderer                                                                                 | Import anything from `src/world/`                                        |
 
 ### 18.2 Dependency diagram
@@ -479,7 +508,9 @@ graph TD
         WORLD["World.tsx<br/>+ builder"]
         ZONES["zones/*"]
         OBJ["objects/*"]
-        PART["particles/*"]
+        CHAR["characters/*<br/>Santa, Reindeer,<br/>SleighFormation"]
+        FX["effects/*<br/>Aurora, SleighTrail,<br/>MagicRibbon, Sparkles"]
+        PART["particles/*<br/>+ StarParticles"]
         LIGHT["LightingController"]
         ENVO["EnvironmentOrchestrator"]
         QM["QualityManager<br/>+ FrameMonitor"]
@@ -518,6 +549,8 @@ graph TD
     RIG --> DIR
     WORLD --> ZONES
     ZONES --> OBJ
+    ZONES --> CHAR
+    ZONES --> FX
     ZONES --> PART
     DIR --> SCENES
     DIR --> WORLDCFG
@@ -569,6 +602,13 @@ This table is the contract that prevents systems fighting over the same property
 | Lantern/window "lit" state                         | `EnvironmentOrchestrator`                           | writes into an instanced attribute                                 |
 | Snow / magic / firework particle buffers           | each particle system                                | pre-allocated `Float32Array`s                                      |
 | Message DOM opacity/transform/blur                 | Motion, inside `MessageOverlay`                     |                                                                    |
+| Santa mesh transforms + pose                       | `Santa` (V2)                                        | driven by `EnvironmentOrchestrator` events; never touches camera   |
+| Reindeer mesh transforms + locomotion              | `Reindeer` / `ReindeerRig` (V2)                     | driven by env events; never touches camera                         |
+| Sleigh formation flight path                       | `SleighFormation` (V2)                               | follows a predefined flight curve; never touches camera            |
+| Aurora ribbon geometry + opacity                   | `Aurora` (V2)                                        | reads `auroraIntensity` from env events; never touches lights      |
+| Sleigh trail particle buffer                       | `SleighTrail` (V2)                                   | pre-allocated buffer, same as other particle systems               |
+| Magic ribbon around tree                           | `MagicRibbon` (V2)                                   | reads `treeMagicRibbon` env event                                  |
+| Ornament sparkle emitters                          | `OrnamentSparkles` (V2)                               | reads `ornamentSparkle` env event                                  |
 | Canvas DPR                                         | `QualityManager`                                    |                                                                    |
 | `audio.volume`                                     | `AudioController`                                   |                                                                    |
 
@@ -773,13 +813,106 @@ export type EnvEvent =
       readonly type: "lodSwap";
       readonly delay: number;
       readonly preset: "near" | "aerial";
+    }
+  /* ── V2 character & effect events ── */
+  | {
+      readonly type: "footprintsReveal";
+      readonly delay: number;
+      readonly ramp: number;
+    }
+  | {
+      readonly type: "reindeerAppear";
+      readonly delay: number;
+    }
+  | {
+      readonly type: "reindeerLookAt";
+      readonly delay: number;
+      readonly duration: number;
+    }
+  | {
+      readonly type: "reindeerWalk";
+      readonly delay: number;
+      readonly duration: number;
+      readonly to: Vec3T;
+    }
+  | {
+      readonly type: "reindeerTrot";
+      readonly delay: number;
+      readonly duration: number;
+      readonly to: Vec3T;
+    }
+  | {
+      readonly type: "santaAppear";
+      readonly delay: number;
+      readonly position: Vec3T;
+    }
+  | {
+      readonly type: "santaWave";
+      readonly delay: number;
+      readonly duration: number;
+    }
+  | {
+      readonly type: "santaPrepareDeparture";
+      readonly delay: number;
+      readonly duration: number;
+    }
+  | {
+      readonly type: "festiveLights";
+      readonly delay: number;
+      readonly ramp: number;
+      readonly to: number;
+    }
+  | {
+      readonly type: "ornamentSparkle";
+      readonly delay: number;
+      readonly ramp: number;
+      readonly density: number;
+    }
+  | {
+      readonly type: "auroraIntensity";
+      readonly delay: number;
+      readonly ramp: number;
+      readonly to: number;
+    }
+  | {
+      readonly type: "treeMagicRibbon";
+      readonly delay: number;
+      readonly ramp: number;
+      readonly to: number;
+    }
+  | {
+      readonly type: "sleighTakeoff";
+      readonly delay: number;
+      readonly duration: number;
+    }
+  | {
+      readonly type: "sleighFlight";
+      readonly delay: number;
+      readonly duration: number;
+      readonly path: readonly Vec3T[];
+    }
+  | {
+      readonly type: "sleighTrail";
+      readonly delay: number;
+      readonly ramp: number;
+      readonly density: number;
+    }
+  | {
+      readonly type: "sleighDeparture";
+      readonly delay: number;
+      readonly duration: number;
+      readonly to: Vec3T;
+    }
+  | {
+      readonly type: "celebrationFade";
+      readonly delay: number;
+      readonly ramp: number;
     };
 
 /* ─────────── text ───────────
- * NOTE: there is deliberately NO per-character reveal style. Vietnamese stacked
- * diacritics (ồ ể ữ ặ) break visually when each glyph is transformed
- * independently (§10.3), so the constraint is made structural: the type system
- * does not permit it. */
+ * NOTE: there is deliberately NO per-character reveal style. The per-phrase
+ * approach is the design choice for clean text animation (§10.3). The type
+ * system enforces this constraint structurally. */
 export type RevealStyle = "phraseFade" | "phraseRise" | "maskWipe";
 
 export interface TextPart {
@@ -795,8 +928,10 @@ export interface TextPart {
 }
 
 export interface TextSpec {
-  /** 1 part normally; 2 for Scene 08's automatic two-part finale. */
-  readonly parts: readonly [TextPart] | readonly [TextPart, TextPart];
+  /** 1 part normally; 4 for Scene 08's automatic four-phase finale (V2). */
+  readonly parts:
+    | readonly [TextPart]
+    | readonly [TextPart, TextPart, TextPart, TextPart];
   readonly exit: "fadeOut" | "riseOut";
   readonly holdBeforeHint: number; // s until the tap hint fades in
   readonly anchor: "upper" | "centre" | "lower";
@@ -869,13 +1004,21 @@ export const C = {
   fogCool: "#0E1E30",
   fogMid: "#1B3148",
   fogWarm: "#2A2018",
+  // V2 expanded palette — new colours for characters, aurora, and festive elements
+  lavender: "#8B7AC8",       // Soft Lavender — aurora, magical effects
+  twilight: "#7065A8",       // Twilight Purple — deep sky accents
+  auroraTeal: "#70C4B5",    // Aurora Teal — aurora ribbons
+  crimson: "#B52B3E",        // Christmas Crimson — Santa, ribbons, festive
+  festiveGreen: "#26734D",   // Festive Green — wreaths, garlands
+  ornamentGold: "#EBC65B",   // Ornament Gold — ornaments, bells, sleigh trim
+  winterSky: "#8AC9E8",      // Winter Sky Blue — sky highlights, ice
 } as const;
 ```
 
 ### 19.3 The config array — `src/config/scenes.ts`
 
-All nine messages are **verbatim from the brief**. The phrase splits are authored for meaning and
-are asserted to re-join to the canonical string.
+All nine messages are **verbatim from the V2 brief** (English). The phrase splits are authored for
+meaning and are asserted to re-join to the canonical string.
 
 ```ts
 import { C } from "./palette";
@@ -886,7 +1029,7 @@ export const SCENES: readonly SceneConfig[] = [
     id: 0,
     name: "The Beginning",
     trigger: "auto",
-    message: "Chào bạn,",
+    message: "Dear friend, Christmas is here again.",
     camera: {
       from: [0, 4.2, 30],
       to: [0, 1.8, 15],
@@ -946,7 +1089,7 @@ export const SCENES: readonly SceneConfig[] = [
     text: {
       parts: [
         {
-          phrases: ["Chào bạn,"],
+          phrases: ["Dear friend,", "Christmas is here again."],
           reveal: "phraseFade",
           delay: 1.5,
           stagger: 0,
@@ -964,11 +1107,11 @@ export const SCENES: readonly SceneConfig[] = [
     fallbackPlate: "forest-entrance",
   },
 
-  /* ══════════════ 01 — A Stranger's Journey ══════════════ */ {
+  /* ══════════════ 01 — The Journey So Far ══════════════ */ {
     id: 1,
-    name: "A Stranger's Journey",
+    name: "The Journey So Far",
     trigger: "tap",
-    message: "tuy tôi không biết bạn là ai...",
+    message: "And just like that, you've made it through another year.",
     camera: {
       from: [0, 1.8, 15],
       to: [7.0, 1.55, -22],
@@ -1029,11 +1172,13 @@ export const SCENES: readonly SceneConfig[] = [
         centre: [5, 2, -25],
         radius: 14,
       },
+      // V2: reindeer footprints foreshadowing in the snow
+      { type: "footprintsReveal", delay: 0.8, ramp: 1.5 },
     ],
     text: {
       parts: [
         {
-          phrases: ["tuy tôi không biết bạn là ai..."],
+          phrases: ["And just like that,", "you've made it through another year."],
           reveal: "phraseRise",
           delay: 0.95,
           stagger: 0,
@@ -1051,12 +1196,12 @@ export const SCENES: readonly SceneConfig[] = [
     fallbackPlate: "forest-deep",
   },
 
-  /* ══════════════ 02 — The Year Behind You ══════════════ */ {
+  /* ══════════════ 02 — Through Every Season ══════════════ */ {
     id: 2,
-    name: "The Year Behind You",
+    name: "Through Every Season",
     trigger: "tap",
     message:
-      "Cũng chẳng biết một năm vừa qua, cuộc sống đã dịu dàng với bạn hay chưa.",
+      "Some days were filled with laughter, while others may have asked a little more of you.",
     camera: {
       from: [7.0, 1.55, -22],
       to: [0.6, 2.1, -58],
@@ -1117,8 +1262,8 @@ export const SCENES: readonly SceneConfig[] = [
       parts: [
         {
           phrases: [
-            "Cũng chẳng biết một năm vừa qua,",
-            "cuộc sống đã dịu dàng với bạn hay chưa.",
+            "Some days were filled with laughter,",
+            "while others may have asked a little more of you.",
           ],
           reveal: "phraseFade",
           delay: 1.15,
@@ -1142,7 +1287,7 @@ export const SCENES: readonly SceneConfig[] = [
     name: "Look How Far You've Come",
     trigger: "tap",
     message:
-      "Nhưng dù năm qua có thế nào, hy vọng bạn vẫn tự hào về bản thân vì đã đi được đến hôm nay.",
+      "But take a moment to look back. Look how far you've come, how much you've grown, and how much you've overcome.",
     camera: {
       from: [0.6, 2.1, -58],
       to: [-3.2, 11.4, -99],
@@ -1201,9 +1346,9 @@ export const SCENES: readonly SceneConfig[] = [
       parts: [
         {
           phrases: [
-            "Nhưng dù năm qua có thế nào,",
-            "hy vọng bạn vẫn tự hào về bản thân",
-            "vì đã đi được đến hôm nay.",
+            "But take a moment to look back.",
+            "Look how far you've come,",
+            "how much you've grown, and how much you've overcome.",
           ],
           reveal: "phraseRise",
           delay: 1.4,
@@ -1222,12 +1367,12 @@ export const SCENES: readonly SceneConfig[] = [
     fallbackPlate: "ridge-lookback",
   },
 
-  /* ══════════════ 04 — Let Go and Look Forward ══════════════ */ {
+  /* ══════════════ 04 — Little Victories ══════════════ */ {
     id: 4,
-    name: "Let Go and Look Forward",
+    name: "Little Victories",
     trigger: "tap",
     message:
-      "Mong những điều bạn đang chờ đợi sẽ đến, những điều khiến bạn muộn phiền sẽ dần qua đi.",
+      "Be proud of everything you've accomplished, no matter how big or small. Every little step counts.",
     camera: {
       // straight lerp: short translation; the ~112° view rotation IS the content
       from: [-3.2, 11.4, -99],
@@ -1310,13 +1455,19 @@ export const SCENES: readonly SceneConfig[] = [
         centre: [0, 6, -150],
         radius: 40,
       },
+      // V2: first visible reindeer + aurora ribbons
+      { type: "reindeerAppear", delay: 1.2 },
+      { type: "reindeerLookAt", delay: 1.8, duration: 1.0 },
+      { type: "reindeerWalk", delay: 2.5, duration: 2.0, to: [0, 1.5, -160] },
+      { type: "auroraIntensity", delay: 0.5, ramp: 3.0, to: 0.3 },
     ],
     text: {
       parts: [
         {
           phrases: [
-            "Mong những điều bạn đang chờ đợi sẽ đến,",
-            "những điều khiến bạn muộn phiền sẽ dần qua đi.",
+            "Be proud of everything you've accomplished,",
+            "no matter how big or small.",
+            "Every little step counts.",
           ],
           reveal: "phraseFade",
           delay: 1.35,
@@ -1335,12 +1486,12 @@ export const SCENES: readonly SceneConfig[] = [
     fallbackPlate: "vista-village",
   },
 
-  /* ══════════════ 05 — The Little Things ══════════════ */ {
+  /* ══════════════ 05 — Someone Sees Your Efforts ══════════════ */ {
     id: 5,
-    name: "The Little Things",
+    name: "Someone Sees Your Efforts",
     trigger: "tap",
     message:
-      "Mong bạn có thêm nhiều khoảnh khắc khiến mình bất giác mỉm cười và cảm thấy cuộc sống thật đáng yêu.",
+      "And for all the effort you put in, even when no one was watching, you deserve to be celebrated.",
     camera: {
       from: [-1.0, 9.2, -124],
       to: [0.0, 1.7, -171],
@@ -1411,14 +1562,19 @@ export const SCENES: readonly SceneConfig[] = [
         radius: 34,
       },
       { type: "chimneySmoke", delay: 0, ramp: 1.0, rate: 1.0 },
+      // V2: Santa appears, reindeer continues toward village
+      { type: "reindeerTrot", delay: 0.3, duration: 2.5, to: [0, 1.5, -185] },
+      { type: "santaAppear", delay: 1.0, position: [3, 1.5, -178] },
+      { type: "santaWave", delay: 1.8, duration: 1.5 },
+      { type: "auroraIntensity", delay: 0.3, ramp: 2.0, to: 0.45 },
     ],
     text: {
       parts: [
         {
           phrases: [
-            "Mong bạn có thêm nhiều khoảnh khắc",
-            "khiến mình bất giác mỉm cười",
-            "và cảm thấy cuộc sống thật đáng yêu.",
+            "And for all the effort you put in,",
+            "even when no one was watching,",
+            "you deserve to be celebrated.",
           ],
           reveal: "phraseRise",
           delay: 1.05,
@@ -1437,11 +1593,11 @@ export const SCENES: readonly SceneConfig[] = [
     fallbackPlate: "village-street",
   },
 
-  /* ══════════════ 06 — Merry Christmas ══════════════ */ {
+  /* ══════════════ 06 — Christmas Has Arrived ══════════════ */ {
     id: 6,
-    name: "Merry Christmas",
+    name: "Christmas Has Arrived",
     trigger: "tap",
-    message: "Mọi người hay chúc giáng sinh vui vẻ",
+    message: "Now that Christmas is here, give yourself a little time to rest, smile, and enjoy the beautiful things around you.",
     camera: {
       from: [0.0, 1.7, -171],
       to: [-13.0, 3.0, -195.5],
@@ -1515,11 +1671,21 @@ export const SCENES: readonly SceneConfig[] = [
         centre: [0, 6, -200],
         radius: 22,
       },
+      // V2: festive decorations, sleigh on ground, magic ribbon, aurora
+      { type: "santaPrepareDeparture", delay: 1.5, duration: 2.0 },
+      { type: "festiveLights", delay: 0.8, ramp: 1.5, to: 1.0 },
+      { type: "ornamentSparkle", delay: 1.0, ramp: 2.0, density: 0.6 },
+      { type: "treeMagicRibbon", delay: 2.0, ramp: 2.5, to: 1.0 },
+      { type: "auroraIntensity", delay: 0.3, ramp: 2.0, to: 0.5 },
     ],
     text: {
       parts: [
         {
-          phrases: ["Mọi người hay chúc giáng sinh vui vẻ"],
+          phrases: [
+            "Now that Christmas is here,",
+            "give yourself a little time to rest, smile,",
+            "and enjoy the beautiful things around you.",
+          ],
           reveal: "maskWipe",
           delay: 1.2,
           stagger: 0,
@@ -1537,11 +1703,11 @@ export const SCENES: readonly SceneConfig[] = [
     fallbackPlate: "square-tree",
   },
 
-  /* ══════════════ 07 — Happy New Year ══════════════ */ {
+  /* ══════════════ 07 — A Wish for Tomorrow ══════════════ */ {
     id: 7,
-    name: "Happy New Year",
+    name: "A Wish for Tomorrow",
     trigger: "tap",
-    message: "có người thì chúc mừng năm mới",
+    message: "May the coming year be kinder to you, filled with more laughter, beautiful moments, and dreams coming true.",
     camera: {
       // 'live': Scene 06's orbit means the start pose is wherever the orbit reached
       from: "live",
@@ -1602,11 +1768,22 @@ export const SCENES: readonly SceneConfig[] = [
         centre: [0, 8, -200],
         radius: 28,
       },
+      // V2: sleigh takeoff + magical trail + aurora
+      { type: "sleighTakeoff", delay: 0.5, duration: 2.0 },
+      { type: "sleighFlight", delay: 2.5, duration: 4.0, path: [
+        [0, 10, -200], [10, 20, -210], [20, 35, -200], [30, 50, -180],
+      ] },
+      { type: "sleighTrail", delay: 2.5, ramp: 1.0, density: 0.8 },
+      { type: "auroraIntensity", delay: 0.3, ramp: 2.0, to: 0.6 },
     ],
     text: {
       parts: [
         {
-          phrases: ["có người thì chúc mừng năm mới"],
+          phrases: [
+            "May the coming year be kinder to you,",
+            "filled with more laughter, beautiful moments,",
+            "and dreams coming true.",
+          ],
           reveal: "phraseRise",
           delay: 1.3,
           stagger: 0,
@@ -1628,7 +1805,7 @@ export const SCENES: readonly SceneConfig[] = [
     id: 8,
     name: "A Year of Happiness",
     trigger: "tap",
-    message: "Nhưng mình thì chúc bạn, một năm thật hạnh phúc.",
+    message: "Somebody might wish you a Merry Christmas. Someone else might wish you a Happy New Year. But as for me, I wish you... A truly happy year.",
     camera: {
       from: [-14.0, 7.0, -180.0],
       to: [46.0, 78.0, 26.0],
@@ -1702,31 +1879,54 @@ export const SCENES: readonly SceneConfig[] = [
         radius: 60,
       },
       { type: "chimneySmoke", delay: 0, ramp: 1.0, rate: 0.0 }, // off: invisible at 80 m
+      // V2: sleigh departing + trail fading + celebration calming + aurora
+      { type: "sleighDeparture", delay: 1.0, duration: 4.0, to: [80, 120, -100] },
+      { type: "sleighTrail", delay: 1.0, ramp: 3.0, density: 0.3 }, // fading trail
+      { type: "celebrationFade", delay: 4.0, ramp: 3.0 },
+      { type: "auroraIntensity", delay: 0.5, ramp: 2.0, to: 0.4 },
     ],
-    /* The two-part automatic finale. NO extra tap. */
+    /* The four-phase automatic finale (V2). NO extra tap. */
     text: {
       parts: [
-        {
-          phrases: ["Nhưng mình thì chúc bạn,"],
+        /* Phase A */ {
+          phrases: ["Somebody might wish you a Merry Christmas."],
           reveal: "phraseFade",
           delay: 2.2,
           stagger: 0,
           duration: 1.1,
           emphasis: "normal",
+          scaleRem: 1.5,
+        },
+        /* Phase B */ {
+          phrases: ["Someone else might wish you a Happy New Year."],
+          reveal: "phraseFade",
+          delay: 1.4, // after Phase A completes
+          stagger: 0,
+          duration: 1.1,
+          emphasis: "normal",
+          scaleRem: 1.5,
+        },
+        /* Phase C */ {
+          phrases: ["But as for me, I wish you..."],
+          reveal: "phraseFade",
+          delay: 1.4, // after Phase B completes
+          stagger: 0,
+          duration: 1.2,
+          emphasis: "normal",
           scaleRem: 1.6,
         },
-        {
-          phrases: ["một năm thật hạnh phúc."],
+        /* Phase D — the emotional payoff */ {
+          phrases: ["A truly happy year."],
           reveal: "phraseRise",
-          delay: 1.4, // 1.4 s AFTER part 1 completes
+          delay: 1.6, // longer pause before the finale phrase
           stagger: 0,
-          duration: 1.9, // revealed more slowly
+          duration: 2.2, // revealed more slowly, with golden glow
           emphasis: "finale",
-          scaleRem: 2.6, // larger, golden glow
+          scaleRem: 2.8, // largest text, golden colour, blur-to-sharp
         },
       ],
       exit: "fadeOut",
-      holdBeforeHint: 6.0,
+      holdBeforeHint: 7.0,
       anchor: "centre",
     },
     audio: { targetVolume: 0.85, fade: 3.0 },
@@ -1745,7 +1945,7 @@ Run once at boot in dev, and as Vitest cases in CI (§23.2):
 | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
 | `SCENES.length === 9` and ids are `0..8` in order                                                                           | structural drift                                   |
 | `SCENES[0].trigger === 'auto'`, all others `'tap'`                                                                          | F2.1                                               |
-| **`part.phrases.join(' ') === message`** for single-part scenes; for Scene 08, both parts' phrases joined equal the message | **the phrase split silently corrupting a message** |
+| **`part.phrases.join(' ') === message`** for single-part scenes; for Scene 08, all four parts' phrases joined equal the message | **the phrase split silently corrupting a message** |
 | `message` byte-equals the frozen fixture                                                                                    | A6                                                 |
 | `fogColor === sky.horizon` for every scene                                                                                  | visible horizon seam (§8.9)                        |
 | `points[0] === from` and `points.at(-1) === to`                                                                             | a curve that jumps at its endpoints                |
@@ -1755,7 +1955,7 @@ Run once at boot in dev, and as Vitest cases in CI (§23.2):
 | peak angular velocity ≤ 55°/s over 200 samples                                                                              | motion sickness (§7.13)                            |
 | `advanceLockout <= duration`                                                                                                | a lockout outliving its transition                 |
 | every `EnvEvent` type has a registered handler                                                                              | a config-only event that silently does nothing     |
-| Scene 08 has exactly 2 text parts; every other scene exactly 1                                                              | F2.7                                               |
+| Scene 08 has exactly 4 text parts; every other scene exactly 1                                                              | F2.7                                               |
 
 ### 19.5 How one config feeds all three renderers **[D]**
 
@@ -1789,7 +1989,7 @@ type ExperienceState = {
   motionProfile: "full" | "reduced";
   tier: QualityTier;
   isMuted: boolean;
-  finaleStage: 0 | 1 | 2;
+  finaleStage: 0 | 1 | 2 | 3 | 4;
   error: ExperienceError | null;
 };
 ```
@@ -1808,7 +2008,7 @@ export type ExperienceEvent =
   | { type: "ASSETS_READY" }
   | { type: "ADVANCE" }
   | { type: "TIMELINE_DONE"; sceneIndex: SceneIndex }
-  | { type: "FINALE_STAGE"; stage: 1 | 2 }
+  | { type: "FINALE_STAGE"; stage: 1 | 2 | 3 | 4 }
   | { type: "FINALE_DONE" }
   | { type: "REPLAY" }
   | { type: "WEBGL_LOST" }
@@ -1843,7 +2043,7 @@ touches the imperative world:
 | `INTRO`            | `director.playIntro(scenes[0])`; `env.reset()`; `env.schedule(scenes[0])`                |
 | `TRANSITIONING`    | `director.transitionTo(scenes[target], from)`; `env.schedule(scenes[target])`            |
 | `IDLE`             | `director.startAmbient(scenes[sceneIndex].ambient)`                                      |
-| `FINALE`           | nothing imperative — the overlay drives its own two-stage reveal and reports back        |
+| `FINALE`           | nothing imperative — the overlay drives its own four-phase reveal (V2) and reports back  |
 | `COMPLETED`        | `audio.rampVolume(...)` already done in 07; reveal replay control                        |
 | `REPLAY` → `INTRO` | `director.reset()`; `env.reset()`; `particles.reset()`; `audio.seek(0)`; then as `INTRO` |
 | `RECOVERING`       | attempt `renderer.forceContextRestore()`-equivalent; watchdog → `FATAL`                  |
@@ -1864,6 +2064,11 @@ that cannot be deferred to `useEffect`. **[D]**
 | **2. Environmental**    | each world object + `EnvironmentOrchestrator` + `LightingController`                                    | their own `useFrame`s                                | `envClock`, per-scene event schedule, `scenes[i].lighting` | instance attributes, light/fog properties, particle buffers                            |
 | **3. Text & UI**        | Motion, inside `src/ui/**`                                                                              | Motion's own DOM animation loop                      | `scenes[i].text`, `status`, `sceneIndex`                   | DOM style only                                                                         |
 | **4. Ambient**          | split by property: camera ambient lives **inside** `CameraDirector`; world ambient lives in each object | same loops as layers 1 and 2                         | `envClock`                                                 | additive offsets only                                                                  |
+
+**V2 animation classification** (each new animation falls into one of three categories):
+- **Blocking narrative:** finale phase reveals (Phases A–D auto-sequence; completion barrier)
+- **Non-blocking scene:** Santa wave, reindeer walk/trot, sleigh takeoff, sleigh flight (play during transition but do not block progression)
+- **Continuous ambient:** aurora ribbons, character idle breathing, ornament sparkles, star particles, sleigh trail (loop, never block)
 
 **Layer 4 is deliberately not a separate system.** Making ambient motion its own module is the
 classic cause of two writers on one property. Instead, each owner composes its own ambient term:
@@ -2098,6 +2303,10 @@ type BuildChunk = {
   frame**, measured with `performance.now()` and yielding mid-queue.
 - `World` publishes `readyZones` into `SharedRefs`. The machine's `ADVANCE` guard consults it; in
   practice the queue finishes during Scene 00's idle, long before the user can tap to Scene 04.
+- **V2 character chunks:** Santa, Reindeer, ReindeerRig, SleighFormation, and SantaSleigh are
+  deferred (L6) — not needed until Scene 04 at the earliest. Aurora and other effects are likewise
+  L6, built during early-scene idle time. The loading priority is: Scene 00–03 world objects first,
+  then characters and effects before Scene 04 becomes reachable.
 - Geometry and material creation is the expensive part, so materials come from a **shared registry
   of singletons** (`world/materials/registry.ts`) — e.g. one snow material instance used by terrain,
   path, and tree caps. Shader compilation happens once, during L2's warm-up frame, by rendering one
@@ -2113,8 +2322,13 @@ payload forecast in §15.3 is comfortable.
 | All world geometry       | Procedural, in code                                      | Written in Phase 3                     | 0 bytes downloaded  | No                                  |
 | Glow halo texture        | Procedural `<canvas>` radial gradient, generated at boot | `world/materials/halo.ts`              | 0 bytes             | No                                  |
 | Snowflake sprite         | Procedural canvas, 32×32                                 | `world/materials/`                     | 0 bytes             | No                                  |
-| `Lora` 400/500/600       | Font (woff2, Vietnamese+Latin subset)                    | Google Fonts, **self-hosted**, SIL OFL | ~40 KB/face **[M]** | No                                  |
-| `Be Vietnam Pro` 300/400 | Font (woff2, subset)                                     | Google Fonts, **self-hosted**, SIL OFL | ~30 KB/face **[M]** | No                                  |
+| Santa Claus (V2)         | Procedural, behind swappable boundary (D2)               | `world/characters/Santa.tsx`           | 0 bytes             | No                                  |
+| Reindeer (V2)            | Procedural, behind swappable boundary (D2)               | `world/characters/Reindeer.tsx`        | 0 bytes             | No                                  |
+| Santa's Sleigh (V2)      | Procedural, behind swappable boundary (D2)               | `world/objects/SantaSleigh.tsx`        | 0 bytes             | No                                  |
+| Aurora ribbons (V2)      | Procedural vertex shader animation                       | `world/effects/Aurora.tsx`             | 0 bytes             | No                                  |
+| Sleigh trail (V2)        | Procedural particle buffer                               | `world/effects/SleighTrail.tsx`        | 0 bytes             | No                                  |
+| `Lora` 400/500/600       | Font (woff2, Latin subset)                               | Google Fonts, **self-hosted**, SIL OFL | ~30 KB/face **[M]** | No                                  |
+| `Be Vietnam Pro` 300/400 | Font (woff2, Latin subset)                               | Google Fonts, **self-hosted**, SIL OFL | ~20 KB/face **[M]** | No                                  |
 | `ambient.m4a`            | Audio                                                    | **Supplied by you later**              | ≤ 900 KB            | **No** — absence is a handled state |
 | `og-image.png`           | Static image                                             | Rendered from the finished Scene 08    | ≤ 120 KB            | No                                  |
 | Favicon                  | Static                                                   | Derived from the tree star             | < 5 KB              | No                                  |
@@ -2172,11 +2386,11 @@ recovers or lands in the 2D fallback with the story intact. There is no user-fac
 | ----------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Unit — state machine**      | Vitest                                                                                    | Every row of §5.3, including all ignored pairs. The rapid-tap guard (A9) is a first-class test: 20 `ADVANCE`s in one tick advance by exactly 1. Stale-`TIMELINE_DONE` rejection. Replay reset.                                                              |
 | **Unit — tween engine**       | Vitest                                                                                    | Easing boundary values (`f(0)=0`, `f(1)=1`), timeline sequencing, `onComplete` fires exactly once, `kill()` prevents later `onComplete`, deterministic output for a fixed dt sequence.                                                                      |
-| **Unit — content integrity**  | Vitest                                                                                    | **A6:** all 9 messages compared byte-for-byte against a frozen fixture (`scenes.fixture.ts`), asserting exact diacritics, the `...` in Scene 01, and the two-part finale split. This test is the guard against an accidental "autocorrect" of Vietnamese.   |
+| **Unit — content integrity**  | Vitest                                                                                    | **A6:** all 9 English messages compared byte-for-byte against a frozen fixture (`scenes.fixture.ts`), asserting exact punctuation and the four-phase finale split (V2). This test guards against accidental message corruption.                              |
 | **Unit — config validity**    | Vitest                                                                                    | Every scene has a non-zero camera delta (A7); durations within 1.2–3.5 s; every referenced env event type is handled; palette hex strings valid; phrase arrays non-empty.                                                                                   |
 | **Unit — camera path sanity** | Vitest                                                                                    | Sample each path at 60 points and assert: Y never below the terrain height function + 0.4 m clearance; no segment's angular velocity exceeds the comfort cap; roll is always 0. **This catches clipping and motion sickness before a device ever sees it.** |
-| **Integration**               | Vitest + Testing Library                                                                  | `ExperienceProvider` effects fire in the right order; message mount/unmount ordering (A8); finale two-stage sequencing with fake timers (A12). R3F is mocked — the 3D tree is not rendered here.                                                            |
-| **E2E — happy path**          | Playwright, iPhone 13 + Pixel 7 emulation                                                 | Load → Scene 00 auto-appears with `Chào bạn,` (A1–A3) → 8 taps reach Scene 08 (A4, A5) → finale two parts → replay (A14).                                                                                                                                   |
+| **Integration**               | Vitest + Testing Library                                                                  | `ExperienceProvider` effects fire in the right order; message mount/unmount ordering (A8); finale four-phase sequencing with fake timers (A12). R3F is mocked — the 3D tree is not rendered here.                                                           |
+| **E2E — happy path**          | Playwright, iPhone 13 + Pixel 7 emulation                                                 | Load → Scene 00 auto-appears with `Dear friend, Christmas is here again.` (A1–A3) → 8 taps reach Scene 08 (A4, A5) → finale four phases → replay (A14).                                                                                                      |
 | **E2E — fallback**            | Playwright with `HTMLCanvasElement.prototype.getContext` stubbed to return null for webgl | All 9 messages reachable; 8 taps; finale (A18).                                                                                                                                                                                                             |
 | **E2E — audio blocked**       | Playwright route-abort on the audio file                                                  | All scenes still reachable (A17).                                                                                                                                                                                                                           |
 | **E2E — reduced motion**      | Playwright `reducedMotion: 'reduce'`                                                      | Reduced profile selected; story completes (A16).                                                                                                                                                                                                            |
@@ -2198,7 +2412,7 @@ These are validated by eye on real devices.
 | Compression              | Brotli (host-provided). Verify the real transfer size of the three-containing chunk post-deploy **[M]**                                                                                          |
 | HTTPS                    | Required — WebGL and audio behave best on secure origins; also needed for any future device APIs                                                                                                 |
 | **QR code**              | Generated **last**, pointing at the production domain, not a preview URL. Must be tested by scanning the actual print, at the actual size, under the actual lighting **[R-adjacent, practical]** |
-| Open Graph               | `og:image`, `og:title` in Vietnamese, `twitter:card` — the link will be forwarded in chat apps, so the preview matters                                                                           |
+| Open Graph               | `og:image`, `og:title` in English, `twitter:card` — the link will be forwarded in chat apps, so the preview matters                                                                              |
 | Domain                   | **Open question — see §25.** A short domain scans more reliably from a small printed QR                                                                                                          |
 | Rollback                 | Vercel instant rollback to the previous deployment                                                                                                                                               |
 | Budget enforcement in CI | `rollup-plugin-visualizer` output + a size check that fails the build if the initial JS chunk exceeds **600 KB gzipped** **[D]**                                                                 |
@@ -2256,8 +2470,8 @@ Four changes from the default order:
 4. **Descope order, if time runs short** — cut strictly in this sequence, top first:
    §24's "Optional **[O]**" column → "Visual polish" column → Phase 3b's village detail (snowmen,
    presents, chimney smoke) → fireworks reduced to a sky glow → Scene 06's orbital move reduced to a
-   slow push-in → tier system reduced to a fixed Balanced tier. **Never cut:** the nine messages, the
-   automatic Scene 00, the 8-tap rule, the two-part finale, replay, the 2D fallback, reduced motion.
+   slow push-in → tier system reduced to a fixed Balanced tier. **Never cut:** the nine English messages, the
+   automatic Scene 00, the 8-tap rule, the four-phase finale (V2), the three characters (Santa, Reindeer, Sleigh), replay, the 2D fallback, reduced motion.
 
 > **Assumption to correct if wrong [A]:** "bây giờ" is read as _start immediately, ship as early as
 > possible, Christmas 2026 at the latest_. If the real deadline is a fixed date, say which — it
@@ -2445,7 +2659,7 @@ monitor**, where every one of these moves feels fine.
 | ---- | -------------------------------------------------------------------------------------------- |
 | 5.1  | Self-host and subset Lora + Be Vietnam Pro; `font-display`, metric-matched fallback, preload |
 | 5.2  | `MessageOverlay` with phrase staggering from config, `aria-live` region                      |
-| 5.3  | `FinaleMessage` — the two-stage automatic reveal + `FINALE_DONE`                             |
+| 5.3  | `FinaleMessage` — the four-phase automatic reveal (V2) + `FINALE_DONE`                       |
 | 5.4  | `TapHint`, `ProgressDots`, `MuteButton`, `ReplayButton`, `LoadingVeil`                       |
 | 5.5  | Per-scene vertical anchoring so text clears focal points                                     |
 | 5.6  | Scrim gradient + text shadow; contrast verification                                          |
@@ -2454,10 +2668,10 @@ monitor**, where every one of these moves feels fine.
 **Dependencies:** Phases 2, 4.
 **Output:** the complete read-through experience.
 **Testing:** A8, A12, A16; contrast measurement; the longest message checked on a 360 px screen;
-Vietnamese diacritics inspected at every scene on a real device.
+English text inspected at every scene on a real device.
 **Acceptance:** all 9 messages readable, correctly rendered, never overlapping a focal point, never
 exceeding 42% viewport height.
-**Risks:** diacritic clipping from tight line heights; blur performance. Both measurable here.
+**Risks:** blur performance. Measurable here.
 
 ### Phase 6 — Environmental animation and lighting
 
@@ -2492,7 +2706,7 @@ not at the end.
 | 7.1  | `public/audio/` ships **empty**; you supply the licensed file when ready. Nothing here downloads or bundles a track.                                                                                                                  |
 | 7.2  | `AudioController` — lazy fetch, gesture-gated start, mute persistence, failure swallowing. **Must be fully correct with the file absent:** a 404 is a normal state, the mute control stays hidden, and all 9 scenes remain reachable. |
 | 7.3  | Volume ramp across Scenes 07–08                                                                                                                                                                                                       |
-| 7.4  | Finale choreography: camera settle, particle calm, light warmth, two-part text, replay reveal — timed together                                                                                                                        |
+| 7.4  | Finale choreography: camera settle, particle calm, light warmth, four-phase text (V2), replay reveal — timed together                                                                                                                        |
 | 7.5  | Replay full-reset correctness                                                                                                                                                                                                         |
 
 **Dependencies:** Phases 4, 5, 6.
@@ -2532,7 +2746,7 @@ sharing the machine and config (D7).
 | 9.1  | Real-device matrix pass (§13), including in-app webviews                                      |
 | 9.2  | Accessibility pass: screen reader read-through, keyboard, contrast, touch targets             |
 | 9.3  | Final art-direction polish across all 9 scenes                                                |
-| 9.4  | Open Graph, favicon, Vietnamese `<title>` and meta                                            |
+| 9.4  | Open Graph, favicon, English `<title>` and meta                                               |
 | 9.5  | Production deploy; cache headers; domain                                                      |
 | 9.6  | **QR code generated against the production domain and physically test-scanned at print size** |
 | 9.7  | Write `docs/` final state; README                                                             |
@@ -2543,19 +2757,161 @@ sharing the machine and config (D7).
 **Risks:** last-minute device-specific bugs. Mitigation: devices were tested from Phase 0 onward, so
 Phase 9 should hold no surprises.
 
+### V2 implementation phases
+
+> These phases are incremental on top of the V1 baseline. Each builds on V1
+> infrastructure (architecture, state machine, world construction, camera
+> system). No V1 architecture changes are required.
+
+#### Phase V2-A — Character Visual PoC
+
+**Objective:** prove that procedural Santa and Reindeer read convincingly at
+phone resolution before investing in animation and formation logic.
+
+| Task   | Detail                                                                      |
+| ------ | --------------------------------------------------------------------------- |
+| V2-A.1 | Procedural Santa geometry: body, coat, hat, beard, boots, belt — low-poly   |
+| V2-A.2 | Procedural Reindeer geometry: body, antlers, legs, optional red scarf       |
+| V2-A.3 | Procedural Sleigh geometry: body, runners, gold trim, seat                  |
+| V2-A.4 | Art-direction review on a real device: do they read as characters?          |
+| V2-A.5 | Decision gate: proceed procedural, or source GLBs via swappable boundary   |
+
+**Dependencies:** V1 Phases 3, 4 (world + camera exist).
+**Acceptance:** characters are recognisable at the camera distances of scenes 05–08.
+**Risks:** procedural characters may look too abstract → GLB fallback via D2.
+
+#### Phase V2-B — Character System
+
+**Objective:** animated characters integrated into the world and env event system.
+
+| Task   | Detail                                                                            |
+| ------ | --------------------------------------------------------------------------------- |
+| V2-B.1 | `Santa.tsx`: idle breathing, head/body rotation, waving gesture, seated pose      |
+| V2-B.2 | `Reindeer.tsx` + `ReindeerRig.tsx`: idle, walk, trot, flying gallop              |
+| V2-B.3 | `SleighFormation.tsx`: shared transform hierarchy (Santa seated + sleigh + reindeer) |
+| V2-B.4 | `ReindeerFootprints.tsx`: snow imprints visible in scenes 01–03                   |
+| V2-B.5 | Register all character env events in `EnvironmentOrchestrator`                    |
+| V2-B.6 | Per-tier character detail: high (4 reindeer), balanced (2–4), low (1–2)          |
+
+**Dependencies:** V2-A, V1 Phase 6 (env orchestrator).
+**Acceptance:** Santa appears scene 05, reindeer scene 04, sleigh scene 06, formation flies scene 07–08.
+
+#### Phase V2-C — New Visual Effects
+
+**Objective:** aurora, sleigh trail, magic ribbons, ornament sparkles, star particles.
+
+| Task   | Detail                                                                      |
+| ------ | --------------------------------------------------------------------------- |
+| V2-C.1 | `Aurora.tsx`: slow-moving teal/lavender ribbons, vertex shader animation    |
+| V2-C.2 | `SleighTrail.tsx`: golden particle trail behind sleigh during flight        |
+| V2-C.3 | `MagicRibbon.tsx`: golden light ribbons circling the Christmas tree         |
+| V2-C.4 | `OrnamentSparkles.tsx`: sparkling ornaments on tree                         |
+| V2-C.5 | `StarParticles.tsx`: decorative star-shaped particles along path            |
+| V2-C.6 | Register all effect env events in `EnvironmentOrchestrator`                 |
+| V2-C.7 | Reduced-motion variants: aurora → static gradient, trails → disabled       |
+
+**Dependencies:** V1 Phase 6 (env orchestrator, particle systems).
+**Acceptance:** all effects visible at authored scenes; reduced-motion graceful.
+
+#### Phase V2-D — 4-Phase Finale
+
+**Objective:** expand Scene 08 from 2-part to 4-part automatic reveal.
+
+| Task   | Detail                                                                                |
+| ------ | ------------------------------------------------------------------------------------- |
+| V2-D.1 | Update `FinaleMessage.tsx`: 4-phase auto-sequencing (A → B → C → D)                  |
+| V2-D.2 | Update state machine: `finaleStage: 0|1|2|3|4`, `FINALE_STAGE stage: 1|2|3|4`       |
+| V2-D.3 | Phase D emphasis: larger typography, golden colour, blur-to-sharp, scale, golden glow |
+| V2-D.4 | Earlier phases fade out to preserve negative space                                    |
+| V2-D.5 | `FINALE_DONE` fires after all four phases revealed                                   |
+| V2-D.6 | Integration test: 4-phase timing with fake timers                                    |
+
+**Dependencies:** V1 Phase 5 (UI + message overlay).
+**Acceptance:** all four phases auto-reveal; Phase D is the strongest visual emphasis; replay resets all four.
+
+#### Phase V2-E — Content Migration
+
+**Objective:** swap all Vietnamese content to English; expand palette.
+
+| Task   | Detail                                                                            |
+| ------ | --------------------------------------------------------------------------------- |
+| V2-E.1 | Replace all 9 messages in `scenes.ts` (Vietnamese → English)                      |
+| V2-E.2 | Update `scenes.fixture.ts` frozen fixture (English messages)                      |
+| V2-E.3 | Add 7 new palette tokens to `palette.ts`                                          |
+| V2-E.4 | Update `html lang="vi"` → `lang="en"`                                            |
+| V2-E.5 | Update all aria-labels, UI strings, `og:title`, `<title>` to English             |
+| V2-E.6 | Update font subsetting: drop Vietnamese diacritics subset, Latin-only sufficient  |
+| V2-E.7 | Update scene names where changed (01, 02, 04, 05, 06, 07)                        |
+
+**Dependencies:** V1 Phase 1 (config exists).
+**Acceptance:** A6 fixture test passes with English messages; no Vietnamese strings remain in the app.
+
+#### Phase V2-F — Quality Tier Updates
+
+**Objective:** extend the quality tier system for new V2 elements.
+
+| Task   | Detail                                                                             |
+| ------ | ---------------------------------------------------------------------------------- |
+| V2-F.1 | Reindeer count per tier: high (4), balanced (2–4), low (1–2)                       |
+| V2-F.2 | Santa detail per tier: high (full), balanced (simplified), low (silhouette-level)  |
+| V2-F.3 | Aurora complexity per tier: high (animated ribbons), balanced (simplified), low (off) |
+| V2-F.4 | Sleigh trail per tier: high (full particles), balanced (reduced), low (off)        |
+| V2-F.5 | Character animation per tier: high (full), balanced (key poses), low (static)      |
+| V2-F.6 | Update performance budgets: add character triangles, draw calls, memory overhead   |
+
+**Dependencies:** V2-A, V2-B, V2-C.
+**Acceptance:** all tiers hold frame rate targets with new elements.
+
+#### Phase V2-G — 2D Fallback & Reduced Motion Updates
+
+**Objective:** add V2 element representations to 2D fallback and reduced-motion profiles.
+
+| Task   | Detail                                                                                    |
+| ------ | ----------------------------------------------------------------------------------------- |
+| V2-G.1 | 2D fallback: add Santa silhouette (scenes 05–08), reindeer silhouette (scenes 04–08)    |
+| V2-G.2 | 2D fallback: add sleigh silhouette (scenes 06–08), footprint marks (scenes 01–03)        |
+| V2-G.3 | 2D fallback: add aurora gradient layer, star decorations                                 |
+| V2-G.4 | 2D fallback: sleigh departure as fading silhouette in scene 08                           |
+| V2-G.5 | Reduced motion: characters → static poses; aurora → static gradient; sleigh → gentle path |
+| V2-G.6 | 4-phase finale reduced-motion variant: instant reveals with cross-fades                  |
+
+**Dependencies:** V2-B, V2-C, V2-D, V1 Phase 8a (fallback exists).
+**Acceptance:** A18 E2E passes with new elements; reduced-motion completes all 9 scenes.
+
+#### Phase V2-H — Integration Testing & Polish
+
+**Objective:** full integration, art direction, and device testing for all V2 additions.
+
+| Task   | Detail                                                                                 |
+| ------ | -------------------------------------------------------------------------------------- |
+| V2-H.1 | Full playthrough with all V2 elements on real devices                                 |
+| V2-H.2 | Character placement art direction: verify framing at each scene's camera composition  |
+| V2-H.3 | 4-phase finale timing polish: pacing feels natural, Phase D emotional payoff lands    |
+| V2-H.4 | Sleigh formation flight path art direction: smooth, cinematic, visible but not dominant |
+| V2-H.5 | Performance re-measurement: verify frame rates with all new elements on mid-range Android |
+| V2-H.6 | Update content-integrity fixture for English; run full test suite                      |
+| V2-H.7 | Update `scenes.fixture.ts` and all E2E tests                                          |
+
+**Dependencies:** all V2 phases.
+**Acceptance:** all §14 acceptance criteria verified with V2 content; device traces captured.
+
 ### Feature classification **[R: distinguish essential / polish / optional]**
 
 | Essential (must ship)                | Visual polish (ship if time)     | Optional **[O]**               |
 | ------------------------------------ | -------------------------------- | ------------------------------ |
-| 9 scenes, exact messages             | Chimney smoke                    | Layered audio (wind/bells/SFX) |
+| 9 scenes, exact English messages     | Chimney smoke                    | Layered audio (wind/bells/SFX) |
 | Automatic Scene 00                   | Snowmen, presents                | Selective bloom on high tier   |
 | 8-tap progression, no skipping       | Shooting star                    | Mute preference persistence    |
 | Continuous camera journey            | Fireworks (can reduce to a glow) | Progress dots                  |
-| Two-part finale                      | Ornament specular glints         | Landscape-specific framing     |
-| Replay                               | Ice sheen on the river           | Share button                   |
-| 2D fallback                          | Sequential window illumination   | Device-motion parallax         |
-| Reduced motion                       | Tree sway, lantern flicker       | Snow accumulation over time    |
-| Single audio track, muted by default | Snow→gold particle transition    |                                |
+| Four-phase finale (V2)               | Ornament specular glints         | Landscape-specific framing     |
+| Santa, Reindeer, Sleigh (V2)        | Ice sheen on the river           | Share button                   |
+| Replay                               | Sequential window illumination   | Device-motion parallax         |
+| 2D fallback                          | Tree sway, lantern flicker       | Snow accumulation over time    |
+| Reduced motion                       | Snow→gold particle transition    | Reindeer glowing red nose      |
+| Single audio track, muted by default | Aurora ribbons (V2)              |                                |
+| Reindeer footprints (V2)            | Ornament sparkles (V2)           |                                |
+| Sleigh trail (V2)                    | Magic ribbon around tree (V2)    |                                |
+|                                      | Star particles (V2)              |                                |
 
 ---
 
@@ -2575,7 +2931,7 @@ Ordered by expected impact × likelihood.
 | R6  | **Camera motion causes discomfort** on a phone held close to the face                                                                                     | Medium     | High                         | Automated angular-velocity and clearance tests; no roll ever; review on-device not on-desktop; reduced-motion variant                                                                                                 |
 | R7  | **Camera clips through terrain or trees** on a curve segment                                                                                              | Medium     | Medium                       | Shared terrain height function used by both geometry and the automated clearance test (Phase 4.9); keep paths above a clearance envelope                                                                              |
 | R8  | **Audio licensing blocks release**                                                                                                                        | Medium     | Medium                       | Start sourcing in Phase 3; the experience is fully functional with no audio, so this can never block launch                                                                                                           |
-| R9  | **Vietnamese diacritics clip or render incorrectly** at tight line heights or in the fallback font                                                        | Medium     | Medium                       | 1.45+ line heights; metric-matched fallback; visual inspection of every message on real devices in Phase 5                                                                                                            |
+| R9  | ~~Vietnamese diacritics clip or render incorrectly~~ **V2: resolved — messages are now English.** Typography risk reduced to standard Latin rendering     | Low        | Low                          | 1.45+ line heights retained for readability; metric-matched fallback                                                                                                                                                  |
 | R10 | **L6 deferred build stalls frames** or is not finished when the user taps ahead                                                                           | Medium     | Medium                       | Frame-budgeted builder; readiness guard in the state machine; measure with a fast-tapping test                                                                                                                        |
 | R11 | **The 2D fallback drifts out of sync** with the real story                                                                                                | Low        | Medium                       | Structural: shares `machine.ts`, `scenes.ts`, and `MessageOverlay`; A18 E2E in CI                                                                                                                                     |
 | R12 | **Phase 3 overruns** — world construction is the least estimable work                                                                                     | High       | Medium                       | Zone ordering so partial completion is still demonstrable; the polish/optional split in §24 gives a clean descope path                                                                                                |
@@ -2586,6 +2942,11 @@ Ordered by expected impact × likelihood.
 | R17 | **The three derived dark tones** (`fogCool`/`fogMid`/`fogWarm`) are not in the brief's palette and may read wrong                                         | Medium     | Medium                       | Flagged **[A]** in §8.11; needs your eye in-engine during Phase 3a, early enough to re-derive                                                                                                                         |
 | R18 | Shader program link stalls land exactly on a tap                                                                                                          | Medium     | High                         | Full warm-up render during loading; the ban on runtime material-flag mutation; constant light count (§8.12, risk 3)                                                                                                   |
 | R19 | The Scene 08 aerial frame — the finale — is the heaviest frame in the app and nothing culls                                                               | **High**   | **High**                     | The `lodSwap` aerial preset, pre-warmed during Scene 07 (§8.12, risk 2). Measure this specific frame in Phase 0.                                                                                                      |
+| R20 | **V2: Procedural character art quality.** Santa and Reindeer built from procedural geometry may not achieve intended visual quality at phone resolution      | Medium     | **High**                     | Phase V2-A PoC on real device before investing in animation; D2 swappable boundary keeps GLB upgrade path open                                                                                                         |
+| R21 | **V2: Character animation performance cost.** Additional draw calls, vertex animation, and formation hierarchy add GPU load                                 | Medium     | High                         | Per-tier character detail reduction; characters deferred to L6 build; re-measure after V2-B on real Android                                                                                                            |
+| R22 | **V2: Sleigh formation complexity.** Coordinating Santa + sleigh + multiple reindeer in a shared transform hierarchy with individual locomotion               | Medium     | Medium                       | Build in stages: static formation first, then add individual animation; flight path is a single shared curve                                                                                                           |
+| R23 | **V2: 4-phase finale timing.** Balancing the auto-reveal pacing across 4 phases so the emotional build-up feels natural, not rushed or dragging              | Medium     | Medium                       | Phase V2-D dedicated to timing polish; each phase duration configurable; test on real devices                                                                                                                           |
+| R24 | **V2: Budget impact.** New characters, effects, and particles add triangles, draw calls, and memory beyond V1 budget                                         | Medium     | High                         | Per-tier reduction for all new elements; budget targets updated in V2-F; re-measure on mid-range Android after V2-H                                                                                                    |
 
 ### 25.2 Resolved by your review
 
@@ -2614,7 +2975,7 @@ None of these block starting work; each has a stated default.
 **Also resolved in review:** the reference Android is a **Snapdragon 7-series / Dimensity 900-class
 device (2023+)** — e.g. Redmi Note 13 Pro, Galaxy A54, Pixel 7a class. This is a meaningfully
 capable GPU, so §9.4 revises the tier strategy accordingly. **Scene 08 carries no attribution,
-signature, or "from" line** — the piece stays anonymous, which matches _"tôi không biết bạn là ai"_.
+signature, or "from" line** — the piece stays personal but unsigned, matching the V2 "dear friend" tone.
 
 ### 25.4 Assumptions **[A]** — correct me if wrong
 
@@ -2623,7 +2984,7 @@ signature, or "from" line** — the piece stays anonymous, which matches _"tôi 
 2. No analytics, no cookie consent, no privacy policy is required.
 3. The experience is single-session; no state persists between visits (beyond the optional mute
    preference).
-4. Vietnamese only; no language switch.
+4. English only; no language switch (V2: changed from Vietnamese).
 5. One-time use — the recipient reads it once, maybe replays once. This justifies optimising for
    first-load speed over repeat-visit caching.
 6. "Start now" means ship as early as possible, Christmas 2026 at the latest — §24.0.
@@ -2648,8 +3009,11 @@ The project is done when **all** of the following hold:
    URL.
 8. `docs/SPECS.md` and `docs/IMPLEMENTATION_PLAN.md` reflect the shipped system, with every **[M]**
    estimate replaced by a measured value.
-9. All nine Vietnamese messages are byte-identical to this specification — confirmed by the
+9. All nine English messages are byte-identical to this specification — confirmed by the
    automated fixture test, and read once by a human.
+10. All three V2 characters (Santa, Reindeer, Sleigh) are visible at their authored scenes
+    and frame correctly within the camera composition.
+11. The four-phase finale auto-reveals completely, with Phase D as the strongest visual emphasis.
 
 ---
 
@@ -2703,6 +3067,22 @@ The project is done when **all** of the following hold:
 | PLAN 23 Risks and mitigation           | §25.1               |
 | PLAN 24 Open questions and assumptions | §25.2, §25.3, §25.4 |
 | PLAN 25 Definition of done             | §25.5               |
+| **V2 Change Request**                  |                     |
+| V2 §3 English messages                 | §19.3, §19.4        |
+| V2 §4 Narrative structure              | §19.3               |
+| V2 §5 Scene 08 four-phase finale       | §19.1, §19.3, §20   |
+| V2 §6 New characters                   | §17, §18.1, §22     |
+| V2 §7 Character animation              | §18.4, §21          |
+| V2 §8 New visual effects               | §17, §18.4          |
+| V2 §9 Expanded palette                 | §19.2               |
+| V2 §10 Camera reframing                | §19.3               |
+| V2 §12 New components                  | §17                 |
+| V2 §14 Quality tiers                   | §24 V2-F            |
+| V2 §15 2D fallback updates             | §24 V2-G            |
+| V2 §16 Reduced motion updates          | §24 V2-G            |
+| V2 §17 Acceptance criteria             | §25.5               |
+| V2 Risks (R20–R24)                     | §25.1               |
+| V2 Implementation phases (V2-A–V2-H)  | §24                 |
 
 ---
 

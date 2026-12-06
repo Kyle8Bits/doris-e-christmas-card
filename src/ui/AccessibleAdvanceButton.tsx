@@ -11,9 +11,9 @@ export interface AccessibleAdvanceButtonProps {
  *
  * The full-viewport tap layer is `aria-hidden` and reacts to raw pointer
  * events, so a screen-reader user has nothing to focus and no way to discover
- * that the card advances at all — they would hear "Chào bạn," and then reach
+ * that the card advances at all — they would hear "Dear friend," and then reach
  * the end of the document. This button is that missing affordance: a real
- * `<button>`, in the tab order, labelled in Vietnamese, that dispatches the
+ * `<button>`, in the tab order, labelled in English, that dispatches the
  * same ADVANCE as a tap.
  *
  * It is visually hidden rather than absent. The usual `display: none` and
@@ -71,7 +71,7 @@ export function AccessibleAdvanceButton({
     <button
       type="button"
       data-advance-button=""
-      aria-label="Tiếp tục"
+      aria-label="Continue"
       disabled={!enabled}
       onClick={onAdvance}
       // A tap on this button must not also reach the tap layer underneath, or
@@ -89,7 +89,7 @@ export function AccessibleAdvanceButton({
         Object.assign(event.currentTarget.style, HIDDEN);
       }}
     >
-      Tiếp tục
+      Continue
     </button>
   );
 }

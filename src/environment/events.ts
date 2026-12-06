@@ -21,7 +21,7 @@
 // Pure except for the channel writes: no three, no React, no DOM.
 
 import type { EnvEvent, MotionProfile, SceneConfig, Vec3T } from '../config/types';
-import type { EnvChannels, SnowState } from './channels';
+import type { CharacterState, EnvChannels, SnowState } from './channels';
 import { MAX_EVENT_HOLD } from '../state/TransitionGate';
 import { lanternPlacements, windowSlots } from '../world/placement';
 import type { CottageZone } from '../world/placement';
@@ -94,7 +94,18 @@ function windowIndices(zone: CottageZone | 'all'): readonly number[] {
  * 103 tracks a scene would all be stepped every frame to the same effect. */
 
 type ArrayChannel = 'lanternLit' | 'windowLit';
-type ScalarChannel = 'treeLights' | 'starLit' | 'smokeRate' | 'riverShimmer' | 'pathTrail';
+type ScalarChannel =
+  | 'treeLights'
+  | 'starLit'
+  | 'smokeRate'
+  | 'riverShimmer'
+  | 'pathTrail'
+  | 'auroraIntensity'
+  | 'ornamentSparkle'
+  | 'magicRibbon'
+  | 'sleighTrail'
+  | 'celebrationFade'
+  | 'festiveLights';
 
 interface ArrayTrack {
   readonly kind: 'array';
@@ -165,6 +176,26 @@ interface LodTrack {
   fired: boolean;
 }
 
+/** A one-shot write to the character state, with an optional release at
+ *  `delay + duration` for authored holds. The duration feeds trackEnd, so the
+ *  completion gate waits for the whole hold. */
+interface CharacterTrack {
+  readonly kind: 'character';
+  readonly delay: number;
+  readonly duration: number;
+  readonly action: (chars: CharacterState) => void;
+  readonly release?: (chars: CharacterState) => void;
+  fired: boolean;
+  released: boolean;
+}
+
+/** Eased 0..1 ramp of the reindeer footprints in the snow. */
+interface FootprintsTrack {
+  readonly kind: 'footprints';
+  readonly delay: number;
+  readonly ramp: number;
+}
+
 type Track =
   | ArrayTrack
   | ScalarTrack
@@ -172,7 +203,9 @@ type Track =
   | MotesTrack
   | ShootingStarTrack
   | FireworksTrack
-  | LodTrack;
+  | LodTrack
+  | CharacterTrack
+  | FootprintsTrack;
 
 /** The longest a track can still be changing something. */
 function trackEnd(t: Track): number {
@@ -182,7 +215,10 @@ function trackEnd(t: Track): number {
     case 'scalar':
     case 'snow':
     case 'motes':
+    case 'footprints':
       return t.delay + t.ramp;
+    case 'character':
+      return t.delay + t.duration;
     case 'shootingStar':
       return t.delay + t.duration;
     case 'fireworks':
@@ -350,6 +386,93 @@ export function compile(
         // silently doing nothing in the meantime.
         tracks.push({ kind: 'lod', delay: event.delay, preset: event.preset, fired: false });
         break;
+
+      /* ── V2 effect channels ── */
+      case 'auroraIntensity':
+        tracks.push(scalarTrack('auroraIntensity', event.delay, event.ramp, event.to, reduced, channels));
+        break;
+      case 'ornamentSparkle':
+        tracks.push(scalarTrack('ornamentSparkle', event.delay, event.ramp, event.to, reduced, channels));
+        break;
+      case 'sleighTrail':
+        tracks.push(scalarTrack('sleighTrail', event.delay, event.ramp, event.to, reduced, channels));
+        break;
+      case 'festiveLights':
+        // Authored without a target: the lights come fully on.
+        tracks.push(scalarTrack('festiveLights', event.delay, event.ramp, 1, reduced, channels));
+        break;
+      case 'treeMagicRibbon':
+        tracks.push(scalarTrack('magicRibbon', event.delay, event.ramp, 1, reduced, channels));
+        break;
+      case 'celebrationFade':
+        // Calms the festive effects: the reset value is 1, and the spec asks for
+        // a gradual move from celebration to peace, so the target is 0.
+        tracks.push(scalarTrack('celebrationFade', event.delay, event.ramp, 0, reduced, channels));
+        break;
+
+      /* ── V2 characters and sleigh ── */
+      case 'footprintsReveal':
+        tracks.push({ kind: 'footprints', delay: event.delay, ramp: reduced ? REDUCED_RAMP : event.ramp });
+        break;
+      case 'reindeerAppear': {
+        const position = event.position;
+        tracks.push(character(event.delay, (c) => {
+          c.reindeerVisible = true;
+          c.reindeerPosition = position;
+        }));
+        break;
+      }
+      case 'reindeerLookAt':
+        // The head turn is animated by the Reindeer component, so this writes
+        // nothing. It keeps a track so the authored event is still accounted for.
+        tracks.push(character(event.delay, () => {}));
+        break;
+      case 'reindeerWalk': {
+        const to = event.to;
+        tracks.push(character(event.delay,
+          (c) => { c.reindeerWalking = true; c.reindeerTarget = to; },
+          event.duration,
+          (c) => { c.reindeerWalking = false; }));
+        break;
+      }
+      case 'reindeerTrot':
+        tracks.push(character(event.delay,
+          (c) => { c.reindeerTrotting = true; },
+          event.duration,
+          (c) => { c.reindeerTrotting = false; }));
+        break;
+      case 'santaAppear': {
+        const position = event.position;
+        tracks.push(character(event.delay, (c) => {
+          c.santaVisible = true;
+          c.santaPosition = position;
+        }));
+        break;
+      }
+      case 'santaWave':
+        tracks.push(character(event.delay,
+          (c) => { c.santaWaving = true; },
+          event.duration,
+          (c) => { c.santaWaving = false; }));
+        break;
+      case 'santaPrepareDeparture':
+        tracks.push(character(event.delay, (c) => { c.santaDeparting = true; }));
+        break;
+      case 'sleighTakeoff':
+        tracks.push(character(event.delay, (c) => { c.sleighVisible = true; }, event.duration));
+        break;
+      case 'sleighFlight':
+        tracks.push(character(event.delay,
+          (c) => { c.sleighFlying = true; },
+          event.duration,
+          (c) => { c.sleighFlying = false; }));
+        break;
+      case 'sleighDeparture':
+        tracks.push(character(event.delay,
+          (c) => { c.sleighDeparting = true; },
+          event.duration,
+          (c) => { c.sleighDeparting = false; }));
+        break;
     }
   }
 
@@ -380,6 +503,33 @@ function arrayTrack(
     ramp: reduced ? REDUCED_RAMP : event.ramp,
     to: event.to,
   };
+}
+
+function scalarTrack(
+  channel: ScalarChannel,
+  delay: number,
+  ramp: number,
+  to: number,
+  reduced: boolean,
+  channels: EnvChannels,
+): ScalarTrack {
+  return {
+    kind: 'scalar',
+    channel,
+    from: channels[channel].current,
+    delay,
+    ramp: reduced ? REDUCED_RAMP : ramp,
+    to,
+  };
+}
+
+function character(
+  delay: number,
+  action: (chars: CharacterState) => void,
+  duration = 0,
+  release?: (chars: CharacterState) => void,
+): CharacterTrack {
+  return { kind: 'character', delay, duration, action, release, fired: false, released: false };
 }
 
 /* ─────────── stepping ───────────
@@ -467,6 +617,24 @@ export function step(schedule: EnvSchedule, channels: EnvChannels, dt: number): 
         if (track.fired || t < track.delay) break;
         track.fired = true;
         schedule.lodPreset = track.preset;
+        break;
+      }
+      case 'character': {
+        if (t < track.delay) break;
+        if (!track.fired) {
+          track.fired = true;
+          track.action(channels.characters.current);
+        }
+        if (track.release && !track.released && t >= track.delay + track.duration) {
+          track.released = true;
+          track.release(channels.characters.current);
+        }
+        break;
+      }
+      case 'footprints': {
+        const e = progress(t, track.delay, track.ramp);
+        if (e === null) break;
+        channels.characters.current.footprintsVisible = e;
         break;
       }
     }

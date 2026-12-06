@@ -42,7 +42,7 @@ const ANCHOR_LAYOUT: Record<MessageOverlayProps['anchor'], CSSProperties> = {
 
 /**
  * Per-phrase variants. Stagger is by phrase (a whole <span>), never by character:
- * stacked Vietnamese diacritics break when glyphs are transformed independently.
+ * the original Vietnamese design animated by phrase, and V2 English retains this.
  * Only opacity, transform and filter blur are animated, plus clipPath for maskWipe
  * (as authored in the variant spec).
  */

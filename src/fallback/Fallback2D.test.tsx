@@ -7,7 +7,7 @@
 //
 // This suite walks the 2D fallback the way a person does: it waits for scene 00
 // to appear on its own, then taps eight times, and asserts every one of the nine
-// Vietnamese messages reaches the DOM, in order, byte for byte.
+// English messages reaches the DOM, in order, byte for byte.
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { act } from 'react';
@@ -57,7 +57,7 @@ const settleIntro = async (): Promise<void> => {
   for (let i = 0; i < 6; i++) await settle(1000);
 };
 
-/** Walk scene 08's two-part reveal in 1 s steps. */
+/** Walk scene 08's four-phase reveal in 1 s steps. */
 const settleFinale = async (): Promise<void> => {
   for (let i = 0; i < 10; i++) await settle(1000);
 };
@@ -99,12 +99,11 @@ describe('A18 — the 2D fallback carries the complete story', () => {
         if (body.includes(m) && !seen.includes(m)) seen.push(m);
       }
       // Scene 08 is the only message the DOM does not hold as one string: its
-      // two parts render as separate elements, so there is no space between
-      // them to match the joined canonical form. Both halves present means the
+      // four phases render as separate elements. All four present means the
       // ninth message arrived.
       const last = CANONICAL_MESSAGES[8];
       const whole =
-        body.includes(CANONICAL_FINALE_PARTS[0]) && body.includes(CANONICAL_FINALE_PARTS[1]);
+        body.includes(CANONICAL_FINALE_PARTS[0]) && body.includes(CANONICAL_FINALE_PARTS[3]);
       if (whole && last !== undefined && !seen.includes(last)) seen.push(last);
     };
 
@@ -128,7 +127,7 @@ describe('A18 — the 2D fallback carries the complete story', () => {
     expect(seen).toEqual([...CANONICAL_MESSAGES]);
   });
 
-  it('reveals the finale in two parts without a ninth tap', async () => {
+  it('reveals the finale in four phases without a ninth tap', async () => {
     await act(async () => {
       root.render(<Fallback2D />);
     });
@@ -145,6 +144,8 @@ describe('A18 — the 2D fallback carries the complete story', () => {
     const body = textOf(container);
     expect(body).toContain(CANONICAL_FINALE_PARTS[0]);
     expect(body).toContain(CANONICAL_FINALE_PARTS[1]);
+    expect(body).toContain(CANONICAL_FINALE_PARTS[2]);
+    expect(body).toContain(CANONICAL_FINALE_PARTS[3]);
   });
 
   it('exposes the message to assistive technology via a live region', async () => {
@@ -175,7 +176,7 @@ describe('A18 — the 2D fallback carries the complete story', () => {
       await settleIntro();
     }
     // Still the finale; nothing wrapped around or blanked.
-    expect(textOf(container)).toContain(CANONICAL_FINALE_PARTS[1]);
-    expect(atFinale).toContain(CANONICAL_FINALE_PARTS[1]);
+    expect(textOf(container)).toContain(CANONICAL_FINALE_PARTS[3]);
+    expect(atFinale).toContain(CANONICAL_FINALE_PARTS[3]);
   });
 });

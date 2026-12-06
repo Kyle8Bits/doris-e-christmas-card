@@ -178,7 +178,7 @@ export default function Fallback2D(): ReactElement {
    *
    * onRevealed above is Motion's onAnimationComplete. If that callback never
    * arrives, the machine stays in INTRO forever, every tap is ignored, and the
-   * recipient is left staring at "Chào bạn," on a card that does nothing. That
+   * recipient is left staring at "Dear friend," on a card that does nothing. That
    * is the worst possible failure for this path, and it is not hypothetical:
    * the animation can be cancelled by a remount, a zero-duration reduced-motion
    * variant may not fire a completion at all, and this fallback exists
@@ -197,7 +197,7 @@ export default function Fallback2D(): ReactElement {
   }, [status]);
 
   /* ── finale stages ── */
-  const onStage = useCallback((stage: 1 | 2): void => {
+  const onStage = useCallback((stage: 1 | 2 | 3 | 4): void => {
     dispatch({ type: 'FINALE_STAGE', stage });
   }, []);
   const onDone = useCallback((): void => {
@@ -261,7 +261,7 @@ export default function Fallback2D(): ReactElement {
             ? (
               <FinaleMessage
                 key="s8"
-                parts={activeScene.text.parts as readonly [TextPart, TextPart]}
+                parts={activeScene.text.parts as readonly [TextPart, TextPart, TextPart, TextPart]}
                 profile={motionProfile}
                 onStage={onStage}
                 onDone={onDone}

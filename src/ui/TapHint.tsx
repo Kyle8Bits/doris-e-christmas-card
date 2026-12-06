@@ -6,7 +6,7 @@ export interface TapHintProps {
   label?: string;
 }
 
-const DEFAULT_LABEL = 'Chạm để tiếp tục';
+const DEFAULT_LABEL = 'Tap to continue';
 
 /**
  * Quiet hint at the bottom centre. The outer element fades the hint in and out;

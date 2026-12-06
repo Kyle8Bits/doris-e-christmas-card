@@ -17,7 +17,7 @@ export function MuteButton({ muted, onToggle, available }: MuteButtonProps): Rea
   return (
     <button
       type="button"
-      aria-label={muted ? 'Bật tiếng' : 'Tắt tiếng'}
+      aria-label={muted ? 'Unmute' : 'Mute'}
       onClick={onToggle}
       // Stops pointer events from being treated as a scene advance. See controls.ts.
       onPointerDown={stopPointer}

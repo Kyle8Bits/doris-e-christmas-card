@@ -118,13 +118,33 @@ export type EnvEvent =
    *  journey rather than just a road. */
   | { readonly type: 'pathTrail'; readonly delay: number; readonly ramp: number; readonly to: number }
   | { readonly type: 'chimneySmoke'; readonly delay: number; readonly ramp: number; readonly rate: number }
-  | { readonly type: 'lodSwap';      readonly delay: number; readonly preset: 'near' | 'aerial' };
+  | { readonly type: 'lodSwap';      readonly delay: number; readonly preset: 'near' | 'aerial' }
+  // V2 character events
+  | { readonly type: 'footprintsReveal'; readonly delay: number; readonly ramp: number }
+  | { readonly type: 'reindeerAppear'; readonly delay: number; readonly position: Vec3T }
+  | { readonly type: 'reindeerLookAt'; readonly delay: number }
+  | { readonly type: 'reindeerWalk'; readonly delay: number; readonly duration: number; readonly to: Vec3T }
+  | { readonly type: 'reindeerTrot'; readonly delay: number; readonly duration: number }
+  | { readonly type: 'santaAppear'; readonly delay: number; readonly position: Vec3T }
+  | { readonly type: 'santaWave'; readonly delay: number; readonly duration: number }
+  | { readonly type: 'santaPrepareDeparture'; readonly delay: number }
+  // V2 effect events
+  | { readonly type: 'festiveLights'; readonly delay: number; readonly ramp: number }
+  | { readonly type: 'ornamentSparkle'; readonly delay: number; readonly ramp: number; readonly to: number }
+  | { readonly type: 'auroraIntensity'; readonly delay: number; readonly ramp: number; readonly to: number }
+  | { readonly type: 'treeMagicRibbon'; readonly delay: number; readonly ramp: number }
+  // V2 sleigh events
+  | { readonly type: 'sleighTakeoff'; readonly delay: number; readonly duration: number }
+  | { readonly type: 'sleighFlight'; readonly delay: number; readonly duration: number }
+  | { readonly type: 'sleighTrail'; readonly delay: number; readonly ramp: number; readonly to: number }
+  | { readonly type: 'sleighDeparture'; readonly delay: number; readonly duration: number }
+  | { readonly type: 'celebrationFade'; readonly delay: number; readonly ramp: number };
 
 /* ─────────── text ───────────
- * NOTE: there is deliberately NO per-character reveal style. Vietnamese stacked
- * diacritics (ồ ể ữ ặ) break visually when each glyph is transformed
- * independently (§10.3), so the constraint is made structural: the type system
- * does not permit it. */
+ * NOTE: there is deliberately NO per-character reveal style. The phrase-level
+ * animation keeps the text layer simpler and was originally motivated by
+ * Vietnamese stacked diacritics (§10.3); V2 English messages retain this by
+ * design. The type system does not permit per-character reveals. */
 export type RevealStyle = 'phraseFade' | 'phraseRise' | 'maskWipe';
 
 export interface TextPart {
@@ -140,8 +160,11 @@ export interface TextPart {
 }
 
 export interface TextSpec {
-  /** 1 part normally; 2 for Scene 08's automatic two-part finale. */
-  readonly parts: readonly [TextPart] | readonly [TextPart, TextPart];
+  /** 1 part normally; 4 for Scene 08's automatic four-phase finale (V2). */
+  readonly parts:
+    | readonly [TextPart]
+    | readonly [TextPart, TextPart]
+    | readonly [TextPart, TextPart, TextPart, TextPart];
   readonly exit: 'fadeOut' | 'riseOut';
   readonly holdBeforeHint: number;   // s until the tap hint fades in
   readonly anchor: 'upper' | 'centre' | 'lower';

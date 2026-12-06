@@ -97,9 +97,8 @@ describe('A. content integrity', () => {
   });
 
   it('every message is byte-equal to the canonical fixture', () => {
-    // The brief forbids translating, rewriting, shortening or correcting these
-    // Vietnamese strings. If this test fails, the change to scenes.ts is the bug,
-    // never the fixture: scenes.fixture.ts is frozen.
+    // These are the V2 English messages. If this test fails, the change to
+    // scenes.ts is the bug, never the fixture: scenes.fixture.ts is frozen.
     SCENES.forEach((s, i) => {
       expect(s.message, `scene ${s.id} message`).toBe(CANONICAL_MESSAGES[i]);
     });
@@ -112,15 +111,9 @@ describe('A. content integrity', () => {
     }
   });
 
-  it('scene 01 ends with exactly three ASCII periods, not the ellipsis character', () => {
+  it('scene 01 ends with a period (V2 English)', () => {
     const msg = scene(1).message;
-    expect(msg).toMatch(/[^.]\.\.\.$/);
-    expect(msg, 'scene 01 uses the U+2026 ellipsis').not.toContain('…');
-  });
-
-  it('scenes 06 and 07 have no trailing period (they are mid-sentence in the brief)', () => {
-    expect(scene(6).message).not.toMatch(/\.$/);
-    expect(scene(7).message).not.toMatch(/\.$/);
+    expect(msg).toMatch(/\.$/);
   });
 
   it('phrases joined with single spaces reproduce each scene message exactly', () => {
@@ -131,25 +124,27 @@ describe('A. content integrity', () => {
     }
   });
 
-  it('scene 08 has exactly 2 text parts and every other scene has exactly 1', () => {
+  it('scene 08 has exactly 4 text parts and every other scene has exactly 1', () => {
     for (const s of SCENES) {
-      const expected = s.id === 8 ? 2 : 1;
+      const expected = s.id === 8 ? 4 : 1;
       expect(s.text.parts.length, `scene ${s.id} part count`).toBe(expected);
     }
   });
 
-  it("scene 08's two parts match CANONICAL_FINALE_PARTS", () => {
+  it("scene 08's four parts match CANONICAL_FINALE_PARTS", () => {
     const s = scene(8);
     expect(partAt(s, 0).phrases.join(' ')).toBe(CANONICAL_FINALE_PARTS[0]);
     expect(partAt(s, 1).phrases.join(' ')).toBe(CANONICAL_FINALE_PARTS[1]);
+    expect(partAt(s, 2).phrases.join(' ')).toBe(CANONICAL_FINALE_PARTS[2]);
+    expect(partAt(s, 3).phrases.join(' ')).toBe(CANONICAL_FINALE_PARTS[3]);
   });
 
-  it('scene 08 second part is the golden finale and larger than the first', () => {
+  it('scene 08 fourth part is the golden finale and larger than the first', () => {
     const s = scene(8);
     const first = partAt(s, 0);
-    const second = partAt(s, 1);
-    expect(second.emphasis).toBe('finale');
-    expect(second.scaleRem).toBeGreaterThan(first.scaleRem);
+    const fourth = partAt(s, 3);
+    expect(fourth.emphasis).toBe('finale');
+    expect(fourth.scaleRem).toBeGreaterThan(first.scaleRem);
   });
 });
 
@@ -164,9 +159,8 @@ describe('B. structure', () => {
   });
 
   it('every reveal is phraseFade, phraseRise or maskWipe', () => {
-    // There is deliberately no per-character reveal. Vietnamese stacked
-    // diacritics (ồ ể ữ ặ) break when each glyph is transformed independently,
-    // so the constraint is structural and the type does not permit it.
+    // There is deliberately no per-character reveal. The phrase-level animation
+    // was designed for the original Vietnamese text and V2 English retains it.
     for (const s of SCENES) {
       for (const part of s.text.parts) {
         expect(REVEAL_STYLES, `scene ${s.id} reveal`).toContain(part.reveal);

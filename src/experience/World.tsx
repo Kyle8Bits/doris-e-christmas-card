@@ -1,5 +1,6 @@
-import { useEffect, type ReactElement } from 'react';
+import { useEffect, useMemo, type ReactElement } from 'react';
 import {
+  Aurora,
   Bridge,
   ChimneySmoke,
   ChristmasTree,
@@ -8,12 +9,20 @@ import {
   FrozenRiver,
   Hills,
   Lanterns,
+  MagicRibbon,
   Mountains,
+  OrnamentSparkles,
   Patronuses,
   PineForest,
   Presents,
+  Reindeer,
+  ReindeerFootprints,
+  Santa,
+  SleighFormation,
+  SleighTrail,
   Snowmen,
   SnowPath,
+  StarParticles,
   Terrain,
   VillageProps,
 } from '../world';
@@ -37,6 +46,14 @@ import type { SceneIndex } from '../config/types';
 export function World({ channels }: { channels: EnvChannels }): ReactElement {
   const { state, dispatch, refs } = useExperience();
   const quality = state.tier;
+
+  /* The sleigh trail follows the lead reindeer. The position sits inside the
+   * character state, which resetChannels replaces wholesale, so this is a live
+   * view rather than a captured value. */
+  const sleighOrigin = useMemo(
+    () => ({ get current() { return channels.characters.current.reindeerPosition; } }),
+    [channels],
+  );
 
   /* ── the illumination channels ──
    *
@@ -100,6 +117,19 @@ export function World({ channels }: { channels: EnvChannels }): ReactElement {
           light included: the tier changes what they draw, never how many
           lights the scene has. */}
       <Patronuses quality={quality} />
+
+      {/* V2 characters and effects. Each one receives the whole channel set and
+          reads the values it needs inside its own useFrame: the channels are
+          mutable boxes, so passing a value would freeze it at mount. */}
+      <Santa channels={channels} quality={quality} />
+      <Reindeer channels={channels} quality={quality} isLead />
+      <SleighFormation channels={channels} quality={quality} />
+      <ReindeerFootprints channels={channels} quality={quality} />
+      <Aurora intensity={channels.auroraIntensity} quality={quality} />
+      <SleighTrail intensity={channels.sleighTrail} origin={sleighOrigin} quality={quality} />
+      <MagicRibbon intensity={channels.magicRibbon} quality={quality} />
+      <OrnamentSparkles intensity={channels.ornamentSparkle} quality={quality} />
+      <StarParticles quality={quality} />
 
       {/* The river crossing: scenes 02 and 03 are built on this. */}
       <FrozenRiver quality={quality} shimmer={channels.riverShimmer} />

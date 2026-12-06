@@ -12,10 +12,10 @@ continuous across the pair (this file holds sections 1–14, the plan holds 15�
 
 ### Why this exists
 
-A physical QR code will be printed and handed to strangers, friends, and passers-by. Scanning it
+A physical QR code will be printed and handed to friends, family, and passers-by. Scanning it
 opens a public URL that must deliver, in under a few seconds on mobile data, a short interactive
-animated Christmas film — nine Vietnamese messages discovered by travelling through a miniature
-winter world. The emotional payload is the point: the final line, _"một năm thật hạnh phúc"_, has to
+animated Christmas film — nine English messages discovered by travelling through a miniature
+winter world. The emotional payload is the point: the final line, _"A truly happy year."_, has to
 land. The world tells the story; the words give it meaning.
 
 ### What prompted the specific shape of this plan
@@ -72,12 +72,12 @@ Toolchain available: Node `v22.12.0`, npm `11.16.0`. No pnpm, no yarn — the pl
 | Name                | A Little Journey to Happiness                                                 |
 | Type                | Interactive cinematic 3D Christmas card (single-page, frontend-only)          |
 | Entry               | Public URL reached by scanning a printed QR code                              |
-| Audience            | Strangers, friends, anyone handed the QR code. No onboarding, no explanation. |
+| Audience            | Friends, family, anyone handed the QR code. No onboarding, no explanation.    |
 | Primary target      | Mobile phone, portrait, full-screen                                           |
 | Interaction model   | Tap anywhere to advance. 9 scenes, 1 automatic + 8 tap-triggered.             |
 | Backend             | None. No database, no auth, no API. All content hardcoded.                    |
 | Hosting             | Static — Vercel (recommended), Netlify, or Cloudflare Pages                   |
-| Language of content | Vietnamese, preserved verbatim                                                |
+| Language of content | English, preserved verbatim                                                   |
 
 ### Legend used throughout
 
@@ -98,7 +98,17 @@ Toolchain available: Node `v22.12.0`, npm `11.16.0`. No pnpm, no yarn — the pl
 **A Journey Through Christmas.** One continuous camera travel through a single, geographically
 connected miniature winter diorama. The viewer is never teleported; every scene change is a
 _movement along the journey_, and by the final aerial reveal they can see the whole path they
-travelled.
+travelled. The narrative recognises the recipient's personal journey through the year — their
+effort, growth, and perseverance — culminating in a heartfelt Christmas wish.
+
+### Narrative structure — four acts **[R]**
+
+| Act | Scenes | Theme | Emotional register |
+| --- | ------ | ----- | ------------------ |
+| **I — Looking Back** | 00–02 | Peaceful, reflective, welcoming, slightly nostalgic | Quiet → Reflective |
+| **II — Recognising the Journey** | 03–05 | Hopeful, encouraging, increasingly warm, magical | Recognition → Hope → Warmth |
+| **III — Christmas Arrives** | 06 | Festive, colourful, joyful, comforting | Celebration |
+| **IV — A Beautiful Ending** | 07–08 | Magical, emotional, peaceful, optimistic | Happiness → Peace |
 
 ### Visual style **[R]**
 
@@ -134,11 +144,23 @@ interpolated per-scene (see §7 lighting config), never cut.
 | `pine`  | `#164B35` | Christmas tree, garlands, wreaths                       |
 | `red`   | `#A62938` | Ornaments, ribbons, present wrapping, door accents      |
 
+**V2 expanded palette — new tokens**
+
+| Token             | Hex       | Use                                                              |
+| ----------------- | --------- | ---------------------------------------------------------------- |
+| `softLavender`    | `#8B7AC8` | Aurora ribbons, magical atmospheric tints                        |
+| `twilightPurple`  | `#7065A8` | Deep aurora, sky accents in Acts III–IV                           |
+| `auroraTeal`      | `#70C4B5` | Aurora ribbons, cool magical highlights                           |
+| `christmasCrimson`| `#B52B3E` | Santa's coat, festive accents, richer reds                       |
+| `festiveGreen`    | `#26734D` | Richer garlands, wreaths, Christmas greenery                     |
+| `ornamentGold`    | `#EBC65B` | Ornament highlights, sleigh trim, golden bells                   |
+| `winterSkyBlue`   | `#8AC9E8` | Sky accents, ice reflections, cool magical particles             |
+
 ### Emotional arc **[R]**
 
 ```
-Quiet  ->  Reflective  ->  Hopeful  ->  Warm  ->  Joyful  ->  Peaceful
-00-01      02             03  04       05       06  07      08
+Quiet  ->  Reflective  ->  Recognition  ->  Hope  ->  Warmth  ->  Celebration  ->  Happiness  ->  Peace
+00         01  02          03               04        05          06               07             08
 ```
 
 **Hard constraint [R]:** the opening scenes must read _beautiful and peaceful_, never horror, never
@@ -149,10 +171,13 @@ keep snow bright enough to carry a readable silhouette.
 ### Creative non-negotiables
 
 1. The continuous journey is not to be downgraded to a slideshow for implementation convenience **[R]**.
-2. The nine Vietnamese messages are byte-for-byte preserved — no translation, rewriting, shortening,
-   or "correction" of diacritics or punctuation **[R]**.
+2. The nine English messages are byte-for-byte preserved — no rewriting, shortening, or
+   "correction" of spelling or punctuation **[R]**.
 3. Visual degradation at lower quality tiers must preserve artistic identity, not uniformly reduce
    everything **[R]** — see §11.
+4. The world tells the story. The words give it meaning. **[R]**
+5. The narrative recognises the recipient's personal journey — never frame the message around the
+   sender not knowing the recipient. **[R]**
 
 ---
 
@@ -167,7 +192,7 @@ keep snow bright enough to carry a readable silhouette.
 | F1.3 | Once ready, Scene 00 appears automatically and plays an entrance animation of the world.                                                   |
 | F1.4 | The camera performs a subtle cinematic introduction with no input.                                                                         |
 | F1.5 | Environmental animation (snowfall, tree sway, lantern flicker) starts automatically.                                                       |
-| F1.6 | The message `Chào bạn,` is revealed automatically via Motion.                                                                              |
+| F1.6 | The message `Dear friend, Christmas is here again.` is revealed automatically via Motion.                                                   |
 | F1.7 | A subtle tap instruction appears, after the message, delayed.                                                                              |
 | F1.8 | The experience stays in Scene 00 indefinitely until the user taps. Ambient animation continues.                                            |
 | F1.9 | Scene 00 is a real story scene with real world geometry — not a loading or splash screen.                                                  |
@@ -182,7 +207,7 @@ keep snow bright enough to carry a readable silhouette.
 | F2.4  | Rapid repeated taps must never skip a scene. Taps during a transition are ignored (not queued).                                           |
 | F2.5  | The story never advances automatically. There is no timer-based progression between messages.                                             |
 | F2.6  | Each message exits before / as the camera begins moving, and the next message enters only after the camera has settled or nearly settled. |
-| F2.7  | Scene 08 reveals its message in two parts automatically, within the same scene, with no extra tap.                                        |
+| F2.7  | Scene 08 reveals its message in four parts automatically (Phase A → B → C → D), within the same scene, with no extra tap. Earlier phases may fade out to preserve negative space before Phase D. |
 | F2.8  | The experience never automatically restarts.                                                                                              |
 | F2.9  | After the Scene 08 finale animation completes, an unobtrusive replay control appears.                                                     |
 | F2.10 | Taps on the mute or replay controls must not also advance the scene.                                                                      |
@@ -192,17 +217,17 @@ keep snow bright enough to carry a readable silhouette.
 All nine messages, verbatim, each bound to its own scene configuration, all in one centrally located
 strongly-typed module (`src/config/scenes.ts`) so they can be edited without touching logic.
 
-| Scene | Trigger      | Message                                                                                                |
-| ----- | ------------ | ------------------------------------------------------------------------------------------------------ |
-| 00    | auto on load | `Chào bạn,`                                                                                            |
-| 01    | tap 1        | `tuy tôi không biết bạn là ai...`                                                                      |
-| 02    | tap 2        | `Cũng chẳng biết một năm vừa qua, cuộc sống đã dịu dàng với bạn hay chưa.`                             |
-| 03    | tap 3        | `Nhưng dù năm qua có thế nào, hy vọng bạn vẫn tự hào về bản thân vì đã đi được đến hôm nay.`           |
-| 04    | tap 4        | `Mong những điều bạn đang chờ đợi sẽ đến, những điều khiến bạn muộn phiền sẽ dần qua đi.`              |
-| 05    | tap 5        | `Mong bạn có thêm nhiều khoảnh khắc khiến mình bất giác mỉm cười và cảm thấy cuộc sống thật đáng yêu.` |
-| 06    | tap 6        | `Mọi người hay chúc giáng sinh vui vẻ`                                                                 |
-| 07    | tap 7        | `có người thì chúc mừng năm mới`                                                                       |
-| 08    | tap 8        | part 1: `Nhưng mình thì chúc bạn,` — then part 2: `một năm thật hạnh phúc.`                            |
+| Scene | Trigger      | Message                                                                                                       |
+| ----- | ------------ | ------------------------------------------------------------------------------------------------------------- |
+| 00    | auto on load | `Dear friend, Christmas is here again.`                                                                       |
+| 01    | tap 1        | `And just like that, you've made it through another year.`                                                    |
+| 02    | tap 2        | `Some days were filled with laughter, while others may have asked a little more of you.`                      |
+| 03    | tap 3        | `But take a moment to look back. Look how far you've come, how much you've grown, and how much you've overcome.` |
+| 04    | tap 4        | `Be proud of everything you've accomplished, no matter how big or small. Every little step counts.`           |
+| 05    | tap 5        | `And for all the effort you put in, even when no one was watching, you deserve to be celebrated.`             |
+| 06    | tap 6        | `Now that Christmas is here, give yourself a little time to rest, smile, and enjoy the beautiful things around you.` |
+| 07    | tap 7        | `May the coming year be kinder to you, filled with more laughter, beautiful moments, and dreams coming true.` |
+| 08    | tap 8        | Phase A: `Somebody might wish you a Merry Christmas.` → Phase B: `Someone else might wish you a Happy New Year.` → Phase C: `But as for me, I wish you...` → Phase D: `A truly happy year.` |
 
 ### F4 — Replay **[R]**
 
@@ -255,7 +280,7 @@ message overlay → audio position. It does not reload the page and does not re-
 | Accessibility    | Reduced motion, screen-reader-readable messages, keyboard advance on desktop, contrast — §10                         |
 | Offline          | Not required **[A]**                                                                                                 |
 | Analytics        | None **[A]** — no tracking, no cookies, no consent banner needed                                                     |
-| i18n             | None. Vietnamese only **[R]**                                                                                        |
+| i18n             | None. English only **[R]**                                                                                           |
 
 ---
 
@@ -270,12 +295,12 @@ flowchart TD
     CAP -- no --> FB[2D Fallback Experience<br/>all 9 messages, 8 taps]
     CAP -- yes --> TIER[Detect quality tier<br/>high / balanced / low]
     TIER --> LOAD[LOADING<br/>build world, compile shaders,<br/>warm first frame]
-    LOAD -- ready --> INTRO[INTRO: Scene 00 entrance<br/>world assembles, camera eases in,<br/>'Chào bạn,' fades in]
+    LOAD -- ready --> INTRO[INTRO: Scene 00 entrance<br/>world assembles, camera eases in,<br/>'Dear friend, Christmas is here again.' fades in]
     INTRO -- timeline onComplete --> IDLE[IDLE<br/>ambient animation only,<br/>waiting for tap]
     IDLE -- tap --> TRANS[TRANSITIONING<br/>message exits, camera travels,<br/>env events fire]
     TRANS -- timeline onComplete --> IDLE2[IDLE<br/>new message shown]
     IDLE2 -- tap x up to 8 --> TRANS
-    TRANS -- arrived at Scene 08 --> FINALE[Scene 08 two-part reveal<br/>auto, no tap]
+    TRANS -- arrived at Scene 08 --> FINALE[Scene 08 four-phase reveal<br/>auto, no tap]
     FINALE --> DONE[COMPLETED<br/>replay control appears]
     DONE -- replay pressed --> INTRO
     LOAD -- failure / timeout --> FB
@@ -297,7 +322,7 @@ is built in a prioritised order.
 | **L1** JS boot              | < 1.2 s                 | React mounts, capability check runs, canvas is created.                                                                                                                                              | Gradient + a very subtle breathing glow (pure CSS, no JS). |
 | **L2** Critical world build | < 1.0 s                 | Build **only** what Scene 00 can see: terrain near the forest entrance, the near pine cluster, path, 2 lanterns, snowfall, sky, lights. Compile those materials. Render one warm-up frame offscreen. | Same gradient; crossfade begins when ready.                |
 | **L3** Scene 00 entrance    | 2.6 s                   | Canvas crossfades in over the gradient. World entrance animation plays. Camera eases forward. Snowfall starts.                                                                                       | The living world.                                          |
-| **L4** Message reveal       | +0.9 s after L3 starts  | `Chào bạn,` blur-to-sharp fade-in.                                                                                                                                                                   | Message.                                                   |
+| **L4** Message reveal       | +0.9 s after L3 starts  | `Dear friend, Christmas is here again.` blur-to-sharp fade-in.                                                                                                                                       | Message.                                                   |
 | **L5** Tap hint             | +2.4 s after L3 starts  | Tap instruction fades in at low opacity and breathes.                                                                                                                                                | Hint.                                                      |
 | **L6** Deferred build       | background, after L3    | Build the _rest_ of the world (forest depth, bridge, village, big tree) across several frames using an idle-time chunked builder, plus lazy-fetch the audio track.                                   | Invisible to the user.                                     |
 
@@ -329,7 +354,7 @@ stateDiagram-v2
     IDLE --> COMPLETED: never (COMPLETED only via scene 08 finale)
     TRANSITIONING --> IDLE: timeline onComplete and target < 8
     TRANSITIONING --> FINALE: timeline onComplete and target == 8
-    FINALE --> COMPLETED: two-part reveal finished
+    FINALE --> COMPLETED: four-phase reveal finished
     COMPLETED --> INTRO: REPLAY
     IDLE --> RECOVERING: WEBGL_LOST
     TRANSITIONING --> RECOVERING: WEBGL_LOST
@@ -356,7 +381,7 @@ logged in development.
 | `TRANSITIONING`                                    | `TIMELINE_DONE` | `IDLE`          | target < 8                                                                                                                                                                                                                                                                                                           |
 | `TRANSITIONING`                                    | `TIMELINE_DONE` | `FINALE`        | target === 8                                                                                                                                                                                                                                                                                                         |
 | `FINALE`                                           | `ADVANCE`       | _(ignored)_     | finale is automatic                                                                                                                                                                                                                                                                                                  |
-| `FINALE`                                           | `FINALE_DONE`   | `COMPLETED`     | both message parts revealed                                                                                                                                                                                                                                                                                          |
+| `FINALE`                                           | `FINALE_DONE`   | `COMPLETED`     | all four message phases revealed                                                                                                                                                                                                                                                                                     |
 | `COMPLETED`                                        | `ADVANCE`       | _(ignored)_     | only the replay control responds                                                                                                                                                                                                                                                                                     |
 | `COMPLETED`                                        | `REPLAY`        | `INTRO`         | full reset performed first                                                                                                                                                                                                                                                                                           |
 | any of `INTRO/IDLE/TRANSITIONING/FINALE/COMPLETED` | `WEBGL_LOST`    | `RECOVERING`    | —                                                                                                                                                                                                                                                                                                                    |
@@ -390,93 +415,133 @@ logged in development.
 Camera numbers are specified separately in §7; this section covers location, environment, text
 treatment, and mood.
 
-### Scene 00 — The Beginning
+### Scene 00 — The Beginning _(Act I — Looking Back)_
 
 - **Location:** entrance to a snowy pine forest; the path begins at the viewer's feet.
 - **Environment:** gentle snowfall; pine trees sway slightly; two wooden lanterns already lit, warm
-  amber; subtle atmospheric particles drifting.
+  amber; subtle atmospheric particles drifting; a wooden Christmas sign with red ribbons near the
+  entrance; golden atmospheric particles.
 - **Entrance animation:** the world assembles — terrain fades up from fog, trees scale up from 0.92
   with a short stagger along the path, lanterns ignite one after the other, snowfall begins thin and
   thickens.
+- **Message:** `Dear friend, Christmas is here again.`
 - **Text:** soft fade-in with blur-to-sharp (8 px → 0 px), single phrase, automatic.
-- **Mood:** quiet, welcoming, mysterious.
+- **Mood:** quiet, welcoming, peaceful.
 
-### Scene 01 — A Stranger's Journey
+### Scene 01 — The Journey So Far _(Act I — Looking Back)_
 
 - **Location:** deeper inside the pine forest, following the path.
 - **Environment:** snow-laden trees pass on both sides, close enough to read as foreground; small
-  magical particles begin appearing along the path; lanterns flicker gently.
+  magical particles begin appearing along the path; lanterns flicker gently; **reindeer footprints**
+  visible in the snow along the path (foreshadowing); small glowing stars; golden magical particles
+  leading ahead.
+- **New objects:** `ReindeerFootprints` — subtle hoof prints in the snow, revealed via `footprintsReveal` event.
+- **Message:** `And just like that, you've made it through another year.`
 - **Text:** staggered phrase reveal.
-- **Mood:** personal, curious, reflective.
+- **Mood:** personal, reflective, gently nostalgic.
 
-### Scene 02 — The Year Behind You
+### Scene 02 — Through Every Season _(Act I — Looking Back)_
 
 - **Location:** wooden bridge over a frozen river.
 - **Environment:** snowfall increases noticeably; a wind gust bends trees and skews snow drift
   direction; cool moonlight is the dominant key; the frozen river shows a faint anisotropic sheen
-  and a few cracks.
+  and a few cracks; crystalline ice reflections; warm light visible beyond the bridge (new focal
+  point foreshadowing the village ahead).
+- **Message:** `Some days were filled with laughter, while others may have asked a little more of you.`
 - **Text:** slow, highly readable fade-in with gentle upward movement — this is the longest pause of
   the first act.
-- **Mood:** reflective, peaceful.
+- **Mood:** reflective, peaceful, empathetic.
 
-### Scene 03 — Look How Far You've Come
+### Scene 03 — Look How Far You've Come _(Act II — Recognising the Journey)_
 
 - **Location:** elevated snowy path beyond the bridge, on a ridge.
 - **Environment:** lanterns back along the travelled path illuminate **sequentially, receding into
   the distance**, so the viewer literally sees the road behind them light up; clouds thin; the first
-  warm golden rim light appears on the snow.
+  warm golden rim light appears on the snow; **decorative stars** beside the pathway; golden
+  particles rising from the snow; clouds lightening.
+- **New effects:** `StarParticles` — decorative star-shaped particles along the path.
+- **Message:** `But take a moment to look back. Look how far you've come, how much you've grown, and how much you've overcome.`
 - **Text:** gentle staggered line reveal (3 lines).
 - **Mood:** hopeful, encouraging, uplifting. **First major emotional turning point** — the lighting
   shift here must be the most noticeable of the whole piece.
 
-### Scene 04 — Let Go and Look Forward
+### Scene 04 — Little Victories _(Act II — Recognising the Journey)_
 
 - **Location:** a forest opening; the Christmas village visible in the distance.
 - **Environment:** golden magical particles appear and begin to outnumber snow particles; a single
   shooting star crosses the sky, timed to land roughly under the message; lighting warms further;
-  snow particle tint lerps toward gold.
+  snow particle tint lerps toward gold; **decorative stars** beside the pathway; **aurora ribbons**
+  begin appearing (soft teal/lavender, `auroraIntensity` event); **first visible reindeer** — notices
+  the recipient, turns its head (`reindeerAppear`, `reindeerLookAt`), then walks toward the village
+  (`reindeerWalk`).
+- **New characters:** Reindeer (first visible appearance). Low-poly deer body, antlers, expressive head;
+  optional red scarf. Animations: idle breathing, head turn toward recipient, walking toward village.
+- **New effects:** `Aurora` ribbons (slow-moving across sky); `StarParticles` along path.
+- **Message:** `Be proud of everything you've accomplished, no matter how big or small. Every little step counts.`
 - **Text:** staggered phrase reveal with soft blur.
-- **Mood:** hope, anticipation, relief.
+- **Mood:** hope, anticipation, pride.
 
-### Scene 05 — The Little Things
+### Scene 05 — Someone Sees Your Efforts _(Act II — Recognising the Journey)_
 
 - **Location:** the Christmas village street.
 - **Environment:** cottage windows illuminate one by one as the camera passes; chimney smoke drifts
   upward; snowmen and wrapped presents line the street; garlands glow; small magical particles
-  float through.
+  float through; wreaths and garlands on cottages; Christmas garlands glowing; reindeer continues
+  trotting toward the village square (`reindeerTrot`); aurora ribbons continue.
+- **New characters:** **Santa Claus** (first appearance) — standing near a cottage, notices the recipient,
+  turns, and waves (`santaAppear`, `santaWave`). Traditional red coat, white fur trim, white beard,
+  hat, black boots/belt, gift sack. Low-poly stylized. Christmas presents visible near Santa.
+- **Message:** `And for all the effort you put in, even when no one was watching, you deserve to be celebrated.`
 - **Text:** warm, gentle, slightly playful reveal — a touch more overshoot in the easing than
   elsewhere.
-- **Mood:** comfort, warmth, happiness.
+- **Mood:** comfort, warmth, recognition, celebration.
 
-### Scene 06 — Merry Christmas
+### Scene 06 — Christmas Has Arrived _(Act III — Christmas Arrives)_
 
 - **Location:** village square, the large decorated Christmas tree.
 - **Environment:** tree lights illuminate progressively from base to crown; ornaments catch
-  specular glints; presents ring the base; the crowning star begins to glow.
+  specular glints and **sparkle** (`ornamentSparkle` event); presents ring the base; the crowning
+  star begins to glow; **golden light ribbons** circle the tree (`treeMagicRibbon` event);
+  colourful ornaments (richer than V1); red ribbons, golden bells, festive garlands;
+  **multicoloured festive lights** (`festiveLights` event); aurora ribbons continue.
+- **New characters:** **Santa's Sleigh** (first appearance) — red sleigh with gold runners, golden trim,
+  presents inside, parked in the village square. Santa is in the square preparing departure
+  (`santaPrepareDeparture`). **Multiple reindeer** present (up to 4 on High quality), idle animations.
+- **New effects:** `MagicRibbon` (golden ribbons circling tree); `OrnamentSparkles`; festive light sequences.
+- **Message:** `Now that Christmas is here, give yourself a little time to rest, smile, and enjoy the beautiful things around you.`
 - **Text:** elegant cinematic reveal, centred, generous letter spacing.
-- **Mood:** festive, joyful.
+- **Mood:** festive, joyful, colourful.
 
-### Scene 07 — Happy New Year
+### Scene 07 — A Wish for Tomorrow _(Act IV — A Beautiful Ending)_
 
 - **Location:** village square and the night sky above it.
-- **Environment:** small stylized golden fireworks — **deliberately restrained**, 3 bursts over the
-  scene, never more than one visible at a time; magical particles rise; stars twinkle; audio volume
-  ramps if unmuted.
+- **Environment:** small stylized **colourful** fireworks — **deliberately restrained**, 3 bursts over
+  the scene, never more than one visible at a time; magical particles rise; stars twinkle; audio
+  volume ramps if unmuted; a **shooting star** crosses the sky; aurora ribbons at peak intensity.
+- **New characters/actions:** **Sleigh takeoff** — Santa is seated in the sleigh; reindeer in flying
+  gallop formation; the sleigh lifts off smoothly (`sleighTakeoff`); camera tilts up to reveal the
+  sleigh ascending. **Magical golden trail** appears behind the sleigh (`sleighTrail` event).
+- **Message:** `May the coming year be kinder to you, filled with more laughter, beautiful moments, and dreams coming true.`
 - **Text:** gentle upward reveal.
-- **Mood:** celebration, anticipation.
+- **Mood:** magical, celebration, anticipation.
 - **Constraint [R]:** do not overwhelm. No screen-filling bursts, no white flashes, no screen shake.
 
-### Scene 08 — A Year of Happiness
+### Scene 08 — A Year of Happiness _(Act IV — A Beautiful Ending)_
 
 - **Location:** wide aerial view of the entire Christmas world.
 - **Environment:** every village light stays lit; the tree glows warmly; gentle golden particles;
   peaceful snowfall; the warmest lighting state of the piece. **The whole travelled path — forest
-  entrance, bridge, ridge, village — is visible in frame.**
-- **Text:** two automatic parts in one scene **[R]**:
-  1. `Nhưng mình thì chúc bạn,` — normal size, fades in.
-  2. after a ~1.4 s beat, `một năm thật hạnh phúc.` — larger, emphasised, revealed more slowly,
-     with a soft golden text-shadow. **No extra tap.**
-- **Mood:** emotional, peaceful, comforting. It must feel like a conclusion, not an advertisement.
+  entrance, bridge, ridge, village — is visible in frame.** The sleigh is departing into the distance
+  (`sleighDeparture`, `sleighFlight`), golden trail fading behind it (`sleighTrail`); fireworks
+  cease; festive effects calm down (`celebrationFade` event) — a gradual transition from celebration
+  to peace.
+- **Text:** four automatic phases in one scene **[R]**:
+  1. Phase A: `Somebody might wish you a Merry Christmas.` — normal size, fades in.
+  2. Phase B: `Someone else might wish you a Happy New Year.` — after a beat, fades in. Phase A may fade out.
+  3. Phase C: `But as for me, I wish you...` — after a beat, fades in. Phase B may fade out.
+  4. Phase D: `A truly happy year.` — the strongest visual emphasis: larger typography, golden colour,
+     blur-to-sharp, scale transition, golden glow, slow easing. **No extra tap.**
+- **Mood:** emotional, peaceful, comforting, optimistic. It must feel like a conclusion, not an advertisement.
 - After the finale completes, the replay control fades in at low opacity.
 
 ---
@@ -569,6 +634,18 @@ Terrain is y = 0 on the forest and village floors; the river is a −2.4 m chann
 +9 m rise; hills are +6…+14; everything beyond |X| > 50 or Z < −250 rolls up to +8…+20 to close the
 horizon so the edge of the world is never visible.
 
+**V2 character placement landmarks:**
+
+| Character/Object | Location | First visible | Notes |
+| --- | --- | --- | --- |
+| Reindeer footprints | Along path, z ≈ −10 to −35 | Scene 01 | Subtle hoof prints in snow, foreshadowing |
+| Reindeer (first) | Near forest opening, z ≈ −118 to −130 | Scene 04 | Must be within camera composition at C04.end |
+| Santa Claus | Near a cottage, z ≈ −165, x ≈ ±8 | Scene 05 | Within C05.end framing, sufficient negative space for message |
+| Santa's Sleigh | Village square, z ≈ −195, x ≈ 8 | Scene 06 | Within orbit composition, parked near tree |
+| Multiple reindeer | Village square, z ≈ −190 to −210 | Scene 06 | Idle near sleigh, within orbit framing |
+| Sleigh flight path | Takeoff from square, arc upward toward +Z, +Y | Scene 07–08 | Must be visible from C07 upward tilt and C08 aerial |
+| Sleigh departure | Receding toward horizon, z > 0, y > 40 | Scene 08 | Small departing element in C08.end composition |
+
 ### 7.4 Scene 03's "look back" — and the hard constraints it imposes
 
 From the crest eye point **(−3.2, 11.4, −99)** back to the bridge midpoint **(0, 1.2, −71)**:
@@ -584,7 +661,7 @@ Three **hard** constraints on the terrain generator follow, not suggestions:
 2. **A tree-exclusion wedge:** no trees inside `x ∈ [−14, +14], z ∈ [−78, −97]`. Trees stay on both
    flanks, where they usefully frame the look-back shot.
 3. **Fog far ≥ 190 and fog near pushed out to 14 in Scene 03**, otherwise the bridge dissolves into
-   haze and the emotional beat ("hy vọng bạn vẫn tự hào về bản thân") does not land.
+   haze and the emotional beat ("Look how far you've come") does not land.
 
 ### 7.5 Scene 08's "reveal the journey"
 
@@ -624,13 +701,13 @@ move them to a second render pass with its own camera rather than lowering `far`
 | #   | Scene                    | pos start                     | pos end            | tgt start                 | tgt end            | FOV     | dur (s)       | easing                                              | path          |
 | --- | ------------------------ | ----------------------------- | ------------------ | ------------------------- | ------------------ | ------- | ------------- | --------------------------------------------------- | ------------- |
 | 00  | The Beginning            | (0, 4.2, 30)                  | (0, 1.80, 15)      | (0, 2.4, 6)               | (0, 1.55, 2)       | 58 → 62 | **4.5**       | `easeInOutSine`                                     | lerp          |
-| 01  | A Stranger's Journey     | (0, 1.80, 15)                 | (7.0, 1.55, −22)   | (0, 1.55, 2)              | (4.0, 1.40, −33)   | 62 → 68 | **3.0**       | `easeInOutCubic`                                    | curve         |
-| 02  | The Year Behind You      | (7.0, 1.55, −22)              | (0.6, 2.10, −58)   | (4.0, 1.40, −33)          | (0.0, 1.00, −72)   | 68 → 60 | **3.0**       | `easeOutCubic`                                      | curve         |
+| 01  | The Journey So Far       | (0, 1.80, 15)                 | (7.0, 1.55, −22)   | (0, 1.55, 2)              | (4.0, 1.40, −33)   | 62 → 68 | **3.0**       | `easeInOutCubic`                                    | curve         |
+| 02  | Through Every Season     | (7.0, 1.55, −22)              | (0.6, 2.10, −58)   | (4.0, 1.40, −33)          | (0.0, 1.00, −72)   | 68 → 60 | **3.0**       | `easeOutCubic`                                      | curve         |
 | 03  | Look How Far You've Come | (0.6, 2.10, −58)              | (−3.2, 11.40, −99) | (0.0, 1.00, −72)          | (3.2, 1.30, −68)   | 60 → 56 | **3.2**       | pos `easeInOutSine` / tgt `easeInOutQuad`           | curve         |
-| 04  | Let Go and Look Forward  | (−3.2, 11.40, −99)            | (−1.0, 9.20, −124) | (3.2, 1.30, −68)          | (1.0, 3.00, −190)  | 56 → 50 | **3.4**       | `easeInOutSine`                                     | lerp          |
-| 05  | The Little Things        | (−1.0, 9.20, −124)            | (0.0, 1.70, −171)  | (1.0, 3.00, −190)         | (0.0, 2.20, −186)  | 50 → 68 | **3.0**       | `easeInOutCubic`                                    | curve         |
-| 06  | Merry Christmas          | (0.0, 1.70, −171)             | orbit θ = 172°     | (0.0, 2.20, −186)         | (0, 6.0, −200)     | 68 → 62 | **2.6** entry | `easeOutCubic`                                      | curve → orbit |
-| 07  | Happy New Year           | **live** (≈ −11.5, 4.3, −192) | (−14.0, 7.0, −180) | **live** (≈ 0, 7.0, −200) | (−6.0, 34.0, −215) | 62 → 66 | **3.0**       | `easeInOutSine`                                     | lerp          |
+| 04  | Little Victories         | (−3.2, 11.40, −99)            | (−1.0, 9.20, −124) | (3.2, 1.30, −68)          | (1.0, 3.00, −190)  | 56 → 50 | **3.4**       | `easeInOutSine`                                     | lerp          |
+| 05  | Someone Sees Your Efforts| (−1.0, 9.20, −124)            | (0.0, 1.70, −171)  | (1.0, 3.00, −190)         | (0.0, 2.20, −186)  | 50 → 68 | **3.0**       | `easeInOutCubic`                                    | curve         |
+| 06  | Christmas Has Arrived    | (0.0, 1.70, −171)             | orbit θ = 172°     | (0.0, 2.20, −186)         | (0, 6.0, −200)     | 68 → 62 | **2.6** entry | `easeOutCubic`                                      | curve → orbit |
+| 07  | A Wish for Tomorrow      | **live** (≈ −11.5, 4.3, −192) | (−14.0, 7.0, −180) | **live** (≈ 0, 7.0, −200) | (−6.0, 34.0, −215) | 62 → 66 | **3.0**       | `easeInOutSine`                                     | lerp          |
 | 08  | A Year of Happiness      | (−14.0, 7.0, −180)            | (46, 78, 26)       | (−6.0, 34.0, −215)        | (−2.0, 3.0, −118)  | 66 → 52 | **5.0**       | pos `easeInOutQuint` / tgt `easeInOutCubic` (3.2 s) | curve         |
 
 > **Note on durations.** Scenes 00 (4.5 s) and 08 (5.0 s) exceed the brief's suggested 1.5–3 s
@@ -817,15 +894,27 @@ These are budgets the director asserts against in dev.
 | Firework flashes    | 6 pooled additive quads                                                                                                                                                                                                                                                  | 12         | Basic additive                                                                                              | yes             | 1        |
 | Sky                 | `SphereGeometry(600,32,16)`, `BackSide`; fragment shader = 3-stop vertical gradient + hash-based procedural starfield with per-scene intensity; `fog:false`, `depthWrite:false`, `renderOrder:-1`                                                                        | 1,024      | custom `ShaderMaterial`                                                                                     | no              | 1        |
 | Misc props          | street fences, 3 stalls, 4 barrels, 6 wreaths, village gate arch, bandstand, skating pond                                                                                                                                                                                | ~3,000     | Lambert, merged by type                                                                                     | partly          | 5        |
+| **V2 Characters**   |                                                                                                                                                                                                                                                                          |            |                                                                                                             |                 |          |
+| Santa Claus         | body capsule + coat box + arms + legs + boots + belt + hat cone + beard (merged); idle breathing via vertex offset; wave via arm bone transform                                                                                                                           | ~220       | Lambert flat, vertex colours (`christmasCrimson` coat, `snow` trim/beard)                                   | no              | 1        |
+| Reindeer            | torso ellipsoid + 4 leg cylinders + head + antlers (branching cones) + optional scarf/harness, merged; skeletal rig for walk/trot/gallop cycles                                                                                                                           | ~180       | Lambert flat, vertex colours (brown body, `snow` antler tips)                                               | ×4 (High)       | 1        |
+| Santa's Sleigh      | sleigh body (curved box) + gold runners (tapered boxes) + seat + presents + gift sack, merged                                                                                                                                                                             | ~160       | Lambert flat, vertex colours (`christmasCrimson` body, `ornamentGold` runners/trim)                         | no              | 1        |
+| Reindeer footprints | 24 instanced flat quads with hoof-print alpha, 0.02 m above terrain along path z ≈ −10 to −35                                                                                                                                                                            | 48         | Basic, opacity 0.3, `depthWrite:false`                                                                      | ×24             | 1        |
+| Christmas sign      | post cylinder + sign board + 2 ribbon boxes, merged                                                                                                                                                                                                                       | ~40        | Lambert flat                                                                                                | no              | 1        |
+| **V2 Effects**      |                                                                                                                                                                                                                                                                          |            |                                                                                                             |                 |          |
+| Aurora ribbons      | 3 ribbon `PlaneGeometry` strips, vertex-shader-driven wave; colour from `softLavender`/`auroraTeal`; Scenes 04–08                                                                                                                                                         | 180        | custom `ShaderMaterial`, additive, `depthWrite:false`                                                        | no              | 1        |
+| Sleigh trail        | `Points`, 400 verts, golden particle trail behind sleigh; Scenes 07–08                                                                                                                                                                                                    | 0          | additive `ShaderMaterial`                                                                                   | n/a             | 1        |
+| Magic ribbon (tree) | `TubeGeometry` helix around tree, animated golden glow; Scene 06                                                                                                                                                                                                          | ~120       | Basic, `toneMapped:false`, additive glow                                                                     | no              | 1        |
+| Ornament sparkles   | `Points`, 60 verts on ornament positions; Scene 06                                                                                                                                                                                                                        | 0          | additive `ShaderMaterial`                                                                                   | n/a             | 1        |
+| Star particles      | `Points`, 200 verts, star-shaped via alpha test; Scenes 03–08                                                                                                                                                                                                             | 0          | additive `ShaderMaterial`                                                                                   | n/a             | 1        |
 
 ### 8.3 Budget — and which numbers are honest
 
 |                                        | Reliable arithmetic                                  | Must be measured **[M]**                  |
 | -------------------------------------- | ---------------------------------------------------- | ----------------------------------------- |
-| Triangles                              | **≈ 55,400** — derived from primitive segment counts | —                                         |
-| Draw calls                             | **≈ 54**                                             | will grow if instance chunking is retuned |
+| Triangles                              | **≈ 56,800** — derived from primitive segment counts (V2: +~1,400 for characters, effects, props) | —                                         |
+| Draw calls                             | **≈ 62** (V2: +~8 for characters, effects)           | will grow if instance chunking is retuned |
 | Shader programs                        | 14                                                   | —                                         |
-| Points                                 | 5,040                                                | —                                         |
+| Points                                 | 5,700 (V2: +660 for sleigh trail, ornament sparkles, star particles) | —                                         |
 | Blended/additive fill cost             | —                                                    | **this is the real budget**               |
 | Sky shader full-screen fragment cost   | —                                                    | **[M]**                                   |
 | Lambert vs Standard delta at 3 lights  | —                                                    | **[M]**                                   |
@@ -839,13 +928,14 @@ are the ones that matter, and why Phase 0 measures before Phase 3 builds.
 
 ### 8.4 Making the swappable boundary real rather than aspirational **[D]**
 
-Beyond the `WorldObjectProps` interface in §22.1, five rules:
+Beyond the `WorldObjectProps` interface in §22.1, five rules (V2 extends these to characters):
 
 1. Every object lives at `world/objects/<Name>/index.tsx` containing **only** a re-export:
    `export { default } from './Procedural'`. Swapping to a GLB is a one-line change in one file.
+   **V2: characters follow the same pattern at `world/characters/<Name>/index.tsx`.**
 2. `world/registry.ts` maps a name union → component. Scenes and the camera import **from the
    registry only**. ESLint forbids `src/config/**` and `src/camera/**` from importing
-   `world/objects/**` directly.
+   `world/objects/**` or `world/characters/**` directly.
 3. All transforms come from `config/world.ts` as pure `Placement[]` data (no `three` import), so a
    GLB inherits byte-identical placement.
 4. **The GLB contract:** origin at base centre, +Z forward, 1 unit = 1 m. Asserted at load via
@@ -1064,6 +1154,27 @@ hitch produces a brief slowdown rather than a camera teleport.
 - Audio first-`play()` decode can hitch 50–150 ms. Call `.load()` during the loading veil so the
   first tap only unmutes and sets volume.
 
+**V2 additional performance risks:**
+
+**6. Character animation cost — CPU-side skeletal updates.**
+The reindeer walk/trot/gallop cycles require per-frame bone matrix updates for up to 4 instances.
+Each reindeer rig has ~8 bones × 4 matrix multiplications per frame = ~128 matrix ops total.
+_Mitigation:_ quality-tier the reindeer count (4 High, 2–4 Balanced, 1–2 Low); use a simple
+procedural animation (sine-based leg IK) rather than a full skeletal system where possible;
+Santa uses vertex-offset breathing (no skeleton). Freeze animation for off-screen characters.
+
+**7. Aurora ribbon fill cost — full-screen additive strips.**
+Three aurora ribbon strips across the sky in Scenes 04–08 are large additive surfaces.
+_Mitigation:_ aurora strips render at half resolution via a 1/2-scale render target composited
+once; aurora intensity ramps gradually (never full intensity with other large additive surfaces);
+quality-tier aurora complexity (3 strips High, 2 Balanced, 1 Low with static gradient fallback).
+
+**8. Scene 08 aerial with departing sleigh — additional draw calls and trail particles.**
+The sleigh, Santa, reindeer formation, and 400-point golden trail add to the already-worst frame.
+_Mitigation:_ sleigh formation uses one merged mesh at aerial distance; trail particle count
+drops to 100 at Scene 08; reindeer become a single merged silhouette mesh (LOD swap with the
+existing aerial preset from risk #2).
+
 ---
 
 ## 9. Mobile performance budgets and quality tiers
@@ -1120,6 +1231,17 @@ secondary motion.
 | Frozen-river sheen       | yes                      | yes                      | flat colour                               | flat                           |
 | Selective bloom **[O]**  | optional, high only      | off                      | off                                       | n/a                            |
 | Text animation           | full                     | full                     | full                                      | full                           |
+| **V2 additions**         |                          |                          |                                           |                                |
+| Reindeer count           | 4                        | 2–4                      | 1–2                                       | CSS silhouette                 |
+| Santa detail             | full procedural          | full procedural          | simplified (fewer merged parts)           | CSS silhouette                 |
+| Sleigh + formation       | full, merged hierarchy   | full                     | simplified single mesh                    | CSS silhouette                 |
+| Aurora ribbons           | 3 strips, animated       | 2 strips, animated       | 1 strip, static gradient fallback         | CSS gradient                   |
+| Sleigh trail particles   | 400 points               | 200 points               | 100 points                                | off                            |
+| Star particles           | 200 points               | 120 points               | 60 points                                 | CSS twinkle dots               |
+| Ornament sparkles        | 60 points                | 30 points                | off                                       | off                            |
+| Magic ribbon (tree)      | animated tube            | animated tube             | static glow                               | CSS glow ring                  |
+| Character animation      | full procedural cycles   | full procedural cycles   | static posed, no locomotion               | static                         |
+| Reindeer footprints      | 24 instances             | 16 instances             | 8 instances                               | subtle path marks              |
 
 **Rationale for the specific cuts:** the far band of trees and the distant forest are the cheapest
 visual savings because fog already obscures them; tree sway and chimney smoke are secondary motion
@@ -1165,15 +1287,15 @@ it changes three things:
 
 | Role                               | Family             | Weights                       | Why                                                                                                                |
 | ---------------------------------- | ------------------ | ----------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Story messages                     | **Lora**           | 400, 500, 600 italic optional | Serif with real warmth; full Vietnamese coverage including stacked diacritics; reads as "letter" rather than "UI". |
-| UI chrome (tap hint, replay, mute) | **Be Vietnam Pro** | 300, 400                      | Designed for Vietnamese; low-contrast sans that disappears next to Lora.                                           |
+| Story messages                     | **Lora**           | 400, 500, 600 italic optional | Serif with real warmth; full Latin coverage; reads as "letter" rather than "UI". |
+| UI chrome (tap hint, replay, mute) | **Inter** or equivalent | 300, 400                 | Clean low-contrast sans that disappears next to Lora.                            |
 
 **Loading strategy [D]** — this directly affects the §5.2 time-to-Scene-00 budget:
 
 - **Self-host, do not use the Google Fonts CDN.** Saves a third-party DNS + TLS handshake on mobile
   data and removes a third-party dependency from the critical path.
-- Subset to Vietnamese + Latin only, `woff2`. Expected ~28–40 KB per weight **[M]**; budget 4 faces
-  ≈ **140 KB** total.
+- Subset to Latin only, `woff2`. Expected ~20–30 KB per weight **[M]**; budget 4 faces
+  ≈ **120 KB** total.
 - `<link rel="preload" as="font" crossorigin>` for **Lora 400 only** — the one face Scene 00 needs.
   All others load normally.
 - `font-display: swap` with a metric-adjusted fallback (`size-adjust`, `ascent-override`) against a
@@ -1183,39 +1305,35 @@ it changes three things:
 
 ### 10.2 Responsive type scale
 
-Fluid via `clamp()` against `100dvw`. Target: the longest message (Scene 05, 99 characters) must fit
+Fluid via `clamp()` against `100dvw`. Target: the longest message (Scene 06, 101 characters) must fit
 in at most 5 lines on a 360 px-wide screen without the text block exceeding 42% of viewport height.
 
 | Element                        | Size                               | Line height | Max width     | Notes                                            |
 | ------------------------------ | ---------------------------------- | ----------- | ------------- | ------------------------------------------------ |
 | Standard message               | `clamp(1.25rem, 5.2vw, 1.75rem)`   | 1.55        | `20ch`–`24ch` | centred, balanced wrapping                       |
 | Short message (00, 01, 06, 07) | `clamp(1.5rem, 6.4vw, 2.25rem)`    | 1.45        | `18ch`        |                                                  |
-| Finale part 1                  | `clamp(1.375rem, 5.6vw, 1.875rem)` | 1.5         | `20ch`        |                                                  |
-| **Finale part 2**              | `clamp(2rem, 8.5vw, 3rem)`         | 1.3         | `16ch`        | weight 600, letter-spacing `0.01em`, golden glow |
+| Finale phase A–C               | `clamp(1.375rem, 5.6vw, 1.875rem)` | 1.5         | `20ch`        | earlier phases may fade to preserve negative space |
+| **Finale phase D**             | `clamp(2rem, 8.5vw, 3rem)`         | 1.3         | `16ch`        | weight 600, letter-spacing `0.01em`, golden glow, blur-to-sharp, scale transition |
 | Tap hint                       | `clamp(0.75rem, 3.2vw, 0.875rem)`  | 1.4         | —             | opacity 0.45, `letter-spacing: 0.08em`           |
 
-`text-wrap: balance` on messages **[D]** — it meaningfully improves Vietnamese line breaks; falls
+`text-wrap: balance` on messages **[D]** — it meaningfully improves English line breaks; falls
 back harmlessly where unsupported.
 
-### 10.3 Vietnamese text animation constraints **[R]**
+### 10.3 Text animation constraints **[R]**
 
-- **Never animate per-character.** Vietnamese stacked diacritics (ồ, ể, ữ, ặ) break visually when
-  each glyph is independently transformed, and a 99-character message would take far too long.
+- **Never animate per-character.** Long messages (up to 101 characters) would take far too long with
+  per-character animation, and staggered character transforms look jittery on mobile.
 - **Stagger by phrase or by line.** Phrases are authored in the config as explicit arrays — the
   split is a _content_ decision, not a runtime regex, so the breaks land on meaning:
-  `["Cũng chẳng biết một năm vừa qua,", "cuộc sống đã dịu dàng với bạn hay chưa."]`
+  `["Some days were filled with laughter,", "while others may have asked a little more of you."]`
 - Each phrase animates `opacity`, `translateY` (≤ 14 px), and `filter: blur()` (6 px → 0). **These
   are the only three properties** — all compositor-friendly except blur, which is the one deliberate
   exception and is capped at 6 px and only on ≤ 5 elements at a time **[D] [M]**.
 - **One documented exception: `maskWipe`** (used only by Scene 06, one short phrase) animates
   `clip-path: inset(0 100% 0 0)` → `inset(0 0% 0 0)`. `clip-path` is not in the compositor-friendly
-  set above, so this is a deliberate carve-out, and the reason is Vietnamese rather than
-  performance. The transform-only alternative — an `overflow: hidden` wrapper with a translated
-  inner span — sizes its clip box to the line box, which **cuts the tops off tall stacked
-  diacritics** (ồ, ữ, ể) whenever the wrapper is tight. A horizontal `inset` clips only left-to-right
-  and never touches the vertical extent, so no diacritic can be truncated. The cost is one repaint
+  set above, so this is a deliberate carve-out for a cinematic wipe effect. The cost is one repaint
   per frame on a single element roughly 300 px wide, on one scene. **[M — confirm on device; if it
-  costs measurable frame time, the fallback is `phraseRise`, not a vertical wrapper.]**
+  costs measurable frame time, the fallback is `phraseRise`.]**
 - Total reveal for a long message ≤ 1.3 s; the user must never wait on typography.
 - Exit: single-block fade + 8 px downward drift, 320 ms, no blur, no stagger — exits should be quick.
 
@@ -1250,7 +1368,7 @@ direction and no responsive 3D re-framing — explicitly out of scope per the br
 | Size budget       | ≤ 900 KB at 96 kbps mono **[D]** — not counted in the 2 MB _initial_ budget because it is fetched after first paint                                                                                                                                                                                                                      |
 | Default           | `muted = true`, `loop = true`, `preload = "none"`                                                                                                                                                                                                                                                                                        |
 | Start             | `.play()` is called inside the **first tap's** event handler (the user gesture), then unmuted only if the user has opted in via the control                                                                                                                                                                                              |
-| Mute control      | Bottom-right, inside safe area, ≥ 44×44 px, `stopPropagation`, `aria-label` in Vietnamese, persists choice in `sessionStorage` **[O]**                                                                                                                                                                                                   |
+| Mute control      | Bottom-right, inside safe area, ≥ 44×44 px, `stopPropagation`, `aria-label` in English (`"Mute"` / `"Unmute"`), persists choice in `sessionStorage` **[O]**                                                                                                                                                                                                   |
 | Crescendo         | Volume ramps 0.45 → 0.7 across Scenes 07–08 via a tween on `audio.volume` **[D]** — satisfies §12 of the brief without extra assets                                                                                                                                                                                                      |
 | Failure           | Every audio call wrapped; a rejected `play()` promise is swallowed and the control shows the muted state. Audio never gates a state transition **[R]**                                                                                                                                                                                   |
 | Interruption      | Listen for `pause`, `stalled`, `error`; on `visibilitychange` hidden → pause, visible → resume only if the user had it unmuted                                                                                                                                                                                                           |
@@ -1291,8 +1409,15 @@ Not a text dump. A deliberately designed 2D Christmas card that preserves the st
 | Christmas atmosphere          | Layered CSS: a 3-stop sky gradient per scene (interpolating the same palette), inline SVG pine-tree and cottage silhouettes in 3 parallax depths, CSS-animated snowfall (~40 `div`s, `transform` only), glowing window dots with `box-shadow`, a CSS Christmas tree with twinkling lights for Scenes 06–08 |
 | Animated message presentation | The **same** Motion overlay component, unchanged **[D]**                                                                                                                                                                                                                                                   |
 | Scene-to-scene motion         | Parallax layers slide horizontally + the sky gradient cross-fades, 1.2 s — reads as travel, not as a slide change                                                                                                                                                                                          |
-| Final message emphasis        | Identical two-part automatic reveal                                                                                                                                                                                                                                                                        |
+| Final message emphasis        | Identical four-phase automatic reveal                                                                                                                                                                                                                                                                      |
 | Replay                        | Identical                                                                                                                                                                                                                                                                                                  |
+| **V2 2D representations**     |                                                                                                                                                                                                                                                                                                            |
+| Reindeer footprints           | Subtle path marks (CSS dots or SVG hoof shapes) along the forest path in Scenes 01–03                                                                                                                                                                                                                     |
+| Reindeer                      | SVG silhouette, positioned near path; static CSS animation (gentle head bob) if motion allowed                                                                                                                                                                                                             |
+| Santa Claus                   | SVG silhouette near cottage; static wave pose                                                                                                                                                                                                                                                              |
+| Santa's Sleigh                | SVG silhouette in square (Scene 06), departing upward (Scenes 07–08) with CSS transform                                                                                                                                                                                                                   |
+| Aurora                        | CSS gradient band across sky in Scenes 04–08, `softLavender` → `auroraTeal` tones                                                                                                                                                                                                                         |
+| Decorative stars              | CSS twinkle dots along the path in Scenes 03–08                                                                                                                                                                                                                                                            |
 
 Because the state machine, scene config, and message overlay are shared, the fallback is roughly
 **one additional component tree**, not a second application. This is the main architectural reason
@@ -1314,6 +1439,14 @@ On `prefers-reduced-motion: reduce`, a distinct variant — **not** a disabling 
 | Shooting star                          | Omitted                                                                                                                                              |
 | Text                                   | Fade only — no `translateY`, no blur, no stagger                                                                                                     |
 | Audio                                  | Unaffected                                                                                                                                           |
+| **V2 additions**                       |                                                                                                                                                      |
+| Character animations (Santa, reindeer) | Static posed — no walking, waving, or locomotion. Characters visible in resting pose.                                                                |
+| Aurora ribbons                         | Static gradient — no wave animation, no movement. Colour tint only.                                                                                 |
+| Sleigh takeoff/flight                  | Static or gentle position — sleigh at destination without animated travel; trail omitted.                                                            |
+| Ornament sparkles                      | Off                                                                                                                                                  |
+| Star particles                         | Static, no motion                                                                                                                                    |
+| Magic ribbon (tree)                    | Static glow ring — no animated circling                                                                                                              |
+| Celebration fade                       | Instant state change to peaceful                                                                                                                     |
 
 Implemented as a `motionProfile: 'full' | 'reduced'` value threaded through the scene config
 consumers, re-evaluated live on media-query change **[D]**.
@@ -1323,11 +1456,11 @@ consumers, re-evaluated live on media-query change **[D]**.
 | Requirement                   | Implementation                                                                                                                                                                                                      |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Screen reader reads the story | The message overlay is a `<div role="region" aria-live="polite" aria-atomic="true">` containing the real message text in the DOM — **this is why messages are HTML, not 3D text [R]**. The canvas is `aria-hidden`. |
-| Advance is discoverable to AT | A visually-hidden but focusable `<button>` with `aria-label="Tiếp tục"` that dispatches `ADVANCE`; the full-screen tap layer is `aria-hidden`.                                                                      |
+| Advance is discoverable to AT | A visually-hidden but focusable `<button>` with `aria-label="Continue"` that dispatches `ADVANCE`; the full-screen tap layer is `aria-hidden`.                                                                      |
 | Touch targets                 | Mute and replay ≥ 44×44 px with ≥ 8 px separation.                                                                                                                                                                  |
 | Contrast                      | §10.4.                                                                                                                                                                                                              |
 | Keyboard                      | §5.4.                                                                                                                                                                                                               |
-| Semantic controls             | Real `<button>` elements for mute and replay, with Vietnamese `aria-label`s and visible focus rings.                                                                                                                |
+| Semantic controls             | Real `<button>` elements for mute and replay, with English `aria-label`s and visible focus rings.                                                                                                                |
 | No motion trap                | The experience never moves on its own after a scene settles, so there is no unavoidable animation.                                                                                                                  |
 | Failure recovery              | §5.3 / §12.1 — three independent routes to the fallback.                                                                                                                                                            |
 
@@ -1368,16 +1501,16 @@ commitment is the one the brief states: _no user is prevented from reading the c
 | --- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | A1  | The website opens directly into the experience                | Manual: no button, modal, or gate between URL and world                                                                               |
 | A2  | Scene 00 appears automatically with zero interaction          | Manual on a cold cache, airplane-mode-off 4G                                                                                          |
-| A3  | `Chào bạn,` displays automatically                            | Manual + unit test on the scene config                                                                                                |
+| A3  | `Dear friend, Christmas is here again.` displays automatically                            | Manual + unit test on the scene config                                                                                                |
 | A4  | The first tap advances to Scene 01                            | E2E test                                                                                                                              |
 | A5  | Exactly 8 valid story-advancing taps reach Scene 08           | E2E test asserting `sceneIndex` after each tap                                                                                        |
-| A6  | All 9 Vietnamese messages preserved exactly                   | **Automated snapshot test comparing `scenes.ts` strings against a frozen fixture, byte for byte, including diacritics and the `...`** |
+| A6  | All 9 English messages preserved exactly                      | **Automated snapshot test comparing `scenes.ts` strings against a frozen fixture, byte for byte** |
 | A7  | Every scene has meaningful camera or environmental animation  | Review against the §7 table; no scene may have a null camera delta                                                                    |
 | A8  | Messages have synchronised entrance and exit animations       | E2E: assert the outgoing message is removed before the incoming one mounts                                                            |
 | A9  | Rapid tapping cannot skip scenes                              | **Automated: dispatch 20 `ADVANCE` events in 200 ms, assert `sceneIndex` advanced by exactly 1**                                      |
 | A10 | The user controls progression                                 | No timer anywhere dispatches `ADVANCE`; enforced by a lint rule / code review                                                         |
 | A11 | Ambient animation continues between interactions              | Manual + frame-delta assertion while `IDLE`                                                                                           |
-| A12 | The finale reveals automatically in two parts inside Scene 08 | E2E with fake timers                                                                                                                  |
+| A12 | The finale reveals automatically in four phases inside Scene 08 | E2E with fake timers                                                                                                                  |
 | A13 | The experience never auto-restarts                            | No transition from `COMPLETED` except `REPLAY`                                                                                        |
 | A14 | Replay works correctly                                        | E2E: replay, then re-run A5; assert camera pose and env state match a fresh load                                                      |
 | A15 | Usable on iOS Safari and Android Chrome                       | Manual on real devices — **required, not optional**                                                                                   |
@@ -1396,5 +1529,22 @@ commitment is the one the brief states: _no user is prevented from reading the c
 | B4  | `npm run build` emits no TypeScript errors with `strict: true`                                                                                                                      |
 | B5  | Initial compressed transfer for first meaningful frame is measured and reported; if it exceeds 2 MB the overage is explicitly justified **[M]**                                     |
 | B6  | A performance trace from a real mid-range Android is captured and attached to the Phase 0 and Phase 8 reports **[M]**                                                               |
+
+### 14.3 V2-specific acceptance criteria **[R]**
+
+| #    | Criterion                                                                                                     | How it is verified                                                                                 |
+| ---- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| V2.1 | Reindeer footprints visible in Scenes 01–03                                                                   | Manual on real device; unit test on scene config events                                            |
+| V2.2 | Reindeer first visible in Scene 04, present through Scene 08                                                  | Manual + config assertion: `reindeerAppear` event exists in Scene 04                               |
+| V2.3 | Santa Claus first visible in Scene 05, present through Scene 08                                               | Manual + config assertion: `santaAppear` event exists in Scene 05                                  |
+| V2.4 | Santa's Sleigh visible from Scene 06; takeoff in Scene 07; departing in Scene 08                               | Manual + config assertion: sleigh events in Scenes 06–08                                           |
+| V2.5 | Aurora ribbons visible in Scenes 04–08                                                                        | Manual + config assertion: `auroraIntensity` events in Scenes 04–08                                |
+| V2.6 | Scene 08 finale reveals exactly 4 phases automatically with no extra tap                                       | E2E with fake timers; assert `finaleStage` advances 0 → 1 → 2 → 3 → 4                             |
+| V2.7 | Phase D (`A truly happy year.`) has the strongest visual emphasis (larger, golden, blur-to-sharp)               | Manual review on real device                                                                       |
+| V2.8 | All characters respect quality tiers (reindeer count varies by tier)                                           | Unit test on quality config; manual verification at each tier                                      |
+| V2.9 | Characters have lightweight 2D fallback representations                                                        | E2E with WebGL stubbed to fail; assert SVG silhouettes rendered                                    |
+| V2.10| Characters have reduced-motion variants (static poses)                                                         | Manual with `prefers-reduced-motion: reduce`; assert no locomotion animation                       |
+| V2.11| `html lang="en"` on the document                                                                              | Automated assertion                                                                                |
+| V2.12| All UI strings in English (tap hint, mute, replay, loading, rotate)                                            | Manual review + unit test on UI string constants                                                   |
 
 ---

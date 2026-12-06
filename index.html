@@ -1,41 +1,40 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#081525">
 
-    <title>Một chuyến đi nhỏ đến hạnh phúc</title>
-    <meta name="description" content="Một lá thiệp Giáng sinh nhỏ, dành cho bạn. Chạm để đi tiếp.">
+    <title>A Little Journey to Happiness</title>
+    <meta name="description" content="A little Christmas card, for you. Tap to continue.">
 
     <!--
       The link will be forwarded in chat apps far more often than it will be
       typed, so the preview is the first thing most people see of this.
 
-      og:title is "Chào bạn," — what the card actually says first. The closing
+      og:title is "Dear friend," — what the card actually says first. The closing
       line is deliberately not used anywhere out here: it is the whole point of
       the piece and it should not arrive in a message preview before the person
       has walked there.
 
       %OG_BASE% is substituted at build time (see vite.config.ts). It has to be
-      an absolute origin: Facebook's and Zalo's crawlers both ignore a relative
-      og:image, so a root-relative path here would have shipped a preview with
-      no picture — and this link gets forwarded far more than it gets typed.
+      an absolute origin: crawlers ignore a relative og:image, so a root-relative
+      path here would have shipped a preview with no picture.
     -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="%OG_BASE%/">
-    <meta property="og:locale" content="vi_VN">
-    <meta property="og:site_name" content="Một chuyến đi nhỏ đến hạnh phúc">
-    <meta property="og:title" content="Chào bạn,">
-    <meta property="og:description" content="Một lá thiệp Giáng sinh nhỏ, dành cho bạn. Chạm để đi tiếp.">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:site_name" content="A Little Journey to Happiness">
+    <meta property="og:title" content="Dear friend,">
+    <meta property="og:description" content="A little Christmas card, for you. Tap to continue.">
     <meta property="og:image" content="%OG_BASE%/og/og-image.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Rừng thông phủ tuyết trong đêm, phía xa là ánh đèn ấm của một ngôi làng.">
+    <meta property="og:image:alt" content="Snow-covered pine forest at night, with warm lights of a village in the distance.">
 
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Chào bạn,">
-    <meta name="twitter:description" content="Một lá thiệp Giáng sinh nhỏ, dành cho bạn. Chạm để đi tiếp.">
+    <meta name="twitter:title" content="Dear friend,">
+    <meta name="twitter:description" content="A little Christmas card, for you. Tap to continue.">
     <meta name="twitter:image" content="%OG_BASE%/og/og-image.jpg">
 
     <link rel="icon" href="/og/favicon.svg" type="image/svg+xml">
