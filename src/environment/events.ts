@@ -196,6 +196,18 @@ interface FootprintsTrack {
   readonly ramp: number;
 }
 
+/** Drives the sleigh formation along a straight authored path, then hides it.
+ *  Linear in time on purpose: an eased flyby looks like the team slows down
+ *  mid-air, and a crossing is only convincing at a constant speed. */
+interface FlybyTrack {
+  readonly kind: 'flyby';
+  readonly delay: number;
+  readonly duration: number;
+  readonly from: Vec3T;
+  readonly to: Vec3T;
+  readonly heading: number;
+}
+
 type Track =
   | ArrayTrack
   | ScalarTrack
@@ -205,7 +217,8 @@ type Track =
   | FireworksTrack
   | LodTrack
   | CharacterTrack
-  | FootprintsTrack;
+  | FootprintsTrack
+  | FlybyTrack;
 
 /** The longest a track can still be changing something. */
 function trackEnd(t: Track): number {
@@ -218,6 +231,8 @@ function trackEnd(t: Track): number {
     case 'footprints':
       return t.delay + t.ramp;
     case 'character':
+      return t.delay + t.duration;
+    case 'flyby':
       return t.delay + t.duration;
     case 'shootingStar':
       return t.delay + t.duration;
@@ -473,6 +488,32 @@ export function compile(
           event.duration,
           (c) => { c.sleighDeparting = false; }));
         break;
+      case 'sleighFlyby': {
+        const { from, to } = event;
+        tracks.push({
+          kind: 'flyby',
+          delay: event.delay,
+          duration: event.duration,
+          from,
+          to,
+          // The team's heads point along -z at yaw 0, so this is the yaw that
+          // turns them onto the path. Matches the lead reindeer's own formula.
+          heading: Math.atan2(-(to[0] - from[0]), -(to[2] - from[2])),
+        });
+        break;
+      }
+    }
+  }
+
+  /* A flyby belongs to exactly one scene. Advancing out of that scene while the
+   * team is still crossing would otherwise leave it frozen in mid-air for the
+   * rest of the card, because nothing else ever clears sleighVisible. */
+  if (!tracks.some((t) => t.kind === 'flyby')) {
+    const c = channels.characters.current;
+    if (c.sleighFlyby) {
+      c.sleighFlyby = false;
+      c.sleighVisible = false;
+      c.sleighFlying = false;
     }
   }
 
@@ -635,6 +676,29 @@ export function step(schedule: EnvSchedule, channels: EnvChannels, dt: number): 
         const e = progress(t, track.delay, track.ramp);
         if (e === null) break;
         channels.characters.current.footprintsVisible = e;
+        break;
+      }
+      case 'flyby': {
+        if (t < track.delay) break;
+        const c = channels.characters.current;
+        const u = track.duration <= 0 ? 1 : (t - track.delay) / track.duration;
+        if (u >= 1) {
+          // Past the end the team is offscreen, so it stops drawing entirely.
+          c.sleighVisible = false;
+          c.sleighFlyby = false;
+          c.sleighFlying = false;
+          break;
+        }
+        const { from, to } = track;
+        c.sleighVisible = true;
+        c.sleighFlyby = true;
+        c.sleighFlying = true;
+        c.sleighHeading = track.heading;
+        c.sleighPosition = [
+          from[0] + (to[0] - from[0]) * u,
+          from[1] + (to[1] - from[1]) * u,
+          from[2] + (to[2] - from[2]) * u,
+        ];
         break;
       }
     }

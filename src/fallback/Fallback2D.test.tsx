@@ -57,7 +57,8 @@ const settleIntro = async (): Promise<void> => {
   for (let i = 0; i < 6; i++) await settle(1000);
 };
 
-/** Walk scene 08's four-phase reveal in 1 s steps. */
+/** Walk scene 08's two-phase reveal in 1 s steps. The authored schedule runs
+ *  to ~7.5 s, so ten steps clear it with room to spare. */
 const settleFinale = async (): Promise<void> => {
   for (let i = 0; i < 10; i++) await settle(1000);
 };
@@ -99,8 +100,8 @@ describe('A18 — the 2D fallback carries the complete story', () => {
         if (body.includes(m) && !seen.includes(m)) seen.push(m);
       }
       // Scene 08 is the only message the DOM does not hold as one string: its
-      // four phases render as separate elements. All four present means the
-      // ninth message arrived.
+      // four lines render as separate elements across two boxes. First and last
+      // present means the ninth message arrived.
       const last = CANONICAL_MESSAGES[8];
       const whole =
         body.includes(CANONICAL_FINALE_PARTS[0]) && body.includes(CANONICAL_FINALE_PARTS[3]);
@@ -115,9 +116,10 @@ describe('A18 — the 2D fallback carries the complete story', () => {
       record();
     }
 
-    // Scene 08 reveals itself: 3.4 s delay + 1.1 s, a 1.4 s beat, then 1.9 s.
-    // No ninth tap — the brief forbids one. Recorded every second so the moment
-    // each part lands is captured whenever React happens to flush it.
+    // Scene 08 reveals itself: the three wishes stagger out to ~4.5 s, then the
+    // closing line lands at ~6.1 s. No ninth tap — the brief forbids one.
+    // Recorded every second so the moment each part lands is captured whenever
+    // React happens to flush it.
     for (let i = 0; i < 14; i++) {
       await settle(1000);
       record();
@@ -127,7 +129,7 @@ describe('A18 — the 2D fallback carries the complete story', () => {
     expect(seen).toEqual([...CANONICAL_MESSAGES]);
   });
 
-  it('reveals the finale in four phases without a ninth tap', async () => {
+  it('reveals the finale in two phases without a ninth tap', async () => {
     await act(async () => {
       root.render(<Fallback2D />);
     });
@@ -136,9 +138,8 @@ describe('A18 — the 2D fallback carries the complete story', () => {
       await tap();
       await settle(3000);
     }
-    // Scene 08's authored schedule: 3.4 s delay + 1.1 s, then a 1.4 s beat,
-    // then 1.9 s. Nothing here is tapped — the brief forbids a ninth tap.
-    // Stepped rather than one big jump, so React renders between the stages.
+    // Nothing here is tapped — the brief forbids a ninth tap. Stepped rather
+    // than one big jump, so React renders between the two stages.
     await settleFinale();
 
     const body = textOf(container);

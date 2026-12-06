@@ -17,7 +17,6 @@ import {
   Presents,
   Reindeer,
   ReindeerFootprints,
-  Santa,
   SleighFormation,
   SleighTrail,
   Snowmen,
@@ -120,8 +119,11 @@ export function World({ channels }: { channels: EnvChannels }): ReactElement {
 
       {/* V2 characters and effects. Each one receives the whole channel set and
           reads the values it needs inside its own useFrame: the channels are
-          mutable boxes, so passing a value would freeze it at mount. */}
-      <Santa channels={channels} quality={quality} />
+          mutable boxes, so passing a value would freeze it at mount.
+
+          There is deliberately no standalone Santa on the ground. The only
+          Santa in the card is the one riding the sleigh, which is what the
+          scene-04 flyby and the village departure both show. */}
       <Reindeer channels={channels} quality={quality} isLead />
       <SleighFormation channels={channels} quality={quality} />
       <ReindeerFootprints channels={channels} quality={quality} />

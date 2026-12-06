@@ -485,6 +485,18 @@ export const SCENES: readonly SceneConfig[] = [
       },
       { type: "reindeerAppear", delay: 1.0, position: [5, 0, -80] },
       { type: "auroraIntensity", delay: 0.5, ramp: 2.0, to: 0.6 },
+      /* Santa's team crosses the upper sky, right to left, once the camera has
+       * finished its 112° swing onto the village (look settles at 3.25 s). It
+       * enters frame ~0.5 s in and is gone by the end, and the whole thing fits
+       * inside this scene's 5.9 s event budget — see the cap test in
+       * events.test.ts before retiming it. */
+      {
+        type: "sleighFlyby",
+        delay: 2.4,
+        duration: 3.4,
+        from: [16, 21, -176],
+        to: [-16, 17, -172],
+      },
     ],
     text: {
       parts: [
@@ -923,40 +935,29 @@ export const SCENES: readonly SceneConfig[] = [
       { type: "celebrationFade", delay: 4.0, ramp: 3.0 },
       { type: "auroraIntensity", delay: 0.5, ramp: 2.0, to: 0.2 },
     ],
-    /* The four-part automatic finale. NO extra tap. */
+    /* The two-part automatic finale. NO extra tap.
+     *
+     * The three wishes are one box on purpose: they are a single sentence built
+     * on a turn ("Somebody... Someone else... But as for me"), and splitting it
+     * across boxes made the reader lose the thread before the payoff landed.
+     * The closing line stands alone, which is the whole point of it. */
     text: {
       parts: [
-        // Phase A
+        // Phase A — the three wishes, revealed line by line in one box
         {
-          phrases: ["Somebody might wish you", "a Merry Christmas."],
+          phrases: [
+            "Somebody might wish you a Merry Christmas.",
+            "Someone else might wish you a Happy New Year.",
+            "But as for me, I wish you...",
+          ],
           reveal: "phraseFade",
           delay: 0.6,
-          stagger: 0.4,
+          stagger: 1.5,
           duration: 0.9,
           emphasis: "normal",
-          scaleRem: 1.5,
+          scaleRem: 1.4,
         },
-        // Phase B
-        {
-          phrases: ["Someone else might wish you", "a Happy New Year."],
-          reveal: "phraseFade",
-          delay: 1.4,
-          stagger: 0.4,
-          duration: 0.9,
-          emphasis: "normal",
-          scaleRem: 1.5,
-        },
-        // Phase C
-        {
-          phrases: ["But as for me,", "I wish you..."],
-          reveal: "phraseFade",
-          delay: 1.4,
-          stagger: 0.4,
-          duration: 0.9,
-          emphasis: "normal",
-          scaleRem: 1.5,
-        },
-        // Phase D — the emotional payoff
+        // Phase B — the emotional payoff, alone
         {
           phrases: ["A truly happy year."],
           reveal: "phraseFade",

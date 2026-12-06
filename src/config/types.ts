@@ -136,6 +136,16 @@ export type EnvEvent =
   // V2 sleigh events
   | { readonly type: 'sleighTakeoff'; readonly delay: number; readonly duration: number }
   | { readonly type: 'sleighFlight'; readonly delay: number; readonly duration: number }
+  /** Santa's team crosses the sky on a straight line, then leaves the scene.
+   *  Unlike the takeoff/flight pair this drives the position itself, so the
+   *  formation flies a path rather than climbing from where Santa stood. */
+  | {
+      readonly type: 'sleighFlyby';
+      readonly delay: number;
+      readonly duration: number;
+      readonly from: Vec3T;
+      readonly to: Vec3T;
+    }
   | { readonly type: 'sleighTrail'; readonly delay: number; readonly ramp: number; readonly to: number }
   | { readonly type: 'sleighDeparture'; readonly delay: number; readonly duration: number }
   | { readonly type: 'celebrationFade'; readonly delay: number; readonly ramp: number };
@@ -160,11 +170,8 @@ export interface TextPart {
 }
 
 export interface TextSpec {
-  /** 1 part normally; 4 for Scene 08's automatic four-phase finale (V2). */
-  readonly parts:
-    | readonly [TextPart]
-    | readonly [TextPart, TextPart]
-    | readonly [TextPart, TextPart, TextPart, TextPart];
+  /** 1 part normally; 2 for Scene 08's automatic two-phase finale. */
+  readonly parts: readonly [TextPart] | readonly [TextPart, TextPart];
   readonly exit: 'fadeOut' | 'riseOut';
   readonly holdBeforeHint: number;   // s until the tap hint fades in
   readonly anchor: 'upper' | 'centre' | 'lower';

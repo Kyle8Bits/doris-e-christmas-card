@@ -5,7 +5,6 @@ import { DoubleSide } from 'three';
 import type { Group } from 'three';
 import { C } from '../../config/palette';
 import type { QualityTier, Vec3T } from '../../config/types';
-import type { Channel, CharacterState } from '../../environment/channels';
 
 /*
  * Low-poly Santa, origin at the feet, facing +z. About 600 triangles at the
@@ -14,7 +13,6 @@ import type { Channel, CharacterState } from '../../environment/channels';
  *
  * SantaFigure is the pure body. It reads a pose box in useFrame, so values
  * written by a parent between renders take effect without a React render.
- * Santa is the channel-driven wrapper that World mounts.
  */
 
 export interface SantaPose {
@@ -148,23 +146,5 @@ export function SantaFigure({
   );
 }
 
-/* Channel-driven Santa for the standalone mount in World. */
-export function Santa({
-  channels,
-  quality,
-}: {
-  channels: { characters: Channel<CharacterState> };
-  quality: QualityTier;
-}): ReactElement {
-  const pose = useRef<SantaPose>({ visible: false, waving: false, position: [0, 0, 0] });
-
-  useFrame(() => {
-    const s = channels.characters.current;
-    const p = pose.current;
-    p.visible = s.santaVisible;
-    p.waving = s.santaWaving;
-    p.position = s.santaPosition;
-  });
-
-  return <SantaFigure pose={pose} quality={quality} />;
-}
+/* There is deliberately no channel-driven standalone Santa. The only Santa in
+ * the card rides the sleigh, so SleighFormation owns his pose box. */

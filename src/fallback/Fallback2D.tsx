@@ -26,6 +26,7 @@ import { LAST_SCENE, initialState, reduce, type ExperienceState } from '../state
 import { AccessibleAdvanceButton } from '../ui/AccessibleAdvanceButton';
 import { AuthorSignature } from '../ui/AuthorSignature';
 import { FinaleMessage } from '../ui/FinaleMessage';
+import type { FinaleStage } from '../ui/FinaleMessage';
 import { MuteButton } from '../ui/MuteButton';
 import { MessageOverlay } from '../ui/MessageOverlay';
 import { ProgressDots } from '../ui/ProgressDots';
@@ -197,7 +198,7 @@ export default function Fallback2D(): ReactElement {
   }, [status]);
 
   /* ── finale stages ── */
-  const onStage = useCallback((stage: 1 | 2 | 3 | 4): void => {
+  const onStage = useCallback((stage: FinaleStage): void => {
     dispatch({ type: 'FINALE_STAGE', stage });
   }, []);
   const onDone = useCallback((): void => {
@@ -261,7 +262,7 @@ export default function Fallback2D(): ReactElement {
             ? (
               <FinaleMessage
                 key="s8"
-                parts={activeScene.text.parts as readonly [TextPart, TextPart, TextPart, TextPart]}
+                parts={activeScene.text.parts as readonly [TextPart, TextPart]}
                 profile={motionProfile}
                 onStage={onStage}
                 onDone={onDone}

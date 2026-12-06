@@ -238,7 +238,7 @@ export function Experience(): ReactElement {
         ? isFinale
           ? (
             <FinaleMessage
-              parts={activeScene.text.parts as readonly [TextPart, TextPart, TextPart, TextPart]}
+              parts={activeScene.text.parts as readonly [TextPart, TextPart]}
               profile={state.motionProfile}
               onStage={(stage) => dispatch({ type: 'FINALE_STAGE', stage })}
               onDone={() => dispatch({ type: 'FINALE_DONE' })}

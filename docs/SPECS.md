@@ -141,7 +141,7 @@ interpolated per-scene (see §7 lighting config), never cut.
 | `amber` | `#B18B58` | Wood, lantern posts, warm fill light                    |
 | `gold`  | `#E8C580` | Lantern glow, window glow, magical particles, fireworks |
 | `cream` | `#F4DFB1` | Warm lit snow near village, final message               |
-| `pine`  | `#164B35` | Christmas tree, garlands, wreaths                       |
+| `pine`  | `#2A8A5E` | Christmas tree, garlands, wreaths                       |
 | `red`   | `#A62938` | Ornaments, ribbons, present wrapping, door accents      |
 
 **V2 expanded palette — new tokens**

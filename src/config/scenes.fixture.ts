@@ -3,8 +3,10 @@
 // These nine strings are the V2 English messages exactly as the brief specifies
 // them. If a test fails against this file, the change in scenes.ts is the bug.
 //
-// Scene 08 is stored as its four parts joined by spaces, matching the `message`
-// field of that scene; its four-phase reveal lives in text.parts.
+// Scene 08 is stored as its four lines joined by spaces, matching the `message`
+// field of that scene. Those four lines are the content; how they are grouped
+// into boxes is presentation and lives in text.parts, which currently reveals
+// lines 0-2 together and line 3 alone.
 
 export const CANONICAL_MESSAGES: readonly string[] = [
   "Dear friend, Christmas is here again.",
@@ -18,6 +20,7 @@ export const CANONICAL_MESSAGES: readonly string[] = [
   "Somebody might wish you a Merry Christmas. Someone else might wish you a Happy New Year. But as for me, I wish you... A truly happy year.",
 ] as const;
 
+/** The four canonical closing lines, in order. Not the box grouping. */
 export const CANONICAL_FINALE_PARTS: readonly [string, string, string, string] = [
   "Somebody might wish you a Merry Christmas.",
   "Someone else might wish you a Happy New Year.",

@@ -3,16 +3,20 @@ import type { MotionProfile, TextPart } from '../config/types';
 import { MessageOverlay } from './MessageOverlay';
 
 export interface FinaleMessageProps {
-  parts: readonly [TextPart, TextPart, TextPart, TextPart];
+  parts: readonly [TextPart, TextPart];
   profile: MotionProfile;
-  onStage: (stage: 1 | 2 | 3 | 4) => void;
+  onStage: (stage: FinaleStage) => void;
   onDone: () => void;
 }
+
+/** Stage 1 fires when the wishes have revealed, stage 2 when the closing line
+ *  appears. Mirrored by ExperienceState.finaleStage. */
+export type FinaleStage = 1 | 2;
 
 /** Earlier phases recede to this opacity once the next phase appears. */
 const RECEDED_OPACITY = 0.5;
 const RECEDE_TRANSITION = 'opacity 0.8s ease';
-/** Phase D is the closing line: it is drawn larger than the phases before it. */
+/** The closing line is drawn larger than the phase before it. */
 const FINAL_SCALE = 1.1;
 /** Margin after the last phase ends, so a healthy animation callback normally wins. */
 const DONE_MARGIN_SECONDS = 0.2;
@@ -29,14 +33,26 @@ interface FinaleSchedule {
   readonly ends: readonly number[];
 }
 
-/** Each phase starts its authored delay after the previous phase completes. */
+/**
+ * Each phase starts its authored delay after the previous phase completes.
+ *
+ * A phase is complete when its LAST phrase has finished, not its first:
+ * MessageOverlay staggers phrases with `staggerChildren`, so phrase i begins at
+ * `delay + i * stagger`. Ignoring that span is how the closing line ends up
+ * appearing on top of a passage that is still fading in — which it did when the
+ * finale went from four two-line boxes to one three-line box.
+ */
 function cascade(parts: readonly TextPart[], profile: MotionProfile): FinaleSchedule {
   const starts: number[] = [];
   const ends: number[] = [];
+  const reduced = profile === 'reduced';
   let cursor = 0;
   for (const part of parts) {
     const start = cursor + part.delay;
-    const end = start + effectiveDuration(part, profile);
+    // Reduced motion drops the stagger entirely, matching MessageOverlay.
+    const stagger = reduced ? 0 : part.stagger;
+    const span = stagger * Math.max(0, part.phrases.length - 1);
+    const end = start + span + effectiveDuration(part, profile);
     starts.push(start);
     ends.push(end);
     cursor = end;
@@ -45,7 +61,7 @@ function cascade(parts: readonly TextPart[], profile: MotionProfile): FinaleSche
 }
 
 /**
- * Scene 08's automatic four-phase reveal. No extra tap.
+ * Scene 08's automatic two-phase reveal. No extra tap.
  *
  * Phases stack top to bottom in one column so the finale reads as a single
  * passage rather than a replacement. Each new phase recedes the ones before it
@@ -89,7 +105,7 @@ export function FinaleMessage({ parts, profile, onStage, onDone }: FinaleMessage
   // Each stage fires at most once, whether it was the timer or the animation.
   const firedStages = useRef(new Set<number>());
   const doneFired = useRef(false);
-  const markStage = (stage: 1 | 2 | 3 | 4): void => {
+  const markStage = (stage: FinaleStage): void => {
     if (firedStages.current.has(stage)) return;
     firedStages.current.add(stage);
     if (stage > 1) setShownCount(stage);
@@ -107,10 +123,14 @@ export function FinaleMessage({ parts, profile, onStage, onDone }: FinaleMessage
     const timers = [
       // Stage 1: phase A has fully revealed.
       window.setTimeout(() => markStage(1), schedule.ends[0] * 1000),
-      // Stages 2-4: each phase appears after its authored delay.
-      window.setTimeout(() => markStage(2), schedule.starts[1] * 1000),
-      window.setTimeout(() => markStage(3), schedule.starts[2] * 1000),
-      window.setTimeout(() => markStage(4), schedule.starts[3] * 1000),
+      // Every later phase: one stage each, as it appears. Derived from the
+      // schedule rather than written out, so a phase added or removed in the
+      // config cannot leave a timer firing on an undefined start time.
+      ...schedule.starts
+        .slice(1)
+        .map((start, i) =>
+          window.setTimeout(() => markStage((i + 2) as FinaleStage), start * 1000),
+        ),
       window.setTimeout(markDone, (schedule.ends[last] + DONE_MARGIN_SECONDS) * 1000),
     ];
     return () => timers.forEach(window.clearTimeout);

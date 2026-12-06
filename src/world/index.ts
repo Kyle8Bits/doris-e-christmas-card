@@ -16,7 +16,6 @@ export { VillageProps } from './objects/VillageProps';
 export { ContactShadows } from './objects/ContactShadows';
 
 // V2 characters, sleigh and magic. Each reads EnvChannels inside useFrame.
-export { Santa } from './characters/Santa';
 export { Reindeer } from './characters/Reindeer';
 export { SleighFormation } from './characters/SleighFormation';
 export { ReindeerFootprints } from './objects/ReindeerFootprints';

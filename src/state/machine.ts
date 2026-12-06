@@ -16,7 +16,7 @@ export interface ExperienceState {
   motionProfile: MotionProfile;
   tier: QualityTier;
   isMuted: boolean;
-  finaleStage: 0 | 1 | 2 | 3 | 4;
+  finaleStage: 0 | 1 | 2;
   error: ExperienceError | null;
   /** Highest scene index whose geometry is ready. Guards ADVANCE. */
   readyThrough: SceneIndex;
@@ -26,7 +26,7 @@ export type ExperienceEvent =
   | { type: 'ASSETS_READY' }
   | { type: 'ADVANCE' }
   | { type: 'TIMELINE_DONE'; sceneIndex: SceneIndex }
-  | { type: 'FINALE_STAGE'; stage: 1 | 2 | 3 | 4 }
+  | { type: 'FINALE_STAGE'; stage: 1 | 2 }
   | { type: 'FINALE_DONE' }
   | { type: 'REPLAY' }
   | { type: 'WEBGL_LOST' }
@@ -161,7 +161,7 @@ export function reduce(state: ExperienceState, event: ExperienceEvent): Experien
       if (event.type === 'FINALE_STAGE') {
         return state.finaleStage === event.stage ? state : { ...state, finaleStage: event.stage };
       }
-      if (event.type === 'FINALE_DONE') return { ...state, status: 'COMPLETED', finaleStage: 4 };
+      if (event.type === 'FINALE_DONE') return { ...state, status: 'COMPLETED', finaleStage: 2 };
       return state;
 
     case 'COMPLETED':

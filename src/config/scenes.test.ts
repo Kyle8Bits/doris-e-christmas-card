@@ -124,27 +124,31 @@ describe('A. content integrity', () => {
     }
   });
 
-  it('scene 08 has exactly 4 text parts and every other scene has exactly 1', () => {
+  it('scene 08 has exactly 2 text parts and every other scene has exactly 1', () => {
     for (const s of SCENES) {
-      const expected = s.id === 8 ? 4 : 1;
+      const expected = s.id === 8 ? 2 : 1;
       expect(s.text.parts.length, `scene ${s.id} part count`).toBe(expected);
     }
   });
 
-  it("scene 08's four parts match CANONICAL_FINALE_PARTS", () => {
+  it("scene 08 groups the three wishes in one box and the closing line alone", () => {
+    // The four canonical lines are the content; the grouping is what this
+    // asserts. Lines 0-2 build to a turn and must be read as one passage.
     const s = scene(8);
-    expect(partAt(s, 0).phrases.join(' ')).toBe(CANONICAL_FINALE_PARTS[0]);
-    expect(partAt(s, 1).phrases.join(' ')).toBe(CANONICAL_FINALE_PARTS[1]);
-    expect(partAt(s, 2).phrases.join(' ')).toBe(CANONICAL_FINALE_PARTS[2]);
-    expect(partAt(s, 3).phrases.join(' ')).toBe(CANONICAL_FINALE_PARTS[3]);
+    expect(partAt(s, 0).phrases).toEqual([
+      CANONICAL_FINALE_PARTS[0],
+      CANONICAL_FINALE_PARTS[1],
+      CANONICAL_FINALE_PARTS[2],
+    ]);
+    expect(partAt(s, 1).phrases).toEqual([CANONICAL_FINALE_PARTS[3]]);
   });
 
-  it('scene 08 fourth part is the golden finale and larger than the first', () => {
+  it('scene 08 closing part is the golden finale and larger than the first', () => {
     const s = scene(8);
     const first = partAt(s, 0);
-    const fourth = partAt(s, 3);
-    expect(fourth.emphasis).toBe('finale');
-    expect(fourth.scaleRem).toBeGreaterThan(first.scaleRem);
+    const closing = partAt(s, 1);
+    expect(closing.emphasis).toBe('finale');
+    expect(closing.scaleRem).toBeGreaterThan(first.scaleRem);
   });
 });
 

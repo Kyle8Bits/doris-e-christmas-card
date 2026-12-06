@@ -79,6 +79,15 @@ export interface CharacterState {
   sleighVisible: boolean;
   sleighFlying: boolean;
   sleighDeparting: boolean;
+  /** While true the formation sits exactly on `sleighPosition` and ignores the
+   *  climb and departure physics: a flyby's path is authored, not simulated. */
+  sleighFlyby: boolean;
+  /** Where a flyby has reached. Deliberately separate from `santaPosition`,
+   *  which stages the village departure: a flyby that wrote through to it would
+   *  leave the later takeoff starting from wherever the flyby ended. */
+  sleighPosition: Vec3T;
+  /** Formation yaw in radians. The team points along -z at yaw 0. */
+  sleighHeading: number;
   footprintsVisible: number;
 }
 
@@ -158,6 +167,7 @@ export function createChannels(lanternCount: number, windowCount: number): EnvCh
       reindeerVisible: false, reindeerWalking: false, reindeerTrotting: false, reindeerFlying: false,
       reindeerPosition: [5, 0, -80] as Vec3T, reindeerTarget: [0, 0, -170] as Vec3T,
       sleighVisible: false, sleighFlying: false, sleighDeparting: false,
+      sleighFlyby: false, sleighPosition: [0, 20, -176] as Vec3T, sleighHeading: 0,
       footprintsVisible: 0,
     }),
   };
@@ -202,6 +212,7 @@ export function resetChannels(c: EnvChannels): void {
     reindeerVisible: false, reindeerWalking: false, reindeerTrotting: false, reindeerFlying: false,
     reindeerPosition: [5, 0, -80], reindeerTarget: [0, 0, -170],
     sleighVisible: false, sleighFlying: false, sleighDeparting: false,
+    sleighFlyby: false, sleighPosition: [0, 20, -176], sleighHeading: 0,
     footprintsVisible: 0,
   };
 }
